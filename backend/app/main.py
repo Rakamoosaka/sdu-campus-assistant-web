@@ -24,7 +24,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
-from sqlalchemy import or_, func, Column, DateTime, inspect, text
+from sqlalchemy import delete, or_, func, Column, DateTime, inspect, text
 from sqlalchemy.types import TypeDecorator
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 
@@ -42,7 +42,11 @@ if COOKIE_SECURE and JWT_SECRET == "sdu-campus-course-demo-secret":
     print("JWT_SECRET is not set; using a random secret for this run.")
     JWT_SECRET = secrets.token_urlsafe(48)
 COOKIE_NAME = "sdu_session"
+# Local development only: open the app signed in as this demo account. Ignored where cookies are secure (hosting).
+AUTO_LOGIN = "" if COOKIE_SECURE else os.getenv("AUTO_LOGIN", "").strip()
+SIGNED_OUT_COOKIE = "sdu_signed_out"
 TZ = ZoneInfo("Asia/Almaty")
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 CAMPUS_MAP = json.loads((Path(__file__).parent / 'data/campus.json').read_text())
 MAP_LOCATIONS = {p['id']: p for p in CAMPUS_MAP['places']}
 MAP_IMPORT_MARKER = "[campus-map-v1]"
@@ -88,15 +92,18 @@ class UTCDateTime(TypeDecorator):
         return value.replace(tzinfo=timezone.utc) if value is not None else None
 
 
-class SampleLesson(SQLModel, table=True):
+class WeeklyClass(SQLModel, table=True):
+    """One class that repeats every week, in campus time (Asia/Almaty)."""
     id: int | None = Field(default=None, primary_key=True)
     user_id: int = Field(index=True)
+    weekday: int  # 0 is Monday
+    starts: str   # HH:MM
+    ends: str
     course: str
-    starts_at: datetime = Field(sa_column=Column(UTCDateTime(), nullable=False))
-    location_id: int | None = None
-    room: str
-    kind: str = "student"
-    sample: bool = True
+    section: str = ""
+    kind: str = ""
+    room: str = ""
+    term: str = ""
 
 
 class DataMigration(SQLModel, table=True):
@@ -200,6 +207,27 @@ class Announcement(SQLModel, table=True):
     location_id: int | None = None
     starts_at: datetime | None = Field(default=None, sa_column=Column(UTCDateTime(), nullable=True))
     ends_at: datetime | None = Field(default=None, sa_column=Column(UTCDateTime(), nullable=True))
+    kind: str = "news"  # news, event or service
+    event_starts: datetime | None = Field(default=None, sa_column=Column(UTCDateTime(), nullable=True))
+    event_ends: datetime | None = Field(default=None, sa_column=Column(UTCDateTime(), nullable=True))
+    pinned: bool = False
+    author_id: int | None = None
+    image_id: str | None = None
+    image_alt: str = ""
+
+
+class AnnouncementImage(SQLModel, table=True):
+    """Kept in the database because the hosting container keeps no files."""
+    id: str = Field(primary_key=True)  # random, so pictures of unpublished posts cannot be guessed
+    content_type: str
+    data: bytes
+    created_at: datetime = Field(sa_column=Column(UTCDateTime(), nullable=False))
+
+
+class AnnouncementsSeen(SQLModel, table=True):
+    """How far an account has read the announcements."""
+    user_id: int = Field(primary_key=True)
+    seen_at: datetime = Field(sa_column=Column(UTCDateTime(), nullable=False))
 
 
 class InaccuracyReport(SQLModel, table=True):
@@ -451,13 +479,22 @@ LOCATION_SEEDS = [
 
 NEW_COLUMNS = {
     "location": [("step_free_access", "VARCHAR NOT NULL DEFAULT 'Not verified'")],
-    "announcement": [("starts_at", "TIMESTAMP"), ("ends_at", "TIMESTAMP")],
+    "announcement": [("starts_at", "TIMESTAMP"), ("ends_at", "TIMESTAMP"), ("kind", "VARCHAR NOT NULL DEFAULT 'news'"),
+                     ("event_starts", "TIMESTAMP"), ("event_ends", "TIMESTAMP"), ("pinned", "BOOLEAN NOT NULL DEFAULT FALSE"), ("author_id", "INTEGER"),
+                     ("image_id", "VARCHAR"), ("image_alt", "VARCHAR NOT NULL DEFAULT ''")],
     "inaccuracyreport": [("kind", "VARCHAR NOT NULL DEFAULT 'location'"), ("edge_a", "VARCHAR"), ("edge_b", "VARCHAR"),
                          ("route_start_id", "INTEGER"), ("route_destination_id", "INTEGER"),
                          ("resolution_note", "VARCHAR NOT NULL DEFAULT ''"), ("updated_at", "TIMESTAMP"),
                          ("reporter_unread", "BOOLEAN NOT NULL DEFAULT FALSE")],
     "pathstatus": [("reopens_at", "TIMESTAMP")],
 }
+
+
+SAMPLE_ANNOUNCEMENTS = [
+    ("Library extended hours", "Open until 22:00 during assessment week."),
+    ("Career fair", "Meet employers in the main atrium on Friday at 11:00."),
+    ("Block F printer maintenance", "Use the printer in Block D until 14:00."),
+]
 
 
 def drop_paths_off_the_map(session: Session) -> None:
@@ -508,12 +545,10 @@ def seed_database() -> None:
             for name, category, block, floor, x, y, aliases in LOCATION_SEEDS:
                 hours = "08:00–22:00" if name == "Library" else "08:00–18:00"
                 session.add(Location(name=name, category=category, block=block, floor=floor, x=x, y=y, aliases=aliases, opening_hours=hours))
-        if session.exec(select(Announcement)).first() is None:
-            session.add_all([
-                Announcement(title="Library extended hours", body="Open until 22:00 during assessment week.", location_id=2),
-                Announcement(title="Career fair", body="Meet employers in the main atrium on Friday at 11:00.", location_id=1),
-                Announcement(title="Block F printer maintenance", body="Use the printer in Block D until 14:00.", location_id=7),
-            ])
+        # Earlier versions started with made-up announcements; remove the ones nobody has edited.
+        for title, body in SAMPLE_ANNOUNCEMENTS:
+            for item in session.exec(select(Announcement).where(Announcement.title == title, Announcement.body == body)).all():
+                session.delete(item)
         if session.exec(select(CampusClass)).first() is None:
             for sdu_id in DEMO_USERS:
                 email = f"{sdu_id}@sdu.edu.kz"
@@ -525,6 +560,9 @@ def seed_database() -> None:
             if item is not None and marker in item.aliases:
                 # Positions and categories come from the map file, so keep them current.
                 item.x, item.y, item.category = record['x'], record['y'], record['category']
+                if item.name == record.get('former_name'):  # renamed on the map, not by an admin
+                    item.name, item.block = record['name'], record['block']
+                    item.aliases = record['aliases'] + ',' + marker
                 session.add(item)
                 continue
             if item is None:
@@ -534,16 +572,6 @@ def seed_database() -> None:
                 setattr(item, field, record[field])
             item.aliases = record['aliases'] + ',' + marker
             session.add(item)
-        if not session.get(DataMigration, "web-sample-schedule-v1"):
-            room_ids = [p for p in MAP_LOCATIONS.values() if p['map_key'] in {'d201', 'f102', 'h202'}]
-            for user in session.exec(select(User)).all():
-                if user.email.split('@')[0] not in DEMO_USERS:
-                    continue
-                for day in range(1, 8):
-                    for index, room in enumerate(room_ids):
-                        start = (datetime.now(TZ) + timedelta(days=day)).replace(hour=9+index*2, minute=30, second=0, microsecond=0)
-                        session.add(SampleLesson(user_id=user.id, course=["Project Management", "Software Engineering", "Academic English"][index], starts_at=start.astimezone(timezone.utc), location_id=room['id'], room=room['name'], kind="teacher" if user.role == "teacher" else "student"))
-            session.add(DataMigration(key="web-sample-schedule-v1"))
         session.commit()
 
 
@@ -583,6 +611,8 @@ def logout(identity: Identity, session: DbSession, response: Response):
         session.add(record)
         session.commit()
     response.delete_cookie(COOKIE_NAME, path="/")
+    if AUTO_LOGIN:  # show the login page instead of signing straight back in
+        response.set_cookie(SIGNED_OUT_COOKIE, "1", httponly=True, samesite="lax", path="/")
     return {"logged_out": True}
 
 
@@ -655,7 +685,18 @@ def guest(session: DbSession, response: Response) -> dict:
 
 
 @app.get("/users/me", tags=["Users"])
-def me(identity: Identity, session: DbSession) -> dict:
+def me(request: Request, response: Response, session: DbSession,
+       credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)],
+       x_csrf_token: Annotated[str | None, Header()] = None) -> dict:
+    try:
+        identity = resolve_identity(request, session)
+    except HTTPException as exc:
+        user = user_for_identity({"sub": AUTO_LOGIN}, session) if AUTO_LOGIN else None
+        if (exc.status_code != 401 or not user or not user.active or request.headers.get("authorization")
+                or request.cookies.get(SIGNED_OUT_COOKIE)):
+            raise
+        issue_session(AUTO_LOGIN, user.role, user.full_name, session, response)
+        identity = {"sub": AUTO_LOGIN, "role": user.role}
     user = user_for_identity(identity, session)
     if user:
         return {**user.model_dump(), "sdu_id": user.email.split("@", 1)[0]}
@@ -808,31 +849,80 @@ def services(session: DbSession) -> list[Location]:
     return [item for item in locations(session) if item.category != 'Classroom']
 
 
+def hides_at(item: Announcement) -> datetime | None:
+    """When it stops showing: the chosen end, otherwise once an event is over (or its day, if it has no end)."""
+    if item.ends_at or item.kind != "event" or not item.event_starts:
+        return item.ends_at
+    if item.event_ends:
+        return item.event_ends
+    day = item.event_starts.astimezone(TZ).replace(hour=0, minute=0, second=0, microsecond=0)
+    return (day + timedelta(days=1)).astimezone(timezone.utc)
+
+
 def announcement_state(item: Announcement, now: datetime) -> str:
-    if item.starts_at and as_utc(item.starts_at) > now:
-        return "scheduled"
-    if item.ends_at and as_utc(item.ends_at) <= now:
+    ends = hides_at(item)
+    if ends and as_utc(ends) <= now:
         return "expired"
-    return "showing"
+    return "scheduled" if item.starts_at and as_utc(item.starts_at) > now else "showing"
 
 
 def shown_from(item: Announcement) -> datetime:
-    return as_utc(item.starts_at or item.published_at)
+    """When readers could first see it; a start date set in the past does not backdate it."""
+    published = as_utc(item.published_at)
+    return max(as_utc(item.starts_at), published) if item.starts_at else published
+
+
+def announcement_view(item: Announcement, now: datetime, reader: User | None = None, seen_at: datetime | None = None) -> dict:
+    return {**item.model_dump(exclude={"author_id"}), "state": announcement_state(item, now), "shown_at": shown_from(item),
+            "unread": bool(reader) and reader.id != item.author_id and (seen_at is None or shown_from(item) > seen_at)}
 
 
 def showing_announcements(session: Session, location_id: int | None = None) -> list[Announcement]:
+    """Currently showing: pinned first, then newest."""
     now = datetime.now(timezone.utc)
     statement = select(Announcement)
     if location_id is not None:
         statement = statement.where(Announcement.location_id == location_id)
     rows = [item for item in session.exec(statement).all() if announcement_state(item, now) == "showing"]
-    return sorted(rows, key=shown_from, reverse=True)
+    return sorted(rows, key=lambda item: (item.pinned, shown_from(item), item.id), reverse=True)
 
 
-@app.get("/announcements", response_model=list[Announcement], tags=["Campus"])
-def list_announcements(session: DbSession, location_id: int | None = None) -> list[Announcement]:
-    """Announcements currently showing: started (or unscheduled) and not yet ended."""
-    return showing_announcements(session, location_id)
+def reader_account(request: Request, session: Session) -> User | None:
+    """The signed-in account, if any. Announcements stay public when a session has ended."""
+    try:
+        identity = resolve_identity(request, session, required=False)
+    except HTTPException:
+        return None
+    return user_for_identity(identity, session) if identity else None
+
+
+@app.get("/announcements", tags=["Campus"])
+def list_announcements(request: Request, session: DbSession, location_id: int | None = None) -> list[dict]:
+    """Announcements currently showing; accounts also see which ones are new to them."""
+    user, now = reader_account(request, session), datetime.now(timezone.utc)
+    seen = session.get(AnnouncementsSeen, user.id) if user else None
+    return [announcement_view(item, now, user, seen.seen_at if seen else None)
+            for item in showing_announcements(session, location_id)]
+
+
+class SeenRequest(BaseModel):
+    up_to: datetime
+
+
+@app.post("/announcements/seen", tags=["Campus"])
+def mark_announcements_seen(body: SeenRequest, identity: Identity, session: DbSession) -> dict:
+    """Everything shown up to this moment has been read; anything published since stays new."""
+    user = user_for_identity(identity, session)
+    if not user:
+        raise HTTPException(403, "Registered account required")
+    up_to = min(as_utc(body.up_to), datetime.now(timezone.utc))
+    seen = session.get(AnnouncementsSeen, user.id)
+    if not seen:
+        seen = AnnouncementsSeen(user_id=user.id, seen_at=up_to)
+    seen.seen_at = max(as_utc(seen.seen_at), up_to)
+    session.add(seen)
+    session.commit()
+    return {"seen_at": as_utc(up_to)}
 
 
 @app.get("/routes", tags=["Navigation"])
@@ -847,16 +937,43 @@ def route_for_user(session: Session, start: int, destination: int, accessible: b
     return {**route, "start_location_id": start, "destination_location_id": destination}
 
 
-def lessons_for(identity: dict, session: Session) -> list[SampleLesson]:
+ROOMS = {re.sub(r"\s", "", part).upper(): p['id'] for p in CAMPUS_MAP['places']
+         if p['category'] == 'Classroom' for part in p['name'].split('/')}
+CLASS_KINDS = {"", "lecture", "practice"}
+WEEK_LIMIT = 80
+
+
+def room_codes(room: str) -> list[str]:
+    return [code for part in re.split(r"[,/;]", room) if (code := re.sub(r"\s", "", part).upper())]
+
+
+def class_view(item: WeeklyClass) -> dict:
+    """A class with its room looked up on the current map, so rooms mapped later link up by themselves."""
+    codes = room_codes(item.room)
+    return {**item.model_dump(exclude={"user_id"}),
+            "online": bool(codes) and all(re.fullmatch(r"VR\d+", code) for code in codes),
+            "location_id": next((ROOMS[code] for code in codes if code in ROOMS), None)}
+
+
+def classes_for(identity: dict, session: Session) -> list[WeeklyClass]:
     user = user_for_identity(identity, session)
     if not user:
         raise HTTPException(403, "Registered account required")
-    return list(session.exec(select(SampleLesson).where(SampleLesson.user_id == user.id).order_by(SampleLesson.starts_at)).all())
+    return list(session.exec(select(WeeklyClass).where(WeeklyClass.user_id == user.id)
+                             .order_by(WeeklyClass.weekday, WeeklyClass.starts, WeeklyClass.id)).all())
 
 
-def upcoming_lesson(identity: dict, session: Session, now: datetime | None = None) -> SampleLesson | None:
-    now = as_utc(now or datetime.now(TZ))
-    return next((lesson for lesson in lessons_for(identity, session) if as_utc(lesson.starts_at) >= now), None)
+def upcoming_class(identity: dict, session: Session, now: datetime | None = None) -> tuple[WeeklyClass, datetime] | None:
+    now = as_utc(now or datetime.now(TZ)).astimezone(TZ)
+    coming = []
+    for item in classes_for(identity, session):
+        hour, minute = map(int, item.starts.split(":"))
+        start = (now + timedelta(days=(item.weekday - now.weekday()) % 7)).replace(hour=hour, minute=minute, second=0, microsecond=0)
+        coming.append((start if start >= now else start + timedelta(days=7), item))
+    if not coming:
+        return None
+    start, item = min(coming, key=lambda pair: (pair[0], pair[1].id))
+    return item, start
 
 
 @app.get("/assistant/status", tags=["Assistant"])
@@ -979,12 +1096,12 @@ def openrouter_answer(question: str, identity: dict | None, session: Session,
                 saved = session.exec(select(Favorite).where(Favorite.user_id == user.id)).all()
                 return {"locations": [record(item) for favorite in saved if (item := read_location(favorite.location_id))]}
             if name == 'get_my_schedule':
-                lessons = lessons_for(identity, session)
-                return {"sample": True, "timezone": "Asia/Almaty", "truncated": len(lessons) > 30,
-                        "lessons": [{"course": lesson.course, "room": lesson.room, "kind": lesson.kind,
-                            "starts_at": as_utc(lesson.starts_at).astimezone(TZ).isoformat(),
-                            "location": record(item) if lesson.location_id and (item := read_location(lesson.location_id)) else None}
-                            for lesson in lessons[:30]]}
+                classes = [class_view(item) for item in classes_for(identity, session)]
+                return {"timezone": "Asia/Almaty", "repeats": "weekly", "truncated": len(classes) > 40,
+                        "lessons": [{"course": c["course"], "section": c["section"], "kind": c["kind"], "room": c["room"],
+                                     "online": c["online"], "weekday": WEEKDAYS[c["weekday"]], "starts": c["starts"], "ends": c["ends"],
+                                     "location": record(item) if c["location_id"] and (item := read_location(c["location_id"])) else None}
+                                    for c in classes[:40]]}
             reports = session.exec(select(InaccuracyReport).where(InaccuracyReport.author == identity['sub'])
                                    .order_by(InaccuracyReport.created_at.desc()).limit(10)).all()
             return {"reports": [{"message": r.message, "status": r.status, "created_at": r.created_at.isoformat(),
@@ -992,19 +1109,22 @@ def openrouter_answer(question: str, identity: dict | None, session: Session,
                       "location": record(item) if r.location_id and (item := read_location(r.location_id)) else None} for r in reports]}
         if name == 'get_next_class':
             if not identity or identity['role'] == 'guest':
-                return {"status": "login_required", "message": "Log in for your personal sample schedule"}
-            lesson = upcoming_lesson(identity, session)
-            if not lesson:
-                return {"status": "empty", "sample": True, "timezone": "Asia/Almaty"}
-            item = read_location(lesson.location_id) if lesson.location_id else None
-            return {"sample": True, "course": lesson.course, "room": lesson.room,
-                    "starts_at": as_utc(lesson.starts_at).astimezone(TZ).isoformat(), "timezone": "Asia/Almaty",
-                    "location": record(item) if item else None}
+                return {"status": "login_required", "message": "Log in to see your timetable"}
+            coming = upcoming_class(identity, session)
+            if not coming:
+                return {"status": "empty", "timezone": "Asia/Almaty"}
+            lesson, start = class_view(coming[0]), coming[1]
+            item = read_location(lesson["location_id"]) if lesson["location_id"] else None
+            return {"course": lesson["course"], "room": lesson["room"], "online": lesson["online"],
+                    "starts_at": start.isoformat(), "timezone": "Asia/Almaty", "location": record(item) if item else None}
         if name == 'get_campus_updates':
             updates = showing_announcements(session)[:5]
-            return {"updates": [{"title": n.title, "body": n.body, "published_at": n.published_at.isoformat(),
+            return {"updates": [{"title": n.title, "type": {"service": "service change"}.get(n.kind, n.kind), "body": n.body,
+                     "published_at": n.published_at.isoformat(),
+                     **{key: value.astimezone(TZ).strftime("%A %d %B, %H:%M") for key, value in
+                        (("event_starts", n.event_starts), ("event_ends", n.event_ends)) if value},
                      "location": record(item) if (item := read_location(n.location_id)) else None}
-                    for n in updates], "note": "Seeded announcements are sample data"}
+                    for n in updates], "timezone": "Asia/Almaty"}
         if name == 'plan_route':
             start, target = read_location(args['start_location_id']), read_location(args['destination_location_id'])
             if not start or not target:
@@ -1087,12 +1207,15 @@ def rule_assistant(body: AssistantRequest, identity: dict | None, session: Sessi
         return result(f"Your name is {user.full_name}. Your account role is {user.role}, and your faculty is {user.faculty}.")
     if any(term in q for term in ["next class", "next lesson", "my class", "my lesson", "next lecture", "where do i go next"]):
         if not identity or identity['role'] == 'guest':
-            return result("Log in to see your personal sample timetable.")
-        lesson = upcoming_lesson(identity, session)
-        if not lesson:
-            return result("There are no upcoming lessons in your stored sample schedule (Asia/Almaty).")
-        item = session.get(Location, lesson.location_id) if lesson.location_id else None
-        return result(f"Sample schedule: {lesson.course}, {as_utc(lesson.starts_at).astimezone(TZ).strftime('%d %b, %H:%M')} Asia/Almaty, {lesson.room}." + (" This room has no mapped position." if not item or not MAP_LOCATIONS.get(item.id, {}).get('has_position') else ""), item, lesson=lesson.model_dump())
+            return result("Log in to see your timetable.")
+        coming = upcoming_class(identity, session)
+        if not coming:
+            return result("Your timetable is empty. Upload it on the Timetable page.")
+        lesson, start = class_view(coming[0]), coming[1]
+        item = session.get(Location, lesson["location_id"]) if lesson["location_id"] else None
+        where = f"{lesson['room']} (online)" if lesson["online"] else lesson["room"] or "no room given"
+        return result(f"Your next class: {lesson['course']}, {start.strftime('%a %d %b, %H:%M')}, {where}."
+                      + ("" if item or lesson["online"] or not lesson["room"] else " This room is not on the map yet."), item)
     if 'park' in q:
         return result("Parking locations are not confirmed in the campus catalogue.")
     needs = [(('sick', 'ill', 'medical', 'doctor', 'first aid', 'unwell', 'hurt'), 'Medical Point', 'For health support, the catalogue lists'),
@@ -1107,14 +1230,14 @@ def rule_assistant(body: AssistantRequest, identity: dict | None, session: Sessi
             break
     if query == q:
         query = re.sub(r"\b(where|is|are|the|please|find|show|me|how|do|i|get|to|take|route|directions|room|can|you|a|in|on|campus)\b", " ", q).strip()
-    room_match = re.search(r"\b([d-h])\s*(\d{3})\b", q)
+    room_match = re.search(r"\b([d-i])\s*(\d{3})\b|\b(h)\s*([0-2][1-3])\b|\b([a-d])([12])\b", q)
     if room_match:
-        query = ''.join(room_match.groups())
+        query = ''.join(part for part in room_match.groups() if part)
     matches = ranked_locations(query, session)
     if not matches:
         return result("I could not find confirmed catalogue data for that request. Try a room code, library, printing or medical point.")
     # Exact names/codes resolve immediately; broad categories and competing names need selectable choices.
-    exact = [item for item in matches if normalized(item.name) == normalized(query)]
+    exact = [item for item in matches if normalized(query) in {normalized(part) for part in [item.name, *item.name.split('/')]}]
     if len(exact) == 1:
         matches = exact
     if len(matches) > 1:
@@ -1134,21 +1257,113 @@ def rule_assistant(body: AssistantRequest, identity: dict | None, session: Sessi
     return result(answer, item)
 
 
-@app.get("/students/me/timetable", response_model=list[SampleLesson], tags=["Schedules"])
-def student_timetable(identity: Identity, session: DbSession):
-    return lessons_for(identity, session)
+class ClassRequest(BaseModel):
+    weekday: int
+    starts: str
+    ends: str
+    course: str
+    section: str = ""
+    kind: str = ""
+    room: str = ""
 
 
-@app.get("/students/me/next-class", response_model=SampleLesson | None, tags=["Schedules"])
-def next_class(identity: Identity, session: DbSession):
-    return upcoming_lesson(identity, session)
+class TimetableRequest(BaseModel):
+    term: str = ""
+    classes: list[ClassRequest]
 
 
-@app.get("/teachers/me/schedule", response_model=list[SampleLesson], tags=["Schedules"])
-def teacher_schedule(identity: Identity, session: DbSession):
+def class_values(body: ClassRequest) -> dict:
+    values = {key: " ".join(value.split()) if isinstance(value, str) else value for key, value in body.model_dump().items()}
+    if not values["course"]:
+        raise HTTPException(422, "Each class needs a course")
+    if any(len(values[key]) > limit for key, limit in (("course", 120), ("section", 20), ("room", 60))):
+        raise HTTPException(422, "A course, group or room is too long")
+    if not 0 <= values["weekday"] <= 6:
+        raise HTTPException(422, "Choose a day of the week")
+    if not all(re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", values[key]) for key in ("starts", "ends")) or values["starts"] >= values["ends"]:
+        raise HTTPException(422, "Enter a start time and a later end time")
+    if values["kind"] not in CLASS_KINDS:
+        raise HTTPException(422, "Choose lecture or practice")
+    return values
+
+
+def timetable_owner(identity: dict, session: Session) -> User:
+    user = user_for_identity(identity, session)
+    if not user:
+        raise HTTPException(403, "Registered account required")
+    return user
+
+
+def own_class(class_id: int, identity: dict, session: Session) -> WeeklyClass:
+    item = session.get(WeeklyClass, class_id)
+    if not item or item.user_id != timetable_owner(identity, session).id:
+        raise HTTPException(404, "Class not found")
+    return item
+
+
+@app.get("/students/me/timetable", tags=["Schedules"])
+def student_timetable(identity: Identity, session: DbSession) -> list[dict]:
+    return [class_view(item) for item in classes_for(identity, session)]
+
+
+@app.put("/students/me/timetable", tags=["Schedules"])
+def replace_timetable(body: TimetableRequest, identity: Identity, session: DbSession) -> list[dict]:
+    """Save an uploaded timetable in place of the current one."""
+    user = timetable_owner(identity, session)
+    if not 1 <= len(body.classes) <= WEEK_LIMIT:
+        raise HTTPException(422, f"A timetable has between 1 and {WEEK_LIMIT} classes")
+    if len(body.term) > 60:
+        raise HTTPException(422, "The term name is too long")
+    rows = [WeeklyClass(**class_values(item), user_id=user.id, term=body.term.strip()) for item in body.classes]
+    for old in classes_for(identity, session):
+        session.delete(old)
+    session.add_all(rows)
+    session.commit()
+    return [class_view(item) for item in classes_for(identity, session)]
+
+
+@app.post("/students/me/timetable", status_code=201, tags=["Schedules"])
+def add_class(body: ClassRequest, identity: Identity, session: DbSession) -> dict:
+    user = timetable_owner(identity, session)
+    existing = classes_for(identity, session)
+    if len(existing) >= WEEK_LIMIT:
+        raise HTTPException(422, f"A timetable can hold {WEEK_LIMIT} classes")
+    item = WeeklyClass(**class_values(body), user_id=user.id, term=existing[0].term if existing else "")
+    session.add(item)
+    session.commit()
+    session.refresh(item)
+    return class_view(item)
+
+
+@app.put("/students/me/timetable/{class_id}", tags=["Schedules"])
+def edit_class(class_id: int, body: ClassRequest, identity: Identity, session: DbSession) -> dict:
+    item = own_class(class_id, identity, session)
+    for key, value in class_values(body).items():
+        setattr(item, key, value)
+    session.add(item)
+    session.commit()
+    session.refresh(item)
+    return class_view(item)
+
+
+@app.delete("/students/me/timetable/{class_id}", tags=["Schedules"])
+def delete_class(class_id: int, identity: Identity, session: DbSession) -> dict:
+    session.delete(own_class(class_id, identity, session))
+    session.commit()
+    return {"deleted": True}
+
+
+@app.get("/students/me/next-class", tags=["Schedules"])
+def next_class(identity: Identity, session: DbSession) -> dict | None:
+    coming = upcoming_class(identity, session)
+    return {**class_view(coming[0]), "starts_at": coming[1].isoformat()} if coming else None
+
+
+@app.get("/teachers/me/schedule", tags=["Schedules"])
+def teacher_schedule(identity: Identity, session: DbSession) -> list[dict]:
     if identity['role'] not in {'teacher', 'admin'}:
         raise HTTPException(403, "Teacher role required")
-    return lessons_for(identity, session)
+    return student_timetable(identity, session)
 
 
 @app.get("/users/me/favorites", response_model=list[Location], tags=["Users"])
@@ -1319,6 +1534,13 @@ def edit_location(location_id: int, body: LocationDetailsRequest, _: AdminIdenti
         raise HTTPException(422, "Choose a valid step-free access status")
     if not body.name.strip():
         raise HTTPException(422, "Enter a name")
+    for key, label, limit in (("name", "name", 120), ("block", "block", 60), ("floor", "floor label", 40),
+                              ("opening_hours", "opening hours", 200), ("contact", "contact", 200), ("aliases", "search aliases", 1000)):
+        value = getattr(body, key).strip()
+        if len(value) > limit:
+            raise HTTPException(422, f"Keep the {label} to {limit} characters")
+        if not value and key != "aliases":
+            raise HTTPException(422, f"Enter the {label}")
     aliases = [a.strip() for a in body.aliases.split(",") if a.strip() and a.strip() != MAP_IMPORT_MARKER]
     # Keep the import marker so later startups do not overwrite these edits with the map file.
     if MAP_IMPORT_MARKER in item.aliases:
@@ -1419,106 +1641,175 @@ def popular_searches(_: AdminIdentity, session: DbSession) -> list[dict]:
     return [{"query": query, "count": count} for query, count in rows]
 
 
+ANNOUNCEMENT_KINDS = {"news", "event", "service"}
+
+
 class AnnouncementRequest(BaseModel):
     title: str
     body: str
+    kind: str = "news"
     location_id: int | None = None
     starts_at: datetime | None = None
     ends_at: datetime | None = None
+    event_starts: datetime | None = None
+    event_ends: datetime | None = None
+    pinned: bool = False
+    image_id: str | None = None
+    image_alt: str = ""
 
 
-def check_announcement(body: AnnouncementRequest, session: Session) -> None:
-    if not body.title.strip() or not body.body.strip():
+def announcement_values(body: AnnouncementRequest, session: Session) -> dict:
+    values = {**body.model_dump(), "title": " ".join(body.title.split()), "body": body.body.strip(),
+              "image_alt": " ".join(body.image_alt.split()) if body.image_id else ""}
+    if not values["title"] or not values["body"]:
         raise HTTPException(422, "Title and message are required")
+    if len(values["title"]) > 120 or len(values["body"]) > 4000:
+        raise HTTPException(422, "Keep the title to 120 characters and the message to 4000")
+    if len(values["image_alt"]) > 200:
+        raise HTTPException(422, "Keep the picture description to 200 characters")
+    if body.image_id is not None and not session.exec(select(AnnouncementImage.id).where(AnnouncementImage.id == body.image_id)).first():
+        raise HTTPException(422, "The picture is no longer available. Add it again.")
+    if body.kind not in ANNOUNCEMENT_KINDS:
+        raise HTTPException(422, "Choose news, event or service change")
     if body.location_id is not None and not session.get(Location, body.location_id):
         raise HTTPException(404, "Location not found")
-    if any(value and value.tzinfo is None for value in (body.starts_at, body.ends_at)):
+    if any(value and value.tzinfo is None for value in (body.starts_at, body.ends_at, body.event_starts, body.event_ends)):
         raise HTTPException(422, "Include a timezone; announcements use Asia/Almaty")
     if body.starts_at and body.ends_at and body.ends_at <= body.starts_at:
         raise HTTPException(422, "Show until must be after show from")
+    if body.kind != "event":
+        values["event_starts"] = values["event_ends"] = None
+    elif not body.event_starts:
+        raise HTTPException(422, "Say when the event starts")
+    elif body.event_ends and body.event_ends <= body.event_starts:
+        raise HTTPException(422, "The event must end after it starts")
+    for key in ("starts_at", "ends_at", "event_starts", "event_ends"):
+        if values[key]:
+            values[key] = as_utc(values[key])
+    return values
+
+
+def save_announcement(item: Announcement, session: Session) -> dict:
+    session.add(item)
+    session.commit()
+    session.refresh(item)
+    return announcement_view(item, datetime.now(timezone.utc))
+
+
+def find_announcement(item_id: int, session: Session) -> Announcement:
+    item = session.get(Announcement, item_id)
+    if not item:
+        raise HTTPException(404, "Announcement not found")
+    return item
+
+
+IMAGE_LIMIT = 2_000_000
+
+
+def image_type(data: bytes) -> str | None:
+    """The type by content; the name and the declared type are not trusted."""
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    return "image/webp" if data[:4] == b"RIFF" and data[8:12] == b"WEBP" else None
+
+
+def drop_unused_image(image_id: str | None, session: Session) -> None:
+    if image_id and not session.exec(select(Announcement.id).where(Announcement.image_id == image_id)).first():
+        session.exec(delete(AnnouncementImage).where(AnnouncementImage.id == image_id))
+
+
+async def image_upload(request: Request) -> bytes:
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > IMAGE_LIMIT:
+            raise HTTPException(413, "This picture is too large. Use one up to 2 MB.")
+    return bytes(data)
+
+
+@app.post("/admin/announcement-images", status_code=201, tags=["Administration"])
+def upload_announcement_image(_: AdminIdentity, session: DbSession, data: Annotated[bytes, Depends(image_upload)]) -> dict:
+    content_type, now = image_type(data), datetime.now(timezone.utc)
+    if not content_type:
+        raise HTTPException(422, "Use a JPEG, PNG or WebP picture")
+    # Pictures that were uploaded but never published.
+    session.exec(delete(AnnouncementImage).where(AnnouncementImage.created_at < now - timedelta(days=1),
+                                                 AnnouncementImage.id.not_in(select(Announcement.image_id).where(Announcement.image_id.is_not(None)))))
+    image = AnnouncementImage(id=secrets.token_urlsafe(16), content_type=content_type, data=data, created_at=now)
+    session.add(image)
+    session.commit()
+    return {"image_id": image.id}
+
+
+@app.get("/announcement-images/{image_id}", tags=["Campus"])
+def announcement_image(image_id: str, session: DbSession) -> Response:
+    image = session.get(AnnouncementImage, image_id)
+    if not image:
+        raise HTTPException(404, "Picture not found")
+    # An image never changes; a new one gets a new address.
+    return Response(image.data, media_type=image.content_type, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @app.get("/admin/announcements", tags=["Administration"])
 def admin_announcements(_: AdminIdentity, session: DbSession) -> list[dict]:
     now = datetime.now(timezone.utc)
-    rows = sorted(session.exec(select(Announcement)).all(), key=shown_from, reverse=True)
-    return [{**item.model_dump(), "state": announcement_state(item, now)} for item in rows]
+    rows = sorted(session.exec(select(Announcement)).all(), key=lambda item: (shown_from(item), item.id), reverse=True)
+    return [announcement_view(item, now) for item in rows]
 
 
 @app.delete("/admin/announcements/{item_id}", tags=["Administration"])
 def delete_announcement(item_id: int, _: AdminIdentity, session: DbSession) -> dict:
-    item = session.get(Announcement, item_id)
-    if not item:
-        raise HTTPException(404, "Announcement not found")
+    item = find_announcement(item_id, session)
     session.delete(item)
+    session.flush()
+    drop_unused_image(item.image_id, session)
     session.commit()
     return {"deleted": True, "id": item_id}
 
 
-@app.post("/admin/announcements", response_model=Announcement, status_code=201, tags=["Administration"])
-def create_announcement(body: AnnouncementRequest, _: AdminIdentity, session: DbSession):
-    check_announcement(body, session)
-    item = Announcement(**body.model_dump())
-    session.add(item)
-    session.commit()
-    session.refresh(item)
-    return item
+@app.post("/admin/announcements", status_code=201, tags=["Administration"])
+def create_announcement(body: AnnouncementRequest, identity: AdminIdentity, session: DbSession) -> dict:
+    author = user_for_identity(identity, session)
+    return save_announcement(Announcement(**announcement_values(body, session), author_id=author.id if author else None), session)
 
 
-@app.put("/admin/announcements/{item_id}", response_model=Announcement, tags=["Administration"])
-def edit_announcement(item_id: int, body: AnnouncementRequest, _: AdminIdentity, session: DbSession):
-    item = session.get(Announcement, item_id)
-    if not item:
-        raise HTTPException(404, "Announcement not found")
-    check_announcement(body, session)
-    for key, value in body.model_dump().items():
+@app.put("/admin/announcements/{item_id}", tags=["Administration"])
+def edit_announcement(item_id: int, body: AnnouncementRequest, _: AdminIdentity, session: DbSession) -> dict:
+    item = find_announcement(item_id, session)
+    previous = item.image_id
+    for key, value in announcement_values(body, session).items():
         setattr(item, key, value)
     session.add(item)
-    session.commit()
-    session.refresh(item)
-    return item
+    session.flush()
+    if previous != item.image_id:
+        drop_unused_image(previous, session)
+    return save_announcement(item, session)
 
 
-class LessonRequest(BaseModel):
-    course: str
-    starts_at: datetime
-    room: str
-    location_id: int | None = None
+@app.post("/admin/announcements/{item_id}/end", tags=["Administration"])
+def end_announcement(item_id: int, _: AdminIdentity, session: DbSession) -> dict:
+    """Stop showing it now; it stays in the list and can be shown again."""
+    item, now = find_announcement(item_id, session), datetime.now(timezone.utc)
+    if announcement_state(item, now) != "showing":
+        raise HTTPException(409, "This announcement is not showing")
+    item.ends_at = now
+    return save_announcement(item, session)
 
 
-def lesson_values(body: LessonRequest, session: Session) -> dict:
-    if not body.course.strip() or not body.room.strip():
-        raise HTTPException(422, "Course and room are required")
-    if body.starts_at.tzinfo is None:
-        raise HTTPException(422, "Include a timezone; schedules use Asia/Almaty")
-    if body.location_id is not None and not session.get(Location, body.location_id):
-        raise HTTPException(404, "Location not found")
-    return {**body.model_dump(), "starts_at": body.starts_at.astimezone(timezone.utc)}
-
-
-@app.post('/students/me/timetable', response_model=SampleLesson, status_code=201, tags=['Schedules'])
-def add_lesson(body: LessonRequest, identity: Identity, session: DbSession):
-    user = user_for_identity(identity, session)
-    if not user:
-        raise HTTPException(403, "Registered account required")
-    item = SampleLesson(**lesson_values(body, session), user_id=user.id, kind='teacher' if user.role == 'teacher' else 'student')
-    session.add(item)
-    session.commit()
-    session.refresh(item)
-    return item
-
-
-@app.put('/students/me/timetable/{lesson_id}', response_model=SampleLesson, tags=['Schedules'])
-def edit_lesson(lesson_id: int, body: LessonRequest, identity: Identity, session: DbSession):
-    user = user_for_identity(identity, session)
-    if not user:
-        raise HTTPException(403, "Registered account required")
-    item = session.get(SampleLesson, lesson_id)
-    if not item or item.user_id != user.id:
-        raise HTTPException(404, "Lesson not found")
-    for key, value in lesson_values(body, session).items():
-        setattr(item, key, value)
-    session.add(item)
-    session.commit()
-    session.refresh(item)
-    return item
+@app.post("/admin/announcements/{item_id}/show", tags=["Administration"])
+def show_announcement(item_id: int, _: AdminIdentity, session: DbSession) -> dict:
+    """Publish a scheduled announcement now, or show an ended one again without an end date."""
+    item, now = find_announcement(item_id, session), datetime.now(timezone.utc)
+    state = announcement_state(item, now)
+    if state == "showing":
+        raise HTTPException(409, "This announcement is already showing")
+    if state == "scheduled":
+        item.published_at = now
+    else:
+        item.ends_at = None
+    item.starts_at = None
+    if announcement_state(item, now) != "showing":
+        raise HTTPException(422, "This event is over. Edit its date to show it again.")
+    return save_announcement(item, session)

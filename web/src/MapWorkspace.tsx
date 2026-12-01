@@ -44,15 +44,23 @@ import {
   type MapPlace,
   type PathResult,
   type Report,
-  type News,
   type PathPart,
   type PathState,
   localTime,
 } from "./lib/api";
+import { useNews } from "./lib/news";
+import { Field, useErrors } from "./lib/form";
+import { NewsCard } from "./components/NewsCard";
+import floor0 from "../../assets/maps/floor-0-background.svg?url";
 import floor1 from "../../assets/maps/floor-1-background.svg?url";
 import floor2 from "../../assets/maps/floor-2-background.svg?url";
 import floor3 from "../../assets/maps/floor-3-background.svg?url";
-const FLOOR_BACKGROUNDS: Record<number, string> = { 1: floor1, 2: floor2, 3: floor3 };
+const FLOOR_BACKGROUNDS: Record<number, string> = {
+  0: floor0,
+  1: floor1,
+  2: floor2,
+  3: floor3,
+};
 // "Library · Floor 2" -> "Library" where a list is already grouped by floor.
 function withoutFloor(name: string) {
   return name.replace(/\s*[·—-]\s*Floor \d+$/, "");
@@ -119,7 +127,7 @@ export function MapWorkspace({
     qc = useQueryClient();
   const incomingRoute = location.state?.assistantRoute as
     PathResult | undefined;
-  const [floor, setFloor] = useState(incomingRoute?.route_floors?.[0] || 1),
+  const [floor, setFloor] = useState(incomingRoute?.route_floors?.[0] ?? 1),
     [query, setQuery] = useState(""),
     [debounced, setDebounced] = useState(""),
     [category, setCategory] = useState("All"),
@@ -219,11 +227,9 @@ export function MapWorkspace({
         setRouteError(errorMessage(e));
     },
   });
-  const placeNews = useQuery({
-    queryKey: ["news", "place", selected],
-    queryFn: () => get<News[]>(`/announcements?location_id=${selected}`),
-    enabled: features.announcements && !offline && selected !== null,
-  });
+  const news = useNews(features.announcements && !offline);
+  const placeNews = (id: number | null) =>
+    (!offline && news.data?.filter((n) => id !== null && n.location_id === id)) || [];
   const nearbyPaths = useQuery({
     queryKey: ["nearby-paths", selected],
     queryFn: () => get<PathPart[]>(`/locations/${selected}/nearby-paths`),
@@ -259,6 +265,7 @@ export function MapWorkspace({
         planning.mutate({ start, destination: selected });
     },
   });
+  const reportForm = useErrors();
   const reporting = useMutation({
     mutationFn: () => {
       const [edge_a, edge_b] = reportEdge.split("|");
@@ -331,7 +338,10 @@ export function MapWorkspace({
       previousSelected.current = selected;
     }
     if (selected === null) return;
-    if (mapPlace?.map_floor && route?.destination_location_id !== selected)
+    if (
+      mapPlace?.map_floor != null &&
+      route?.destination_location_id !== selected
+    )
       setFloor(mapPlace.map_floor);
     setPanelOpen(!sharedDestination);
   }, [selected, sharedDestination, mapPlace?.map_floor]);
@@ -416,6 +426,20 @@ export function MapWorkspace({
       },
     };
     const label = live.name;
+    const here = placeNews(p.id);
+    const service = here.some((n) => n.kind === "service");
+    // Top right corner of the marker or room.
+    const [badgeX, badgeY] = !geometry
+      ? [x + 10, y - 10]
+      : "r" in geometry
+        ? [x + geometry.r * 0.7, y - geometry.r * 0.7]
+        : "points" in geometry
+          ? [x + 16, y - 11]
+          : [geometry.x + geometry.width - 3, geometry.y + 3];
+    const outline = {
+      stroke: active ? "#123276" : isSaved ? "#b69247" : "#899cbb",
+      strokeWidth: active ? 3 : 1,
+    };
     return (
       <g
         key={p.id}
@@ -423,7 +447,12 @@ export function MapWorkspace({
         className={"map-place " + (active ? "active" : "")}
         role="button"
         tabIndex={0}
-        aria-label={`${label}, ${live.floor}`}
+        aria-label={
+          `${label}, ${live.floor}` +
+          (here.length
+            ? `, ${here.length} announcement${here.length > 1 ? "s" : ""}`
+            : "")
+        }
         {...handlers}
       >
         <title>
@@ -431,20 +460,41 @@ export function MapWorkspace({
         </title>
         {geometry ? (
           <>
-            <rect
-              {...geometry}
-              rx={3}
-              fill={active ? "#2662df" : isSaved ? "#fff4d6" : "#f6f8fd"}
-              stroke={active ? "#123276" : isSaved ? "#b69247" : "#899cbb"}
-              strokeWidth={active ? 3 : 1}
-            />
+            {"r" in geometry ? (
+              // The drawing underneath shows through until it is selected or saved.
+              <circle
+                className="round-room"
+                {...geometry}
+                fill={active ? "#2662df" : isSaved ? "#fff4d6" : "transparent"}
+                {...outline}
+              />
+            ) : "points" in geometry ? (
+              <polygon
+                points={geometry.points.map((p) => p.join()).join(" ")}
+                fill={active ? "#2662df" : isSaved ? "#fff4d6" : "#f6f8fd"}
+                strokeLinejoin="round"
+                {...outline}
+              />
+            ) : (
+              <rect
+                {...geometry}
+                rx={3}
+                fill={active ? "#2662df" : isSaved ? "#fff4d6" : "#f6f8fd"}
+                {...outline}
+              />
+            )}
             <text
-              x={geometry.x + geometry.width / 2}
-              y={geometry.y + geometry.height / 2 + 3}
+              x={"width" in geometry ? geometry.x + geometry.width / 2 : x}
+              // In a round room the name goes below the drawn rows of seats.
+              y={
+                "r" in geometry
+                  ? y + geometry.r * 0.38
+                  : ("height" in geometry ? geometry.y + geometry.height / 2 : y) + 3
+              }
               textAnchor="middle"
-              fontSize={9}
-              fontWeight={600}
-              fill={active ? "white" : "#273f69"}
+              fontSize={"r" in geometry ? 13 : 9}
+              fontWeight={"r" in geometry ? 700 : 600}
+              fill={active ? "white" : "r" in geometry ? "#2b2005" : "#273f69"}
             >
               {label}
             </text>
@@ -513,6 +563,14 @@ export function MapWorkspace({
               </text>
             )}
           </>
+        )}
+        {!!here.length && (
+          <g className="news-marker" aria-hidden transform={`translate(${badgeX} ${badgeY})`}>
+            <circle r={7.5} fill={service ? "#b45309" : "#172c59"} stroke="#fff" strokeWidth={2} />
+            <text y={3.8} textAnchor="middle" fontSize={11} fontWeight={800} fill="#fff">
+              {service ? "!" : "i"}
+            </text>
+          </g>
         )}
       </g>
     );
@@ -695,19 +753,13 @@ export function MapWorkspace({
                 make room.
               </p>
             )}
-            {features.announcements && !offline && !!placeNews.data?.length && (
+            {!!placeNews(selected).length && (
               <section
                 className="place-announcements"
                 aria-label="Announcements for this place"
               >
-                {placeNews.data.map((n) => (
-                  <article key={n.id}>
-                    <strong>{n.title}</strong>
-                    {n.body}
-                    {n.ends_at && (
-                      <small className="muted"> · Until {localTime(n.ends_at)}</small>
-                    )}
-                  </article>
+                {placeNews(selected).map((n) => (
+                  <NewsCard key={n.id} item={n} compact heading="h4" />
                 ))}
               </section>
             )}
@@ -908,7 +960,7 @@ export function MapWorkspace({
           </Button>
           <div className="floor-switch" aria-label="Select map floor">
             <Layers size={17} />
-            {[1, 2, 3].map((f) => {
+            {map.mapped_floors.map((f) => {
               const onRoute = routeLegs.some((leg) => leg.floor === f);
               return (
                 <button
@@ -1377,9 +1429,22 @@ export function MapWorkspace({
           </div>
         ) : (
           <form
+            ref={reportForm.form}
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              reporting.mutate();
+              const ok = reportForm.check({
+                path:
+                  reportKind === "path" &&
+                  !reportEdge &&
+                  "Choose the part that's blocked.",
+                message: !report.trim()
+                  ? reportKind === "path"
+                    ? "Describe what you saw."
+                    : "Describe what's wrong."
+                  : report.trim().length < 5 && "Add a few more words.",
+              });
+              if (ok) reporting.mutate();
             }}
           >
             <fieldset className="report-kind">
@@ -1389,7 +1454,10 @@ export function MapWorkspace({
                   type="radio"
                   name="report-kind"
                   checked={reportKind === "location"}
-                  onChange={() => setReportKind("location")}
+                  onChange={() => {
+                    setReportKind("location");
+                    reportForm.reset();
+                  }}
                 />
                 <span>
                   Wrong information about {selectedPlace?.name}
@@ -1401,7 +1469,10 @@ export function MapWorkspace({
                   type="radio"
                   name="report-kind"
                   checked={reportKind === "path"}
-                  onChange={() => setReportKind("path")}
+                  onChange={() => {
+                    setReportKind("path");
+                    reportForm.reset();
+                  }}
                 />
                 <span>
                   A corridor, staircase or lift is blocked
@@ -1420,7 +1491,11 @@ export function MapWorkspace({
                   map={map}
                   place={mapPlace}
                   value={reportEdge}
-                  onChange={setReportEdge}
+                  onChange={(edge) => {
+                    setReportEdge(edge);
+                    reportForm.clear("path");
+                  }}
+                  error={reportForm.errors.path}
                 />
               ) : (
                 <p className="field-hint">
@@ -1429,30 +1504,40 @@ export function MapWorkspace({
                   nearby room or corridor on the map and report it from there.
                 </p>
               ))}
-            <label>
-              {reportKind === "path" ? "What did you see?" : "What's wrong?"}
-              <textarea
-                required
-                maxLength={2000}
-                value={report}
-                onChange={(e) => setReport(e.target.value)}
-                placeholder={
-                  reportKind === "path"
-                    ? "e.g. The corridor is closed for repairs until Friday"
-                    : "e.g. It's open 9:00–17:00, not 8:00–18:00"
-                }
-              />
-            </label>
+            <Field
+              label={reportKind === "path" ? "What did you see?" : "What's wrong?"}
+              error={reportForm.errors.message}
+              count={[report.length, 2000]}
+            >
+              {(props) => (
+                <textarea
+                  {...props}
+                  maxLength={2000}
+                  value={report}
+                  onChange={(e) => {
+                    setReport(e.target.value);
+                    reportForm.clear("message");
+                  }}
+                  placeholder={
+                    reportKind === "path"
+                      ? "e.g. The corridor is closed for repairs until Friday"
+                      : "e.g. It's open 9:00–17:00, not 8:00–18:00"
+                  }
+                />
+              )}
+            </Field>
             {reporting.isError && <StateBox error={reporting.error} />}
             <Button
               type="submit"
               disabled={
                 reporting.isPending ||
-                !report.trim() ||
-                (reportKind === "path" && !reportEdge)
+                (reportKind === "path" &&
+                  !nearbyPaths.isPending &&
+                  !routeParts.length &&
+                  !nearbyParts.length)
               }
             >
-              Submit report
+              {reporting.isPending ? "Sending…" : "Submit report"}
             </Button>
           </form>
         )}

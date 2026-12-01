@@ -3,14 +3,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUpRight,
   Bookmark,
-  CalendarDays,
   Check,
   ChevronRight,
   Clock,
   Construction,
   Flag,
   MapPin,
-  Plus,
   Send,
   Sparkles,
   UserRound,
@@ -19,9 +17,13 @@ import { Button } from "./components/ui/button";
 import { Dialog } from "./components/ui/dialog";
 import { StateBox } from "./MapWorkspace";
 import { features } from "./features";
+import { Field, useErrors } from "./lib/form";
 import { AdminReports } from "./components/AdminReports";
+import { Timetable } from "./components/Timetable";
 import { ReportProgress } from "./components/ReportProgress";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { Announcements } from "./components/Announcements";
+import { AdminAnnouncements } from "./components/AdminAnnouncements";
 
 const OPEN_REPORT = ["new", "reviewing"];
 import {
@@ -31,14 +33,11 @@ import {
   localTime,
   type Person,
   type Place,
-  type News,
-  type Lesson,
   type Answer,
   type Report,
   type PathResult,
   type PathClosure,
   STEP_FREE_STATES,
-  almatyInputValue,
   reportStatusLabel,
 } from "./lib/api";
 interface Props {
@@ -277,7 +276,7 @@ export function AssistantPage({ person, openPlace }: Props) {
           <h3>Grounded in campus data.</h3>
           <p>
             {status.data?.configured
-              ? `DeepSeek interprets your question using your stored profile, saved places, preferences, ${features.timetable ? "sample timetable, " : ""}reports and campus tools. Basic assistance remains available if AI is unavailable.`
+              ? `DeepSeek interprets your question using your stored profile, saved places, preferences, ${features.timetable ? "timetable, " : ""}reports and campus tools. Basic assistance remains available if AI is unavailable.`
               : "This assistant finds catalogue matches and helps you choose when a request is ambiguous. No AI key is configured on this server."}
           </p>
           <hr />
@@ -369,254 +368,20 @@ export function LoginPrompt({ onLogin }: { onLogin: () => void }) {
     </div>
   );
 }
-export function AnnouncementsPage({ openPlace }: Props) {
-  const news = useQuery({
-    queryKey: ["news"],
-    queryFn: () => get<News[]>("/announcements"),
-  });
-  return (
-    <div className="content-page">
-      <PageIntro title="Campus news" />
-      {news.isPending ? (
-        <StateBox />
-      ) : news.isError ? (
-        <StateBox error={news.error} retry={() => news.refetch()} />
-      ) : !news.data.length ? (
-        <StateBox empty="There are no announcements right now." />
-      ) : (
-        <div className="news-grid">
-          {news.data.map((n, i) => (
-            <article
-              className={"news-card " + (i === 0 ? "featured" : "")}
-              key={n.id}
-            >
-              <div className="news-meta">
-                <span>{i === 0 ? "LATEST" : "ANNOUNCEMENT"}</span>
-                <span>{localTime(n.starts_at || n.published_at)}</span>
-              </div>
-              <h2>{n.title}</h2>
-              <p>{n.body}</p>
-              {n.ends_at && (
-                <p className="muted text-xs">Until {localTime(n.ends_at)}</p>
-              )}
-              {n.location_id && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openPlace(n.location_id!)}
-                >
-                  View location
-                  <ArrowUpRight size={15} />
-                </Button>
-              )}
-            </article>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+export function AnnouncementsPage({ person, places, openPlace }: Props) {
+  return <Announcements person={person} places={places} openPlace={openPlace} />;
 }
 export function SchedulePage({ person, onLogin, openPlace, places }: Props) {
-  const qc = useQueryClient();
-  const [editing, setEditing] = useState<Lesson | null | undefined>(undefined);
-  const save = useMutation({
-    mutationFn: (body: unknown) =>
-      editing
-        ? api.put(`/students/me/timetable/${editing.id}`, body)
-        : api.post("/students/me/timetable", body),
-    onSuccess: () => {
-      setEditing(undefined);
-      qc.invalidateQueries({ queryKey: ["schedule"] });
-      qc.invalidateQueries({ queryKey: ["next-class"] });
-    },
-  });
-  const schedule = useQuery({
-    queryKey: ["schedule", person.id],
-    queryFn: () =>
-      get<Lesson[]>(
-        person.role === "teacher"
-          ? "/teachers/me/schedule"
-          : "/students/me/timetable",
-      ),
-    enabled: person.role !== "guest",
-  });
-  const next = useQuery({
-    queryKey: ["next-class", person.id],
-    queryFn: () => get<Lesson | null>("/students/me/next-class"),
-    enabled: person.role !== "guest",
-  });
   return (
     <div className="content-page">
       <PageIntro
         title={person.role === "teacher" ? "Teaching schedule" : "Timetable"}
-      >
-        Times in Asia/Almaty (UTC+5)
-      </PageIntro>
+      />
       {person.role === "guest" ? (
         <LoginPrompt onLogin={onLogin} />
       ) : (
-        <>
-          <Button
-            className="mb-5"
-            variant="outline"
-            onClick={() => {
-              setEditing(null);
-              save.reset();
-            }}
-          >
-            <Plus size={16} /> Add sample lesson
-          </Button>
-          {next.data && (
-            <div className="next-class">
-              <div>
-                <span className="eyebrow gold">UP NEXT · SAMPLE LESSON</span>
-                <h2>{next.data.course}</h2>
-                <p>
-                  {localTime(next.data.starts_at)} · {next.data.room}
-                </p>
-              </div>
-              {next.data.location_id &&
-              places.some((p) => p.id === next.data?.location_id) ? (
-                <Button
-                  variant="outline"
-                  onClick={() => openPlace(next.data!.location_id!)}
-                >
-                  Find classroom <ArrowUpRight size={16} />
-                </Button>
-              ) : (
-                <span>Room is not in the mapped catalogue</span>
-              )}
-            </div>
-          )}
-          {schedule.isPending ? (
-            <StateBox />
-          ) : schedule.isError ? (
-            <StateBox error={schedule.error} retry={() => schedule.refetch()} />
-          ) : !schedule.data.length ? (
-            <StateBox empty="No lessons are stored for this account. No upcoming class is available." />
-          ) : (
-            <section className="schedule-list">
-              {schedule.data.map((lesson) => (
-                <article key={lesson.id}>
-                  <span className="schedule-icon">
-                    <CalendarDays size={20} />
-                  </span>
-                  <div>
-                    <small>{localTime(lesson.starts_at)}</small>
-                    <h3>{lesson.course}</h3>
-                    <p>
-                      {lesson.room} · Sample{" "}
-                      {lesson.kind === "teacher"
-                        ? "teaching schedule"
-                        : "lesson"}
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      setEditing(lesson);
-                      save.reset();
-                    }}
-                  >
-                    Edit
-                  </Button>
-                  {lesson.location_id &&
-                  places.some((p) => p.id === lesson.location_id) ? (
-                    <Button
-                      variant="ghost"
-                      onClick={() => openPlace(lesson.location_id!)}
-                    >
-                      Map
-                      <ArrowUpRight size={15} />
-                    </Button>
-                  ) : (
-                    <span className="muted">Unmapped room</span>
-                  )}
-                </article>
-              ))}
-            </section>
-          )}
-        </>
+        <Timetable person={person} places={places} openPlace={openPlace} />
       )}
-      <Dialog
-        open={editing !== undefined}
-        onOpenChange={(open) => {
-          if (!open) setEditing(undefined);
-        }}
-        title={editing ? "Edit sample lesson" : "Add sample lesson"}
-        description="All entered dates and times are in Asia/Almaty (UTC+5). This is your editable timetable."
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const values = Object.fromEntries(new FormData(e.currentTarget));
-            save.mutate({
-              ...values,
-              starts_at: values.starts_at + ":00+05:00",
-              location_id: values.location_id
-                ? Number(values.location_id)
-                : null,
-            });
-          }}
-        >
-          <label>
-            Course
-            <input name="course" required defaultValue={editing?.course} />
-          </label>
-          <label>
-            Date and time · Asia/Almaty
-            <input
-              name="starts_at"
-              type="datetime-local"
-              required
-              defaultValue={
-                editing
-                  ? new Date(
-                      new Date(
-                        /Z$|[+-]\d\d:\d\d$/.test(editing.starts_at)
-                          ? editing.starts_at
-                          : editing.starts_at + "Z",
-                      ).getTime() +
-                        5 * 3600000,
-                    )
-                      .toISOString()
-                      .slice(0, 16)
-                  : ""
-              }
-            />
-          </label>
-          <label>
-            Room label
-            <input
-              name="room"
-              required
-              defaultValue={editing?.room}
-              placeholder="e.g. D201"
-            />
-          </label>
-          <label>
-            Link to campus location
-            <select
-              name="location_id"
-              defaultValue={editing?.location_id || ""}
-            >
-              <option value="">Unmapped room</option>
-              {places
-                .filter((p) => p.category === "Classroom")
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} · {p.floor}
-                  </option>
-                ))}
-            </select>
-          </label>
-          {save.isError && <StateBox error={save.error} />}
-          <Button type="submit" disabled={save.isPending}>
-            Save lesson
-          </Button>
-        </form>
-      </Dialog>
     </div>
   );
 }
@@ -863,13 +628,13 @@ export function roleLabel(role: string) {
 
 export function AdminPage({ places }: Props) {
   const qc = useQueryClient();
-  const [tab, setTab] = useState("Locations"),
+  const [tab, setTab] = useState<string>(useLocation().state?.tab ?? "Locations"),
     [editing, setEditing] = useState<Place | null>(null),
-    [newsEdit, setNewsEdit] = useState<News | null | undefined>(undefined),
     [message, setMessage] = useState(""),
     [filter, setFilter] = useState(""),
-    [confirmDelete, setConfirmDelete] = useState<number | null>(null),
     [fixing, setFixing] = useState<Report | null>(null);
+  const details = useErrors();
+  useEffect(() => details.reset(), [editing?.id]);
   const analytics = useQuery({
     queryKey: ["analytics"],
     queryFn: () =>
@@ -889,11 +654,6 @@ export function AdminPage({ places }: Props) {
     queryKey: ["users"],
     queryFn: () => get<Person[]>("/admin/users"),
   });
-  const news = useQuery({
-    queryKey: ["admin-news"],
-    queryFn: () => get<News[]>("/admin/announcements"),
-    enabled: features.announcements,
-  });
   const update = useMutation({
     mutationFn: ({
       url,
@@ -907,8 +667,6 @@ export function AdminPage({ places }: Props) {
     onSuccess: () => {
       setEditing(null);
       setFixing(null);
-      setNewsEdit(undefined);
-      setConfirmDelete(null);
       setMessage(
         fixing
           ? "Details saved. The report is resolved and the reporter was told."
@@ -921,27 +679,20 @@ export function AdminPage({ places }: Props) {
   function saveLocation(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!editing) return;
+    const values = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const ok = details.check({
+      name: !values.name.trim() && "Enter the name.",
+      block: !values.block.trim() && "Enter the block.",
+      floor: !values.floor.trim() && "Enter the floor.",
+      opening_hours: !values.opening_hours.trim() && "Enter the hours, or “Not confirmed”.",
+      contact: !values.contact.trim() && "Enter a contact, or “Not confirmed”.",
+    });
+    if (!ok) return;
     update.mutate({
       url: `/admin/locations/${editing.id}`,
       data: {
-        ...Object.fromEntries(new FormData(e.currentTarget)),
-        report_id: fixing?.id ?? null,
-      },
-    });
-  }
-  function saveNews(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const values = Object.fromEntries(new FormData(e.currentTarget));
-    update.mutate({
-      url: newsEdit
-        ? `/admin/announcements/${newsEdit.id}`
-        : "/admin/announcements",
-      method: newsEdit ? "put" : "post",
-      data: {
         ...values,
-        location_id: values.location_id ? Number(values.location_id) : null,
-        starts_at: values.starts_at ? values.starts_at + ":00+05:00" : null,
-        ends_at: values.ends_at ? values.ends_at + ":00+05:00" : null,
+        report_id: fixing?.id ?? null,
       },
     });
   }
@@ -1059,91 +810,8 @@ export function AdminPage({ places }: Props) {
           </div>
         </section>
       )}
-      {tab === "Announcements" && (
-        <section className="admin-section">
-          <Button
-            onClick={() => {
-              setNewsEdit(null);
-              update.reset();
-            }}
-          >
-            <Plus size={16} /> New announcement
-          </Button>
-          {news.isError ? (
-            <StateBox error={news.error} retry={() => news.refetch()} />
-          ) : news.isPending ? (
-            <StateBox />
-          ) : !news.data.length ? (
-            <StateBox empty="No announcements yet." />
-          ) : (
-            news.data.map((n) => (
-              <div className="admin-list-row" key={n.id}>
-                <div>
-                  <span className={"window-state " + n.state}>
-                    {n.state === "scheduled"
-                      ? "Scheduled"
-                      : n.state === "expired"
-                        ? "Ended"
-                        : "Showing"}
-                  </span>
-                  <h3>{n.title}</h3>
-                  <p>{n.body}</p>
-                  <small>
-                    {n.starts_at
-                      ? `From ${localTime(n.starts_at)}`
-                      : `Published ${localTime(n.published_at)}`}
-                    {n.ends_at
-                      ? ` · until ${localTime(n.ends_at)}`
-                      : " · no end date"}
-                    {n.location_id &&
-                      ` · ${places.find((p) => p.id === n.location_id)?.name || "Linked place"}`}
-                  </small>
-                </div>
-                <div className="row-actions">
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setNewsEdit(n);
-                      setConfirmDelete(null);
-                      update.reset();
-                    }}
-                  >
-                    Edit
-                  </Button>
-                  {confirmDelete === n.id ? (
-                    <>
-                      <Button
-                        variant="destructive"
-                        disabled={update.isPending}
-                        onClick={() =>
-                          update.mutate({
-                            url: `/admin/announcements/${n.id}`,
-                            method: "delete",
-                          })
-                        }
-                      >
-                        Delete permanently
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        onClick={() => setConfirmDelete(null)}
-                      >
-                        Cancel
-                      </Button>
-                    </>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      onClick={() => setConfirmDelete(n.id)}
-                    >
-                      Delete
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-        </section>
+      {tab === "Announcements" && features.announcements && (
+        <AdminAnnouncements places={places} onSaved={setMessage} />
       )}
       {tab === "Reports" &&
         (reports.isError || closures.isError ? (
@@ -1256,7 +924,10 @@ export function AdminPage({ places }: Props) {
         {editing && (
           <form
             key={editing.id}
+            ref={details.form}
+            noValidate
             onSubmit={saveLocation}
+            onChange={(e) => details.clear((e.target as unknown as HTMLInputElement).name)}
             className="admin-form"
           >
             {fixing && (
@@ -1264,54 +935,65 @@ export function AdminPage({ places }: Props) {
                 <strong>Reported (#{fixing.id}):</strong> {fixing.message}
               </p>
             )}
-            <label>
-              Name
-              <input name="name" required defaultValue={editing.name} />
-            </label>
+            <Field label="Name" error={details.errors.name}>
+              {(props) => (
+                <input {...props} name="name" maxLength={120} defaultValue={editing.name} />
+              )}
+            </Field>
             <div className="form-grid">
-              <label>
-                Block
-                <input name="block" required defaultValue={editing.block} />
-              </label>
-              <label>
-                Floor label
-                <input name="floor" required defaultValue={editing.floor} />
-              </label>
-              <label>
-                Step-free access
-                <select
-                  name="step_free_access"
-                  defaultValue={editing.step_free_access || "Not verified"}
-                >
-                  {STEP_FREE_STATES.map((state) => (
-                    <option key={state}>{state}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Search aliases
-                <input
-                  name="aliases"
-                  placeholder="Comma-separated, e.g. books, reading room"
-                  defaultValue={editing.aliases
-                    .split(",")
-                    .filter((alias) => !alias.startsWith("["))
-                    .join(", ")}
-                />
-              </label>
+              <Field label="Block" error={details.errors.block}>
+                {(props) => (
+                  <input {...props} name="block" maxLength={60} defaultValue={editing.block} />
+                )}
+              </Field>
+              <Field label="Floor label" error={details.errors.floor}>
+                {(props) => (
+                  <input {...props} name="floor" maxLength={40} defaultValue={editing.floor} />
+                )}
+              </Field>
+              <Field label="Step-free access">
+                {(props) => (
+                  <select
+                    {...props}
+                    name="step_free_access"
+                    defaultValue={editing.step_free_access || "Not verified"}
+                  >
+                    {STEP_FREE_STATES.map((state) => (
+                      <option key={state}>{state}</option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+              <Field label="Search aliases" optional>
+                {(props) => (
+                  <input
+                    {...props}
+                    name="aliases"
+                    maxLength={1000}
+                    placeholder="Comma-separated, e.g. books, reading room"
+                    defaultValue={editing.aliases
+                      .split(",")
+                      .filter((alias) => !alias.startsWith("["))
+                      .join(", ")}
+                  />
+                )}
+              </Field>
             </div>
-            <label>
-              Opening hours
-              <input
-                name="opening_hours"
-                required
-                defaultValue={editing.opening_hours}
-              />
-            </label>
-            <label>
-              Contact
-              <input name="contact" required defaultValue={editing.contact} />
-            </label>
+            <Field label="Opening hours" error={details.errors.opening_hours}>
+              {(props) => (
+                <input
+                  {...props}
+                  name="opening_hours"
+                  maxLength={200}
+                  defaultValue={editing.opening_hours}
+                />
+              )}
+            </Field>
+            <Field label="Contact" error={details.errors.contact}>
+              {(props) => (
+                <input {...props} name="contact" maxLength={200} defaultValue={editing.contact} />
+              )}
+            </Field>
             {fixing && (
               <>
                 <label>
@@ -1330,61 +1012,6 @@ export function AdminPage({ places }: Props) {
             </Button>
           </form>
         )}
-      </Dialog>
-      <Dialog
-        open={newsEdit !== undefined}
-        onOpenChange={(open) => {
-          if (!open) setNewsEdit(undefined);
-        }}
-        title={newsEdit ? "Edit announcement" : "New announcement"}
-        description="Times are in Asia/Almaty (UTC+5). Leave both empty to show it now, with no end date."
-      >
-        <form key={newsEdit?.id ?? "new"} onSubmit={saveNews}>
-          <label>
-            Title
-            <input name="title" required defaultValue={newsEdit?.title} />
-          </label>
-          <label>
-            Message
-            <textarea name="body" required defaultValue={newsEdit?.body} />
-          </label>
-          <div className="form-grid">
-            <label>
-              Show from
-              <input
-                name="starts_at"
-                type="datetime-local"
-                defaultValue={almatyInputValue(newsEdit?.starts_at ?? null)}
-              />
-            </label>
-            <label>
-              Show until
-              <input
-                name="ends_at"
-                type="datetime-local"
-                defaultValue={almatyInputValue(newsEdit?.ends_at ?? null)}
-              />
-            </label>
-          </div>
-          <label>
-            Place it's about
-            <select
-              name="location_id"
-              defaultValue={newsEdit?.location_id || ""}
-            >
-              <option value="">No specific place</option>
-              {places.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          {update.isError && <StateBox error={update.error} />}
-          <Button type="submit" disabled={update.isPending}>
-            {newsEdit ? "Save announcement" : "Publish announcement"}
-          </Button>
-        </form>
       </Dialog>
     </div>
   );

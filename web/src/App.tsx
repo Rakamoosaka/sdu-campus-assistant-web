@@ -35,6 +35,7 @@ import { Button } from "./components/ui/button";
 import { OfflineMapControl } from "./components/MapActions";
 import { AccountMenu } from "./components/AccountMenu";
 import { features } from "./features";
+import { useNews } from "./lib/news";
 import {
   prepareOfflineShell,
   readSavedMap,
@@ -54,6 +55,20 @@ import {
 } from "./lib/api";
 import logo from "../../assets/images/sdu_30_logo.png";
 const visitor: Person = { role: "guest" };
+
+// The phone menu shows the short name; the full one stays for screen readers.
+function NavText({ label, short }: { label: string; short?: string }) {
+  return short ? (
+    <>
+      <span className="nav-full">{label}</span>
+      <span className="nav-short" aria-hidden>
+        {short}
+      </span>
+    </>
+  ) : (
+    <span>{label}</span>
+  );
+}
 
 export default function App() {
   const qc = useQueryClient(),
@@ -84,12 +99,15 @@ export default function App() {
     };
     window.addEventListener("online", onConnection);
     window.addEventListener("offline", onConnection);
+    const onEnded = () => void qc.invalidateQueries({ queryKey: ["identity"] });
+    window.addEventListener("session-ended", onEnded);
     void prepareOfflineShell()?.catch(() => {
       /* Download can retry registration. */
     });
     return () => {
       window.removeEventListener("online", onConnection);
       window.removeEventListener("offline", onConnection);
+      window.removeEventListener("session-ended", onEnded);
     };
   }, [qc]);
   const [selected, setSelected] = useState<number | null>(null),
@@ -101,7 +119,11 @@ export default function App() {
     queryFn: ({ signal }) =>
       api
         .get<Person>("/users/me", { signal, timeout: 5000 })
-        .then((response) => response.data),
+        .then((response) => {
+          // The server may have started a new session; fetch its token again when needed.
+          setCsrf();
+          return response.data;
+        }),
     enabled: connected,
     networkMode: "always",
     retry: false,
@@ -165,6 +187,8 @@ export default function App() {
   });
   const unreadReports =
     myReports.data?.filter((r) => r.reporter_unread).length || 0;
+  const news = useNews(features.announcements && !offline && !!person);
+  const unreadNews = news.data?.filter((n) => n.unread).length || 0;
   const logout = useMutation({
     mutationFn: () => api.post("/auth/logout"),
     onSuccess: () => {
@@ -230,9 +254,9 @@ export default function App() {
       : currentPlaces?.find((p) => p.id === sharedId);
   const props = { person, places: currentPlaces || [], openPlace, onLogin };
   const links = [
-    { to: "/map", label: "Campus map", icon: Map },
+    { to: "/map", label: "Campus map", short: "Map", icon: Map },
     { to: "/assistant", label: "Assistant", icon: Sparkles },
-    { to: "/saved", label: "Saved places", icon: Bookmark },
+    { to: "/saved", label: "Saved places", short: "Saved", icon: Bookmark },
     {
       to: "/schedule",
       label: person.role === "teacher" ? "Teaching" : "Timetable",
@@ -242,10 +266,11 @@ export default function App() {
     {
       to: "/announcements",
       label: "Announcements",
+      short: "News",
       icon: Megaphone,
       on: features.announcements,
     },
-    { to: "/reports", label: "My reports", icon: Flag },
+    { to: "/reports", label: "My reports", short: "Reports", icon: Flag },
   ].filter((link) => link.on !== false);
   return (
     <div className={offline ? "app-shell offline" : "app-shell"}>
@@ -265,7 +290,7 @@ export default function App() {
         <div className="nav-label">YOUR CAMPUS</div>
         <nav aria-label="Main navigation">
           {(offline ? links.slice(0, 2) : links).map(
-            ({ to, label, icon: Icon }) => (
+            ({ to, label, short, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -277,9 +302,17 @@ export default function App() {
                 }}
               >
                 <Icon size={20} />
-                <span>{label}</span>
+                <NavText label={label} short={short} />
                 {to === "/saved" && person.role !== "guest" && (
                   <small>{favorites.data?.length || 0}</small>
+                )}
+                {to === "/announcements" && unreadNews > 0 && (
+                  <small
+                    className="nav-badge-new"
+                    aria-label={`${unreadNews} new`}
+                  >
+                    {unreadNews > 9 ? "9+" : unreadNews}
+                  </small>
                 )}
                 {to === "/reports" && unreadReports > 0 && (
                   <small
@@ -295,7 +328,7 @@ export default function App() {
           {person.role === "admin" && (
             <NavLink to="/admin">
               <ShieldCheck size={20} />
-              <span>Administration</span>
+              <NavText label="Administration" short="Admin" />
             </NavLink>
           )}
         </nav>

@@ -179,7 +179,9 @@ def draft_route(campus: dict, start: int, destination: int, avoid_stairs: bool =
     for transfer in transfers:
         steps.append(f'Take {transfer["label"]} from floor {transfer["from_floor"]} to floor {transfer["to_floor"]}. Switch the map floor to continue.')
         steps.append(f'Continue along the highlighted corridor on floor {transfer["to_floor"]}.')
-    if target['block'].startswith('Block ') and target['category'] in ['Classroom', 'Lift']:
+    # Rooms off a block's own corridor, not those east of the main corridor.
+    side_corridor = f'f{floors[end]}_{target["block"].removeprefix("Block ").lower()}_'
+    if target['category'] in ['Classroom', 'Lift'] and end.startswith(side_corridor) and '_east_' not in end:
         steps.append(f'Enter the {target["block"]} side corridor and follow the highlighted branch.')
     steps.append(f'Approach {target["name"]}. The final connection is an approximate doorway/landing position.')
     warnings = []

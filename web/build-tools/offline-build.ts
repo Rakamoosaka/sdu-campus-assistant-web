@@ -17,6 +17,8 @@ export function offlineBuild(): Plugin {
         if (index?.type !== "asset")
           this.error("Offline shell requires index.html.");
         const files = Object.keys(bundle)
+          // The schedule reader is large and only needed online.
+          .filter((file) => !/tesseract|traineddata|pdf/i.test(file))
           .sort()
           .map((file) => "/" + file);
         const version = createHash("sha256")

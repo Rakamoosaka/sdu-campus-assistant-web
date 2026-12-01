@@ -18,6 +18,27 @@ async function search(page: Page, name: string) {
     .click();
   await expect(page.locator(".location-details h3")).toHaveText(name);
 }
+/** Picks a day of next month and a time in the custom date picker. Returns the chosen date. */
+async function pickDate(page: Page, label: string, day: number, time: string) {
+  await page.getByRole("dialog").getByLabel(label).first().click();
+  const picker = page.getByRole("dialog", { name: "Choose date and time" });
+  const now = new Date(Date.now() + 5 * 3600000);
+  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, day));
+  const title = date.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  if (!(await picker.getByText(title, { exact: true }).isVisible()))
+    await picker.getByRole("button", { name: "Next month" }).click();
+  await expect(picker.getByText(title, { exact: true })).toBeVisible();
+  await picker
+    .getByRole("button", {
+      name: date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+      exact: true,
+    })
+    .click();
+  await picker.getByRole("textbox", { name: "Time" }).fill(time);
+  await picker.getByRole("textbox", { name: "Time" }).press("Enter");
+  await expect(picker).toHaveCount(0);
+  return date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+}
 test("login shows identity and avatar, survives reload and logs out", async ({
   page,
 }) => {
@@ -249,39 +270,117 @@ test("assistant recommends a service and resolves an actual ambiguous lift choic
   await expect(page.locator(".location-details h3")).toContainText("lift");
 });
 
-test("editable sample timetable persists dates and exposes map action", async ({
-  page,
-}) => {
-  test.skip(!features.timetable, "Timetable is switched off in features.ts");
+// A made-up schedule laid out like the SDU portal's printed page.
+function portalSchedule() {
+  const cells: Record<string, string> = {
+    "Mo 08:30": "INF 304 [04-P]|F202",
+    "Tu 09:30": "INF 376 [03-N]|I 202",
+    "Tu 10:30": "INF 376 [03-N]|I 202",
+    "Th 09:30": "MDE 162 [05-P]|G104",
+    "Sa 10:30": "CSS 280 [02-N]|VR 74",
+    "Fr 11:30": "INF 321 [01-N]|D120",
+  };
+  const days = ["Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  const rows = ["08", "09", "10", "11"].map((hour) => {
+    const end = String(Number(hour) + 1).padStart(2, "0");
+    return `<tr><th>${hour}:30<br><small>${end}:20</small></th>${days
+      .map((day) => {
+        const [course, room] = (cells[`${day} ${hour}:30`] ?? "").split("|");
+        return `<td>${course ? `<b>${course}</b><br><span>: ${room}</span>` : ""}</td>`;
+      })
+      .join("")}</tr>`;
+  });
+  return `<style>body{font:16px Arial;margin:10px}table{border-collapse:collapse}
+    th,td{border:1px solid #f0d070;min-width:150px;height:78px;text-align:center}</style>
+    <b>2026-2027 1 term</b><table><tr><th>Day/Hour</th>${days.map((d) => `<th>${d}</th>`).join("")}</tr>${rows.join("")}</table>`;
+}
+const courses = (page: Page) =>
+  page
+    .locator(".review-row")
+    .evaluateAll((rows) =>
+      rows.map((row) =>
+        [...row.querySelectorAll("input,select")].map((e) => (e as HTMLInputElement).value).join(" "),
+      ),
+    );
+test("a portal PDF becomes a weekly timetable with directions", async ({ page, context }) => {
+  const source = await context.newPage();
+  await source.setContent(portalSchedule());
+  const pdf = await source.pdf({ landscape: true });
+  await source.close();
   await login(page, "240103052");
   await page.getByRole("link", { name: "Timetable", exact: true }).click();
-  await page.getByRole("button", { name: "Add sample lesson" }).click();
-  await page.getByLabel("Course", { exact: true }).fill("Browser sample class");
-  await page.getByLabel("Date and time · Asia/Almaty").fill("2030-01-15T10:30");
-  await page.getByLabel("Room label").fill("D201");
-  await page
-    .getByLabel("Link to campus location")
-    .selectOption({ label: "D201 · Floor 2" });
-  await page.getByRole("button", { name: "Save lesson" }).click();
-  const row = page
-    .locator(".schedule-list article")
-    .filter({ hasText: "Browser sample class" });
-  await expect(row).toContainText("15 Jan, 10:30");
-  await row.getByRole("button", { name: "Edit", exact: true }).click();
-  await expect(page.getByLabel("Date and time · Asia/Almaty")).toHaveValue(
-    "2030-01-15T10:30",
-  );
-  await page
-    .getByLabel("Course", { exact: true })
-    .fill("Edited browser sample");
-  await page.getByRole("button", { name: "Save lesson" }).click();
+  await page.getByRole("button", { name: "Upload schedule" }).click();
+  await page.getByLabel("Schedule file").setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
+  await expect(page.getByRole("alert")).toContainText("can't be opened");
+  await page.getByLabel("Schedule file").setInputFiles({ name: "Schedule.pdf", mimeType: "application/pdf", buffer: pdf });
+  await expect(page.getByRole("heading", { name: "Check your classes" })).toBeVisible();
+  expect(await courses(page)).toEqual([
+    "08:30 09:20 INF 304 practice F202",
+    "09:30 11:20 INF 376 lecture I 202",
+    "09:30 10:20 MDE 162 practice G104",
+    "11:30 12:20 INF 321 lecture D120",
+    "10:30 11:20 CSS 280 lecture VR 74",
+  ]);
+  await expect(page.locator(".review-row.doubtful")).toHaveCount(0);
+  await page.getByLabel("MDE 162 room").fill("G103");
+  await page.getByRole("button", { name: "Save timetable" }).click();
+  await expect(page.getByRole("status")).toContainText("5 classes a week");
   await page.reload();
-  const edited = page
-    .locator(".schedule-list article")
-    .filter({ hasText: "Edited browser sample" });
-  await expect(edited).toContainText("15 Jan, 10:30");
-  await edited.getByRole("button", { name: "Map", exact: true }).click();
-  await expect(page.locator(".location-details h3")).toHaveText("D201");
+  await expect(page.locator(".week-class")).toHaveCount(5);
+  await expect(page.getByText("2026-2027 1 term")).toBeVisible();
+
+  await page.getByRole("button", { name: /^CSS 280, Saturday/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Online · VR 74");
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Get directions" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^INF 321, Friday/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("not on the map yet");
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.locator(".week-class")).toHaveCount(4);
+
+  await page.getByRole("button", { name: "Add class" }).click();
+  await page.getByLabel("Course", { exact: true }).fill("ENG 101");
+  await page.locator("select[name=weekday]").selectOption({ label: "Thursday" });
+  await page.getByLabel("Starts").fill("10:00");
+  await page.getByLabel("Ends").fill("11:20");
+  await expect(page.getByRole("dialog").getByRole("status")).toContainText("Overlaps MDE 162");
+  await page.getByLabel("Starts").fill("11:30");
+  await page.getByLabel("Ends").fill("12:20");
+  await page.getByLabel("Room").fill("I 301");
+  await page.getByRole("button", { name: "Save class" }).click();
+  // Directions start from the class before it that day.
+  await page.getByRole("button", { name: /^ENG 101, Thursday/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Get directions" }).click();
+  const bar = page.getByRole("navigation", { name: "Route floors" });
+  await expect(bar).toContainText("From G103");
+  await expect(bar).toContainText("To I301");
+});
+test("a schedule screenshot is read on the device without outside requests", async ({ page, browser }) => {
+  test.setTimeout(90000);
+  const source = await browser.newPage({ deviceScaleFactor: 2 });
+  await source.setContent(portalSchedule());
+  const picture = await source.locator("body").screenshot();
+  await source.close();
+  const outside: string[] = [];
+  page.on("request", (request) => {
+    if (!/^(http:\/\/127\.0\.0\.1|data:|blob:)/.test(request.url())) outside.push(request.url());
+  });
+  await login(page, "240103053");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/schedule");
+  await page.getByRole("button", { name: "Upload schedule" }).click();
+  await page.getByLabel("Schedule file").setInputFiles({ name: "schedule.png", mimeType: "image/png", buffer: picture });
+  await expect(page.getByRole("heading", { name: "Check your classes" })).toBeVisible({ timeout: 60000 });
+  const found = await courses(page);
+  expect(found).toHaveLength(5);
+  expect(found[0]).toMatch(/^08:30 09:20 INF 304 /);
+  expect(found[1]).toMatch(/^09:30 11:20 INF 376 /);
+  await page.getByRole("button", { name: "Save timetable" }).click();
+  await page.getByRole("button", { name: "Tuesday", exact: true }).click();
+  await expect(page.locator(".day-class")).toContainText("INF 376");
+  expect(outside).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
 
 test("AI conversation ID is carried into follow-ups and new chat resets it", async ({
@@ -660,39 +759,123 @@ test("blocked path report is tracked and resolved by an administrator", async ({
   await expect(mine).toContainText("This path is now closed, and routes go around it.");
   await expect(page.locator(".nav-badge-new")).toHaveCount(0);
 });
-test("administrator publishes, shows and deletes an announcement", async ({
+test("administrator publishes an announcement and readers see it once as new", async ({
   page,
+  browser,
 }) => {
+  test.skip(!features.announcements, "Announcements are switched off in features.ts");
+  await login(page, "240000002");
+  await page.goto("/announcements");
+  await expect(page.getByText("No announcements right now")).toBeVisible();
+  await page.getByRole("link", { name: "Write one" }).click();
+  await page.getByRole("button", { name: "New announcement" }).click();
+  const form = page.getByRole("dialog");
+  // Problems are explained next to the field, which gets the focus.
+  await form.getByRole("button", { name: "Publish" }).click();
+  await expect(form).toContainText("Add a title.");
+  await expect(form.getByLabel("Title")).toBeFocused();
+  await form.getByLabel("Title").fill("Browser test: Library quiet floor");
+  await form.getByLabel("Message").fill("Silent study only this week.\nSee https://sdu.edu.kz/library.");
+  await form.getByLabel("Place (optional)", { exact: true }).selectOption({ label: "Library" });
+  await form.getByRole("radio", { name: /^Service change/ }).check();
+  await expect(form).toContainText("doesn't change routes");
+  await form.getByLabel("Pin to the top").check();
+  // Closing by mistake asks first and keeps what was written.
+  await page.keyboard.press("Escape");
+  await form.getByRole("button", { name: "Keep editing" }).click();
+  await expect(form.getByLabel("Title")).toHaveValue("Browser test: Library quiet floor");
+  await form.getByRole("button", { name: "Preview" }).click();
+  await expect(form.locator(".news-card")).toContainText("Show Library on the map");
+  await form.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("status")).toContainText("Announcement published.");
+  const row = page.locator(".admin-report").filter({ hasText: "Library quiet floor" });
+  await expect(row).toContainText("Showing");
+
+  const reader = await (await browser.newContext()).newPage();
+  await login(reader, "240103051");
+  const link = reader.getByRole("link", { name: /^Announcements/ });
+  await expect(link.locator(".nav-badge-new")).toHaveText("1");
+  await expect(reader.getByRole("button", { name: "Library, Floor 1, 1 announcement" })).toBeVisible();
+  await search(reader, "Library");
+  await expect(
+    reader.getByRole("region", { name: "Announcements for this place" }),
+  ).toContainText("Silent study only this week.");
+  await link.click();
+  const card = reader.locator(".news-card").filter({ hasText: "Library quiet floor" });
+  await expect(card).toContainText("New");
+  await expect(card).toContainText("Pinned");
+  await expect(card.getByRole("link")).toHaveAttribute("href", "https://sdu.edu.kz/library");
+  await expect(link.locator(".nav-badge-new")).toHaveCount(0);
+  await reader.reload();
+  await expect(card).toBeVisible();
+  await expect(card.getByText("New", { exact: true })).toHaveCount(0);
+  await reader.getByRole("button", { name: /^Events/ }).click();
+  await expect(reader.getByText("No events right now.")).toBeVisible();
+  await reader.getByRole("button", { name: /^All/ }).click();
+  await card.getByRole("button", { name: "Show Library on the map" }).click();
+  await expect(reader.locator(".location-details h3")).toHaveText("Library");
+  await reader.setViewportSize({ width: 375, height: 812 });
+  await reader.goto("/updates");
+  await expect(reader).toHaveURL(/\/announcements$/);
+  expect(
+    await reader.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(0);
+
+  await row.getByRole("button", { name: "End now" }).click();
+  await expect(row).toHaveCount(0);
+  await reader.reload();
+  await expect(reader.getByText("No announcements right now")).toBeVisible();
+  await page.getByRole("button", { name: /^Ended/ }).click();
+  await row.getByRole("button", { name: "Show again" }).click();
+  await expect(row).toContainText("Showing");
+  await row.getByRole("button", { name: "Delete", exact: true }).click();
+  await row.getByRole("button", { name: "Delete permanently" }).click();
+  await expect(row).toHaveCount(0);
+});
+test("an event shows its time and a later post waits in Scheduled", async ({ page }) => {
   test.skip(!features.announcements, "Announcements are switched off in features.ts");
   await login(page, "240000002");
   await page.getByRole("link", { name: "Administration", exact: true }).click();
   await page.getByRole("button", { name: "Announcements", exact: true }).click();
   await page.getByRole("button", { name: "New announcement" }).click();
-  await page.getByLabel("Title").fill("Browser test: Library quiet floor");
-  await page.getByLabel("Message").fill("Silent study only this week.");
-  await page.getByLabel("Place it's about").selectOption({ label: "Library" });
-  await page.getByRole("button", { name: "Publish announcement" }).click();
-  const row = page
-    .locator(".admin-list-row")
-    .filter({ hasText: "Library quiet floor" });
-  await expect(row).toContainText("Showing");
-  await page.getByRole("link", { name: "Announcements", exact: true }).click();
-  await expect(page.locator(".news-card").first()).toContainText(
-    "Library quiet floor",
-  );
-  await page.getByRole("link", { name: "Campus map", exact: true }).click();
-  await search(page, "Library");
-  await expect(
-    page.getByRole("region", { name: "Announcements for this place" }),
-  ).toContainText("Silent study only this week.");
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
-  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  const form = page.getByRole("dialog");
+  await form.getByRole("radio", { name: /^Event/ }).check();
+  await form.getByLabel("Title").fill("Browser test: career fair");
+  await form.getByLabel("Message").fill("Meet employers.");
+  await form.getByRole("button", { name: "Publish" }).click();
+  await expect(form).toContainText("Choose when the event starts.");
+  await expect(form.getByLabel("Event starts")).toBeFocused();
+  const day = await pickDate(page, "Event starts", 14, "11");
+  await expect(form).not.toContainText("Choose when the event starts.");
+  await pickDate(page, "Event ends", 14, "1300");
+  // Moving the start past the end is caught when publishing.
+  await pickDate(page, "Event starts", 15, "11");
+  await form.getByRole("button", { name: "Publish" }).click();
+  await expect(form).toContainText("The event must end after it starts.");
+  await pickDate(page, "Event starts", 14, "11.00");
+  await form.getByLabel("Start showing later").check();
+  await form.getByRole("button", { name: "Schedule" }).click();
+  await expect(form).toContainText("Choose when to start showing it.");
+  // The calendar works from the keyboard: tomorrow, then Done.
+  await form.getByLabel("Show from").press("Enter");
+  const picker = page.getByRole("dialog", { name: "Choose date and time" });
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveCount(0);
+  await expect(form.getByLabel("Show from")).toContainText("09:00");
+  await form.getByRole("button", { name: "Schedule" }).click();
+  const row = page.locator(".admin-report").filter({ hasText: "career fair" });
+  await expect(row).toContainText("Scheduled");
+  await expect(row).toContainText(`${day}, 11:00–13:00`);
+  await row.getByRole("button", { name: "Publish now" }).click();
+  await expect(row).toContainText("until the event is over");
+  await row.getByRole("button", { name: "Edit" }).click();
+  await expect(form.getByLabel("Event starts")).toContainText("11:00");
+  await page.keyboard.press("Escape");
   await row.getByRole("button", { name: "Delete", exact: true }).click();
   await row.getByRole("button", { name: "Delete permanently" }).click();
   await expect(row).toHaveCount(0);
-  await page.goto("/updates");
-  await expect(page).toHaveURL(/\/announcements$/);
-  await expect(page.getByText("Library quiet floor")).toHaveCount(0);
 });
 test("guest reports a blocked corridor near a place without planning a route", async ({
   page,
@@ -801,17 +984,14 @@ test("administrator fixes a reported location in one step; reporter can withdraw
   await expect(page.locator(".detail-facts")).toContainText("Sample: 08:00–22:00");
 });
 test("switched-off sections are hidden everywhere", async ({ page }) => {
-  test.skip(features.timetable || features.announcements, "Both sections are on");
+  test.skip(features.announcements, "Announcements are on");
   await login(page, "240000002");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(nav.getByRole("link", { name: "Timetable" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Announcements" })).toHaveCount(0);
-  for (const path of ["/schedule", "/announcements", "/updates"]) {
+  for (const path of ["/announcements", "/updates"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/map$/);
   }
-  await page.getByRole("link", { name: "Assistant", exact: true }).click();
-  await expect(page.getByRole("button", { name: /next class/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Administration", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Announcements", exact: true }),
@@ -855,4 +1035,109 @@ test("same-place reports get their own cards and are declined one by one", async
   const mine = page.locator(".report-card").filter({ hasText: "moved upstairs" });
   await expect(mine).toContainText("Not changed");
   await expect(mine).toContainText("still on the first floor");
+});
+test("Block H east wing and the Bochkas are mapped by room", async ({ page }) => {
+  await login(page, "240103050");
+  await search(page, "H01");
+  const floor0 = page.locator(".floor-switch button").filter({ hasText: "Floor 0" });
+  await expect(floor0).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Find route", exact: true }).click();
+  const bar = page.getByRole("navigation", { name: "Route floors" });
+  await expect(bar.getByRole("listitem")).toHaveCount(2);
+  await bar.getByRole("button", { name: "Next: floor 0" }).click();
+  await expect(floor0).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Back to places" }).click();
+  await page.getByRole("textbox", { name: "Search campus" }).fill("C1");
+  await expect(page.locator(".location-list button").first()).toContainText("D113/C1");
+});
+test("an announcement picture is checked, shrunk, shown and can be enlarged", async ({ page }) => {
+  test.skip(!features.announcements, "Announcements are switched off in features.ts");
+  await login(page, "240000002");
+  await page.getByRole("link", { name: "Administration", exact: true }).click();
+  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  await page.getByRole("button", { name: "New announcement" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Title").fill("Browser test: picture");
+  await form.getByLabel("Message").fill("With a picture.");
+  const file = form.getByLabel("Picture (optional)", { exact: true });
+  await file.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
+  await expect(form).toContainText("Use a JPEG, PNG or WebP picture.");
+  await file.setInputFiles({ name: "broken.png", mimeType: "image/png", buffer: Buffer.from("not a picture") });
+  await expect(form).toContainText("couldn't be opened as a picture");
+  const big = await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 3000;
+    canvas.height = 2000;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#2662df";
+    context.fillRect(0, 0, 3000, 2000);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await file.setInputFiles({ name: "hall.png", mimeType: "image/png", buffer: Buffer.from(big, "base64") });
+  await expect(form.getByRole("button", { name: "Replace" })).toBeVisible();
+  await form.getByLabel("Describe the picture (optional)").fill("A blue hall");
+  // A failed upload keeps the form and says what happened.
+  await page.route("**/api/admin/announcement-images", (route) => route.fulfill({ status: 503, body: "{}" }));
+  await form.getByRole("button", { name: "Publish" }).click();
+  await expect(form.getByRole("alert")).toContainText("The picture wasn't uploaded.");
+  await page.unroute("**/api/admin/announcement-images");
+  await form.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("status")).toContainText("Announcement published.");
+  await page.getByRole("link", { name: "Announcements", exact: true }).click();
+  const card = page.locator(".news-card").filter({ hasText: "Browser test: picture" });
+  await card.getByRole("button", { name: "Open picture: A blue hall" }).click();
+  const full = page.getByRole("dialog").getByRole("img", { name: "A blue hall" });
+  await expect(full).toBeVisible();
+  expect(await full.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([1600, 1067]);
+  await page.keyboard.press("Escape");
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  const row = page.locator(".admin-report").filter({ hasText: "Browser test: picture" });
+  await row.getByRole("button", { name: "Delete", exact: true }).click();
+  await row.getByRole("button", { name: "Delete permanently" }).click();
+  await expect(row).toHaveCount(0);
+});
+test("forms explain what is missing and server problems are readable", async ({ page }) => {
+  await login(page, "240000002");
+  // The report form says what to add instead of a dead button.
+  await search(page, "Library");
+  await page.getByRole("button", { name: "Report a problem" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Submit report" }).click();
+  await expect(dialog).toContainText("Describe what's wrong.");
+  await expect(dialog.getByLabel("What's wrong?")).toBeFocused();
+  await dialog.getByLabel("What's wrong?").fill("Browser test: server problem");
+  await page.route("**/api/reports", (route) => route.fulfill({ status: 500, body: "boom" }));
+  await dialog.getByRole("button", { name: "Submit report" }).click();
+  await expect(dialog).toContainText("The campus server had a problem.");
+  await expect(dialog.getByLabel("What's wrong?")).toHaveValue("Browser test: server problem");
+  await page.unroute("**/api/reports");
+  await page.keyboard.press("Escape");
+  // Place details.
+  await page.getByRole("link", { name: "Administration", exact: true }).click();
+  await page.getByRole("row", { name: /^Canteen Campus/ }).getByRole("button", { name: "Edit" }).click();
+  await dialog.getByLabel("Contact").fill(" ");
+  await dialog.getByRole("button", { name: "Save details" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Enter a contact");
+  await page.keyboard.press("Escape");
+  // Timetable times can be typed loosely, and must be in order.
+  await page.goto("/schedule");
+  await page.getByRole("button", { name: /Add a class/ }).click();
+  await dialog.getByRole("button", { name: "Save class" }).click();
+  await expect(dialog).toContainText("Add the course.");
+  await dialog.getByLabel("Course").fill("ENG 1");
+  await dialog.getByLabel("Starts").fill("1030");
+  await dialog.getByLabel("Ends").fill("9");
+  await dialog.getByRole("button", { name: "Save class" }).click();
+  await expect(dialog.getByLabel("Starts")).toHaveValue("10:30");
+  await expect(dialog).toContainText("The class must end after it starts.");
+  await dialog.getByLabel("Ends").click();
+  await page.getByRole("option", { name: "11:20" }).click();
+  await expect(dialog.getByLabel("Ends")).toHaveValue("11:20");
+  await expect(page.locator(".time-popover")).toHaveCount(0);
+  await expect(dialog).not.toContainText("must end after");
+  // Escape closes only the list first.
+  await dialog.getByLabel("Ends").click();
+  await page.keyboard.press("Escape");
+  await expect(dialog.getByLabel("Course")).toBeVisible();
 });

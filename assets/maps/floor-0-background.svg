@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1920" viewBox="0 0 800 1920">
+<title>SDU main building, floor 0 (schematic)</title>
+<defs><pattern id="void" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f3f5f8"/><line x1="0" y1="0" x2="0" y2="8" stroke="#c3cad6" stroke-width="2"/></pattern><pattern id="steps" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#ffffff"/><rect width="4" height="1.6" fill="#7b869a"/></pattern></defs>
+<polygon points="448,1341.4 448,1471 263,1471 263,1359.4" fill="#f1f4f8" stroke="#c9d0db" stroke-dasharray="4 4"/>
+<polygon points="448,1081.6 448,1211.2 263,1211.2 263,1099.6" fill="#f1f4f8" stroke="#c9d0db" stroke-dasharray="4 4"/>
+<polygon points="448,821.8 448,951.4 263,951.4 263,839.8" fill="#f1f4f8" stroke="#c9d0db" stroke-dasharray="4 4"/>
+<polygon points="448,562 448,691.6 263,691.6 263,580" fill="#f1f4f8" stroke="#c9d0db" stroke-dasharray="4 4"/>
+<polygon points="448,302.2 448,431.8 263,431.8 263,320.2" fill="#f1f4f8" stroke="#c9d0db" stroke-dasharray="4 4"/>
+<polygon points="448,42.4 448,172 263,172 263,60.4" fill="#f1f4f8" stroke="#c9d0db" stroke-dasharray="4 4"/>
+<polygon points="448,20 545,20 545,1530 448,1530" fill="#f1f4f8" stroke="#c9d0db" stroke-dasharray="4 4"/>
+<polygon points="470,1525 690,1525 748,1615 748,1680 700,1720 640,1720 562,1758 480,1685 470,1670" fill="#f1f4f8" stroke="#c9d0db" stroke-dasharray="4 4"/>
+<polygon points="562,288 705,288 718,322 692,380 635,410 590,362 562,346" fill="#e8ecf2" stroke="#7f8a9e" stroke-width="3.2" stroke-linejoin="round"/>
+<polygon points="562,288 705,288 718,322 692,380 635,410 590,362 562,346" fill="#e8ecf2"/>
+<circle cx="640" cy="322" r="13" fill="#d3d9e2" stroke="#9aa4b5" stroke-width="1.5"/>
+<polygon points="570,332 588,319 596,330 578,343" fill="url(#steps)" stroke="#6b778a" stroke-width="1"/>
+</svg>

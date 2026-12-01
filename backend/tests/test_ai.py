@@ -108,17 +108,18 @@ def test_ai_routes_enforce_preference_and_return_real_map_segments(api_client, m
 
 def test_ai_next_class_is_scoped_and_does_not_send_identity(api_client, monkeypatch):
     c=api_client; h=login(c)
-    messages=enable(monkeypatch,[call('get_next_class',{}),finish([],'Your stored schedule is sample data.')])
+    c.post('/students/me/timetable',headers=h,json={'weekday':0,'starts':'08:30','ends':'09:20','course':'INF 304','room':'F202'})
+    messages=enable(monkeypatch,[call('get_next_class',{}),finish([],'Your next class is INF 304.')])
     result=c.post('/assistant/query',headers=h,json={'question':'Where should I head for my upcoming lesson?'}).json()
     assert result['engine']=='openrouter'
     sent=json.loads(messages[1][-1]['content'])
-    assert sent['sample'] and sent['timezone']=='Asia/Almaty'
+    assert sent['course']=='INF 304' and sent['timezone']=='Asia/Almaty'
     assert sent['location']['id'] in m.MAP_LOCATIONS
     assert not any(key in json.dumps(messages) for key in ['240103049','sdu.edu.kz','Campus123!','unit-test-key'])
 
 
 def test_ai_guest_next_class_is_denied_by_tool(api_client, monkeypatch):
-    messages=enable(monkeypatch,[call('get_next_class',{}),finish([],'Log in for your personal sample schedule.')])
+    messages=enable(monkeypatch,[call('get_next_class',{}),finish([],'Log in to see your timetable.')])
     response=api_client.post('/assistant/query',json={'question':'My next lecture please'}).json()
     assert response['engine']=='openrouter'
     assert json.loads(messages[1][-1]['content'])['status']=='login_required'
@@ -287,7 +288,7 @@ def test_personal_tools_return_only_owned_records(api_client, monkeypatch):
         if tool == 'get_my_reports':
             assert data['reports'][0]['message'] == 'My own report'
         if tool == 'get_my_schedule':
-            assert data['sample'] and data['timezone'] == 'Asia/Almaty'
+            assert data['repeats'] == 'weekly' and data['timezone'] == 'Asia/Almaty'
 
 
 def test_name_available_without_provider(api_client):

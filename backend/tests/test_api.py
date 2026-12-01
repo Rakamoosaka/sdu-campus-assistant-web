@@ -24,8 +24,8 @@ def test_health():
 
 def test_map_facts_and_no_fabricated_routes():
     data = client.get('/campus-map').json()
-    assert data['mapped_floors'] == [1, 2, 3]
-    assert len(data['places']) == 145
+    assert data['mapped_floors'] == [0, 1, 2, 3]
+    assert len(data['places']) == 184
     assert not any(p['map_key'] in {'h103', 'h104', 'h203', 'h204'} for p in data['places'])
     assert not any(p['map_key'] == 'stair_main_01' for p in data['places'])
     for block in ['d', 'f', 'h']:
@@ -105,7 +105,7 @@ def test_floor_three_is_mapped_from_the_evacuation_plans():
     data = client.get('/campus-map').json()
     places = {p['map_key']: p for p in data['places']}
     floors = data['routing']['node_floors']
-    assert {p['map_floor'] for p in data['places'] if p['has_position']} == {1, 2, 3}
+    assert {p['map_floor'] for p in data['places'] if p['has_position']} == {0, 1, 2, 3}
     assert places['canteen_floor_3']['has_position'] and places['canteen_floor_3']['map_floor'] == 3
     for key in ('d301', 'h302', 'bochka_2_floor_3', 'stair_block_b_floor_3', 'lift_block_f_floor_3'):
         assert places[key]['map_floor'] == 3 and floors[data['routing']['attachments'][key]] == 3
@@ -212,3 +212,58 @@ def test_favorites_limit_duplicate_and_replacement():
     client.delete(f'/users/me/favorites/{ids[0]}', headers=headers)
     assert client.post(f'/users/me/favorites/{ids[5]}', headers=headers).status_code == 201
     assert len(client.get('/users/me/favorites', headers=headers).json()) == 5
+
+
+def test_bochka_lecture_rooms_have_both_names():
+    places = {p['map_key']: p for p in client.get('/campus-map').json()['places']}
+    pairs = {'bochka_4': ('D117/A1', 'D218/A2'), 'bochka_3': ('D116/B1', 'D217/B2'),
+             'bochka_2': ('D113/C1', 'D214/C2'), 'bochka_1': ('E117/D1', 'E221/D2')}
+    for key, (lower, upper) in pairs.items():
+        for floor, name in ((1, lower), (2, upper)):
+            place = places[key if floor == 1 else f'{key}_floor_2']
+            assert (place['name'], place['map_floor'], place['category']) == (name, floor, 'Classroom')
+            for code in name.split('/'):
+                found = client.post('/assistant/query', json={'question': f'where is {code}?'}).json()
+                assert found['location'] and found['location']['id'] == place['id'], code
+    assert not any('Bochka 1' in p['name'] or 'bochka 1' in p['aliases'] for p in places.values())
+
+
+def test_block_h_east_wing_rooms_bridge_and_staircases():
+    data = client.get('/campus-map').json()
+    places = {p['map_key']: p for p in data['places']}
+    for floor in (0, 1, 2):
+        for n in (1, 2, 3):
+            assert places[f'h{floor}{n}']['map_floor'] == floor
+    assert {p['map_floor'] for k, p in places.items() if k.startswith('chill_room_')} == {3}
+    def route(destination, **params):
+        return client.get('/routes', params={'destination': places[destination]['id'], **params}).json()
+    down = route('h01')
+    assert down['status'] == 'schematic_draft' and down['route_floors'] == [1, 0]
+    assert down['transfers'] == [{'kind': 'stairs', 'label': 'Block H east wing staircase', 'from_floor': 1, 'to_floor': 0}]
+    assert not any('side corridor' in step for step in down['steps'])
+    assert 'f2_h_bridge' in route('h21', start=places['h201']['id'])['node_path']
+    assert route('h21', accessible=True)['status'] == 'schematic_draft'  # lift, then the bridge
+    assert route('h01', accessible=True)['status'] == 'no_step_free_route'
+    assert 'Block H hall staircase' in [t['label'] for t in route('stair_h_hall_floor_2', start=places['stair_h_hall']['id'])['transfers']]
+    assert route('chill_room_women')['route_floors'][-1] == 3
+
+
+def test_old_bochka_names_in_the_database_are_replaced_but_admin_names_stay():
+    from sqlmodel import Session
+    record = next(p for p in m.CAMPUS_MAP['places'] if p['map_key'] == 'bochka_4')
+    with Session(m.engine) as db:
+        item = db.get(m.Location, record['id'])
+        item.name, item.block = 'Bochka 4', 'Campus spine'
+        item.aliases = 'bochka 4,' + m.MAP_IMPORT_MARKER
+        db.add(item)
+        db.commit()
+    m.seed_database()
+    with Session(m.engine) as db:
+        item = db.get(m.Location, record['id'])
+        assert (item.name, item.block) == ('D117/A1', 'Bochka A') and 'bochka 4' not in item.aliases
+        item.name = 'Big hall'
+        db.add(item)
+        db.commit()
+    m.seed_database()
+    with Session(m.engine) as db:
+        assert db.get(m.Location, record['id']).name == 'Big hall'

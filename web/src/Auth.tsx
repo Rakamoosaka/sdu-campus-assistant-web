@@ -131,9 +131,11 @@ export function Auth({ onSuccess }: { onSuccess: () => void }) {
                   autoComplete="name"
                   placeholder="Your full name"
                   {...field("full_name")}
+                  aria-invalid={!!errors.full_name || undefined}
+                  aria-describedby={errors.full_name && "auth-full_name-error"}
                 />
                 {errors.full_name && (
-                  <small className="field-error">
+                  <small className="field-error" id="auth-full_name-error" role="alert">
                     {errors.full_name.message}
                   </small>
                 )}
@@ -147,9 +149,11 @@ export function Auth({ onSuccess }: { onSuccess: () => void }) {
                 maxLength={9}
                 placeholder="e.g. 240103049"
                 {...field("sdu_id")}
+                  aria-invalid={!!errors.sdu_id || undefined}
+                  aria-describedby={errors.sdu_id && "auth-sdu_id-error"}
               />
               {errors.sdu_id && (
-                <small className="field-error">{errors.sdu_id.message}</small>
+                <small className="field-error" id="auth-sdu_id-error" role="alert">{errors.sdu_id.message}</small>
               )}
             </label>
             <label>
@@ -160,6 +164,8 @@ export function Auth({ onSuccess }: { onSuccess: () => void }) {
                   placeholder="At least 8 characters"
                   autoComplete={register ? "new-password" : "current-password"}
                   {...field("password")}
+                  aria-invalid={!!errors.password || undefined}
+                  aria-describedby={errors.password && "auth-password-error"}
                 />
                 <button
                   type="button"
@@ -170,7 +176,7 @@ export function Auth({ onSuccess }: { onSuccess: () => void }) {
                 </button>
               </div>
               {errors.password && (
-                <small className="field-error">{errors.password.message}</small>
+                <small className="field-error" id="auth-password-error" role="alert">{errors.password.message}</small>
               )}
             </label>
             {register && (
@@ -181,9 +187,11 @@ export function Auth({ onSuccess }: { onSuccess: () => void }) {
                   autoComplete="new-password"
                   placeholder="Repeat your password"
                   {...field("confirm")}
+                  aria-invalid={!!errors.confirm || undefined}
+                  aria-describedby={errors.confirm && "auth-confirm-error"}
                 />
                 {errors.confirm && (
-                  <small className="field-error">
+                  <small className="field-error" id="auth-confirm-error" role="alert">
                     {errors.confirm.message}
                   </small>
                 )}

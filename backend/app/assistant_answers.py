@@ -20,7 +20,7 @@ def render(intent: str, places: list[dict], clarification: bool,
     }.get(intent)
     personal = data.get(personal_tool, {})
     if personal.get("status") == "login_required":
-        return "Log in to see your stored profile and personal sample campus information."
+        return "Log in to see your stored profile and personal campus information."
     if intent == "profile" and personal:
         return (f"Your name is {personal['full_name']}. Your account role is {personal['role']}, "
                 f"and your faculty is {personal['faculty']}.")
@@ -29,15 +29,15 @@ def render(intent: str, places: list[dict], clarification: bool,
         return f"Your saved route preference is to {preference}. Step-free approaches remain unverified."
     if intent == "next_class" and personal:
         if personal.get("status") == "empty":
-            return "There are no upcoming lessons in your stored sample schedule (Asia/Almaty)."
-        return (f"Sample schedule: {personal['course']}, {personal['room']}, "
+            return "Your timetable is empty. Upload it on the Timetable page."
+        return (f"Your next class: {personal['course']}, {personal['room']}, "
                 f"{personal['starts_at']} Asia/Almaty.")
     if intent == "schedule" and personal:
         lessons = personal["lessons"]
         if not lessons:
-            return "Your stored sample timetable is empty."
-        return "Your stored sample timetable (Asia/Almaty):\n" + "\n".join(
-            f"{item['course']} · {item['room']} · {item['starts_at']}" for item in lessons
+            return "Your timetable is empty. Upload it on the Timetable page."
+        return "Your weekly timetable (Asia/Almaty):\n" + "\n".join(
+            f"{item['weekday']} {item['starts']}–{item['ends']} · {item['course']} · {item['room']}" for item in lessons
         )
     if intent == "saved_places" and personal:
         return ("Your saved places:\n" + "\n".join(
@@ -49,8 +49,8 @@ def render(intent: str, places: list[dict], clarification: bool,
             for item in personal["reports"]
         )) if personal["reports"] else "You have no submitted campus reports."
     if intent == "updates" and personal:
-        return ("Current campus announcements (seeded announcements are sample data):\n" + "\n".join(
-            f"{item['title']} · {item['published_at']}\n{item['body']}" for item in personal["updates"]
+        return ("Current campus announcements:\n\n" + "\n\n".join(
+            item['title'] + (f" · {item['event_starts']}" if item.get('event_starts') else '') + f"\n{item['body']}" for item in personal["updates"]
         )) if personal["updates"] else "There are no campus announcements right now."
     if places:
         text = "\n\n".join(

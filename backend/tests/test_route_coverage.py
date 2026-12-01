@@ -7,7 +7,7 @@ from app.routing import draft_route
 def test_every_positioned_public_place_has_an_explicit_approach():
     campus = m.CAMPUS_MAP
     public = [p for p in campus['places'] if p['has_position'] and p.get('access', 'public') == 'public']
-    assert len(public) == 137
+    assert len(public) == 175
     assert all(p['map_key'] in campus['routing']['attachments'] for p in public)
     assert all(campus['routing']['node_floors'][campus['routing']['attachments'][p['map_key']]] == p['map_floor'] for p in public)
 
@@ -18,6 +18,8 @@ def test_all_public_start_destination_pairs_and_stairs_exclusion():
     graph = campus['routing']
     edges = {frozenset((e['a'], e['b'])): e for e in graph['edges']}
     results = Counter()
+    # No lift reaches floors 0 and 3 of the Block H east wing, so each is an island without stairs.
+    cut_off = lambda p: p['block'] == 'Block H east wing' and p['map_floor'] in (0, 3) and p['floor']
     for avoid_stairs in (False, True):
         for start in public:
             for target in public:
@@ -25,6 +27,8 @@ def test_all_public_start_destination_pairs_and_stairs_exclusion():
                 status = route['status']
                 results[status] += 1
                 if avoid_stairs and any(p['category'] == 'Stairs' for p in (start, target)):
+                    assert status == 'no_step_free_route'
+                elif start['id'] != target['id'] and avoid_stairs and cut_off(start) != cut_off(target):
                     assert status == 'no_step_free_route'
                 elif start['id'] == target['id']:
                     assert status == 'same_location'

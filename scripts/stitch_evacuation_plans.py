@@ -19,7 +19,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 PLANS = ROOT / 'docs/map-source/evacuation-plans'
 SCALE = 1.5                     # output pixels per map unit
-WIDTH, HEIGHT, DY = 800, 1660, 20
+WIDTH, HEIGHT, DY = 800, 1920, 280
 # Crop offset of each saved photo inside the original picture.
 OFFSET = {'floor-1-south': (140, 40), 'floor-1-middle': (150, 60), 'floor-1-north': (170, 120),
           'floor-2-south': (200, 80), 'floor-2-middle': (290, 120), 'floor-2-north': (190, 110),

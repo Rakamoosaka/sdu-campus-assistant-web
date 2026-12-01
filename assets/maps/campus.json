@@ -1,18 +1,42 @@
 {
   "version": 3,
   "width": 800,
-  "height": 1660,
+  "height": 1920,
   "mapped_floors": [
+    0,
     1,
     2,
     3
   ],
   "labels": [
     {
+      "text": "Bridge on floor 2",
+      "x": 535,
+      "y": 378,
+      "floors": [
+        1
+      ],
+      "size": 9,
+      "color": "#5d6a80",
+      "align": "middle"
+    },
+    {
+      "text": "Bridge",
+      "x": 558,
+      "y": 378,
+      "floors": [
+        2
+      ],
+      "size": 9,
+      "color": "#5d6a80",
+      "align": "middle"
+    },
+    {
       "text": "Block D",
       "x": 250,
-      "y": 1140.2,
+      "y": 1400.2,
       "floors": [
+        0,
         1,
         2,
         3
@@ -25,7 +49,7 @@
     {
       "text": "Faculty of Law &",
       "x": 250,
-      "y": 1159.2,
+      "y": 1419.2,
       "floors": [
         1,
         2,
@@ -38,7 +62,7 @@
     {
       "text": "Social Sciences",
       "x": 250,
-      "y": 1173.2,
+      "y": 1433.2,
       "floors": [
         1,
         2,
@@ -51,8 +75,9 @@
     {
       "text": "Block E",
       "x": 250,
-      "y": 880.4,
+      "y": 1140.4,
       "floors": [
+        0,
         1,
         2,
         3
@@ -65,7 +90,7 @@
     {
       "text": "Faculty of Education",
       "x": 250,
-      "y": 899.4,
+      "y": 1159.4,
       "floors": [
         1,
         2,
@@ -78,7 +103,7 @@
     {
       "text": "& Humanities",
       "x": 250,
-      "y": 913.4,
+      "y": 1173.4,
       "floors": [
         1,
         2,
@@ -91,8 +116,9 @@
     {
       "text": "Block F",
       "x": 250,
-      "y": 620.6,
+      "y": 880.6,
       "floors": [
+        0,
         1,
         2,
         3
@@ -105,7 +131,7 @@
     {
       "text": "Faculty of Engineering",
       "x": 250,
-      "y": 639.6,
+      "y": 899.6,
       "floors": [
         1,
         2,
@@ -118,7 +144,7 @@
     {
       "text": "& Natural Sciences",
       "x": 250,
-      "y": 653.6,
+      "y": 913.6,
       "floors": [
         1,
         2,
@@ -131,8 +157,9 @@
     {
       "text": "Block G",
       "x": 250,
-      "y": 360.8,
+      "y": 620.8,
       "floors": [
+        0,
         1,
         2,
         3
@@ -145,7 +172,7 @@
     {
       "text": "SDU Business School",
       "x": 250,
-      "y": 379.8,
+      "y": 639.8,
       "floors": [
         1,
         2,
@@ -158,8 +185,9 @@
     {
       "text": "Block H",
       "x": 250,
-      "y": 101.0,
+      "y": 361.0,
       "floors": [
+        0,
         1,
         2,
         3
@@ -170,9 +198,24 @@
       "align": "end"
     },
     {
+      "text": "Block I",
+      "x": 250,
+      "y": 101.2,
+      "floors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "size": 17,
+      "bold": true,
+      "color": "#2f8f6b",
+      "align": "end"
+    },
+    {
       "text": "Block A",
       "x": 178,
-      "y": 1326,
+      "y": 1586,
       "floors": [
         1,
         2
@@ -185,7 +228,7 @@
     {
       "text": "Block B",
       "x": 300,
-      "y": 1640,
+      "y": 1900,
       "floors": [
         1,
         2,
@@ -199,7 +242,7 @@
     {
       "text": "Block C",
       "x": 700,
-      "y": 1498,
+      "y": 1758,
       "floors": [
         1,
         2,
@@ -217,907 +260,1123 @@
     "nodes": {
       "f1_d_root": [
         472,
-        1143.8
+        1403.8
       ],
       "f1_d_room_1": [
         427.75,
-        1143.8
+        1403.8
       ],
       "f1_d_room_2": [
         391.25,
-        1143.8
+        1403.8
       ],
       "f1_d_room_3": [
         354.75,
-        1143.8
+        1403.8
       ],
       "f1_d_room_4": [
         318.25,
-        1143.8
+        1403.8
       ],
       "f1_d_north_5": [
         409.5,
-        1143.8
+        1403.8
       ],
       "f1_d_north_6": [
         336.5,
-        1143.8
+        1403.8
       ],
       "f1_d_lift": [
         355,
-        1143.8
+        1403.8
       ],
       "f1_d_end": [
         281,
-        1143.8
+        1403.8
       ],
       "f2_d_root": [
         472,
-        1149.8
+        1409.8
       ],
       "f2_d_room_1": [
         427.75,
-        1149.8
+        1409.8
       ],
       "f2_d_room_2": [
         391.25,
-        1149.8
+        1409.8
       ],
       "f2_d_room_3": [
         354.75,
-        1149.8
+        1409.8
       ],
       "f2_d_room_4": [
         318.25,
-        1149.8
+        1409.8
       ],
       "f2_d_lift": [
         355,
-        1149.8
+        1409.8
       ],
       "f2_d_end": [
         281,
-        1149.8
+        1409.8
       ],
       "f3_d_root": [
         472,
-        1143.8
+        1403.8
       ],
       "f3_d_room_1": [
         427.75,
-        1143.8
+        1403.8
       ],
       "f3_d_room_2": [
         391.25,
-        1143.8
+        1403.8
       ],
       "f3_d_room_3": [
         354.75,
-        1143.8
+        1403.8
       ],
       "f3_d_room_4": [
         318.25,
-        1143.8
+        1403.8
       ],
       "f3_d_lift": [
         355,
-        1143.8
+        1403.8
       ],
       "f3_d_end": [
         281,
-        1143.8
+        1403.8
       ],
       "f1_e_root": [
         472,
-        884.0
+        1144.0
       ],
       "f1_e_room_1": [
         427.75,
-        884.0
+        1144.0
       ],
       "f1_e_room_2": [
         391.25,
-        884.0
+        1144.0
       ],
       "f1_e_room_3": [
         354.75,
-        884.0
+        1144.0
       ],
       "f1_e_room_4": [
         318.25,
-        884.0
+        1144.0
       ],
       "f1_e_north_5": [
         409.5,
-        884.0
+        1144.0
       ],
       "f1_e_north_6": [
         336.5,
-        884.0
+        1144.0
       ],
       "f1_e_end": [
         281,
-        884.0
+        1144.0
       ],
       "f2_e_root": [
         472,
-        890.0
+        1150.0
       ],
       "f2_e_room_1": [
         427.75,
-        890.0
+        1150.0
       ],
       "f2_e_room_2": [
         391.25,
-        890.0
+        1150.0
       ],
       "f2_e_room_3": [
         354.75,
-        890.0
+        1150.0
       ],
       "f2_e_room_4": [
         318.25,
-        890.0
+        1150.0
       ],
       "f2_e_end": [
         281,
-        890.0
+        1150.0
       ],
       "f3_e_root": [
         472,
-        884.0
+        1144.0
       ],
       "f3_e_room_1": [
         427.75,
-        884.0
+        1144.0
       ],
       "f3_e_room_2": [
         391.25,
-        884.0
+        1144.0
       ],
       "f3_e_room_3": [
         354.75,
-        884.0
+        1144.0
       ],
       "f3_e_room_4": [
         318.25,
-        884.0
+        1144.0
       ],
       "f3_e_end": [
         281,
-        884.0
+        1144.0
       ],
       "f1_f_root": [
         472,
-        624.2
+        884.2
       ],
       "f1_f_room_1": [
         427.75,
-        624.2
+        884.2
       ],
       "f1_f_room_2": [
         391.25,
-        624.2
+        884.2
       ],
       "f1_f_room_3": [
         354.75,
-        624.2
+        884.2
       ],
       "f1_f_room_4": [
         318.25,
-        624.2
+        884.2
       ],
       "f1_f_north_5": [
         409.5,
-        624.2
+        884.2
       ],
       "f1_f_north_6": [
         336.5,
-        624.2
+        884.2
       ],
       "f1_f_lift": [
         355,
-        624.2
+        884.2
       ],
       "f1_f_end": [
         281,
-        624.2
+        884.2
       ],
       "f2_f_root": [
         472,
-        630.2
+        890.2
       ],
       "f2_f_room_1": [
         427.75,
-        630.2
+        890.2
       ],
       "f2_f_room_2": [
         391.25,
-        630.2
+        890.2
       ],
       "f2_f_room_3": [
         354.75,
-        630.2
+        890.2
       ],
       "f2_f_room_4": [
         318.25,
-        630.2
+        890.2
       ],
       "f2_f_lift": [
         355,
-        630.2
+        890.2
       ],
       "f2_f_end": [
         281,
-        630.2
+        890.2
       ],
       "f3_f_root": [
         472,
-        624.2
+        884.2
       ],
       "f3_f_room_1": [
         427.75,
-        624.2
+        884.2
       ],
       "f3_f_room_2": [
         391.25,
-        624.2
+        884.2
       ],
       "f3_f_room_3": [
         354.75,
-        624.2
+        884.2
       ],
       "f3_f_room_4": [
         318.25,
-        624.2
+        884.2
       ],
       "f3_f_lift": [
         355,
-        624.2
+        884.2
       ],
       "f3_f_end": [
         281,
-        624.2
+        884.2
       ],
       "f1_g_root": [
         472,
-        364.4
+        624.4
       ],
       "f1_g_room_1": [
         427.75,
-        364.4
+        624.4
       ],
       "f1_g_room_2": [
         391.25,
-        364.4
+        624.4
       ],
       "f1_g_room_3": [
         354.75,
-        364.4
+        624.4
       ],
       "f1_g_room_4": [
         318.25,
-        364.4
+        624.4
       ],
       "f1_g_north_5": [
         409.5,
-        364.4
+        624.4
       ],
       "f1_g_north_6": [
         336.5,
-        364.4
+        624.4
       ],
       "f1_g_end": [
         281,
-        364.4
+        624.4
       ],
       "f2_g_root": [
         472,
-        370.4
+        630.4
       ],
       "f2_g_room_1": [
         427.75,
-        370.4
+        630.4
       ],
       "f2_g_room_2": [
         391.25,
-        370.4
+        630.4
       ],
       "f2_g_room_3": [
         354.75,
-        370.4
+        630.4
       ],
       "f2_g_room_4": [
         318.25,
-        370.4
+        630.4
       ],
       "f2_g_end": [
         281,
-        370.4
+        630.4
       ],
       "f3_g_root": [
         472,
-        364.4
+        624.4
       ],
       "f3_g_room_1": [
         427.75,
-        364.4
+        624.4
       ],
       "f3_g_room_2": [
         391.25,
-        364.4
+        624.4
       ],
       "f3_g_room_3": [
         354.75,
-        364.4
+        624.4
       ],
       "f3_g_room_4": [
         318.25,
-        364.4
+        624.4
       ],
       "f3_g_end": [
         281,
-        364.4
+        624.4
       ],
       "f1_h_root": [
         472,
-        104.6
+        364.6
       ],
       "f1_h_room_1": [
         409.5,
-        104.6
+        364.6
       ],
       "f1_h_room_2": [
         336.5,
-        104.6
+        364.6
       ],
       "f1_h_lift": [
         355,
-        104.6
+        364.6
       ],
       "f1_h_end": [
         281,
-        104.6
+        364.6
       ],
       "f2_h_root": [
         472,
-        110.6
+        370.6
       ],
       "f2_h_room_1": [
         409.5,
-        110.6
+        370.6
       ],
       "f2_h_room_2": [
         336.5,
-        110.6
+        370.6
       ],
       "f2_h_lift": [
         355,
-        110.6
+        370.6
       ],
       "f2_h_end": [
         281,
-        110.6
+        370.6
       ],
       "f3_h_root": [
         472,
-        104.6
+        364.6
       ],
       "f3_h_room_1": [
         409.5,
-        104.6
+        364.6
       ],
       "f3_h_room_2": [
         336.5,
-        104.6
+        364.6
       ],
       "f3_h_lift": [
         355,
-        104.6
+        364.6
       ],
       "f3_h_end": [
         281,
-        104.6
+        364.6
+      ],
+      "f1_i_root": [
+        472,
+        104.8
+      ],
+      "f1_i_room_1": [
+        409.5,
+        104.8
+      ],
+      "f1_i_room_2": [
+        336.5,
+        104.8
+      ],
+      "f1_i_lift": [
+        355,
+        104.8
+      ],
+      "f1_i_end": [
+        281,
+        104.8
+      ],
+      "f2_i_root": [
+        472,
+        110.8
+      ],
+      "f2_i_room_1": [
+        409.5,
+        110.8
+      ],
+      "f2_i_room_2": [
+        336.5,
+        110.8
+      ],
+      "f2_i_lift": [
+        355,
+        110.8
+      ],
+      "f2_i_end": [
+        281,
+        110.8
+      ],
+      "f3_i_root": [
+        472,
+        104.8
+      ],
+      "f3_i_room_1": [
+        409.5,
+        104.8
+      ],
+      "f3_i_room_2": [
+        336.5,
+        104.8
+      ],
+      "f3_i_lift": [
+        355,
+        104.8
+      ],
+      "f3_i_end": [
+        281,
+        104.8
+      ],
+      "f1_spine_-252": [
+        520,
+        28
+      ],
+      "f1_spine_-222": [
+        520,
+        58.5
+      ],
+      "f1_spine_-175": [
+        520,
+        104.8
+      ],
+      "f1_spine_-148": [
+        520,
+        131.5
+      ],
+      "f1_spine_-94": [
+        520,
+        186.25
       ],
       "f1_spine_12": [
         520,
-        32
+        292
       ],
       "f1_spine_72": [
         520,
-        92
+        352
       ],
       "f1_spine_85": [
         520,
-        104.6
+        364.6
       ],
       "f1_spine_145": [
         520,
-        165
+        425
       ],
       "f1_spine_210": [
         520,
-        230
+        490
       ],
       "f1_spine_257": [
         520,
-        277
+        537
       ],
       "f1_spine_300": [
         520,
-        320
+        580
       ],
       "f1_spine_330": [
         520,
-        350
+        610
       ],
       "f1_spine_344": [
         520,
-        364.4
+        624.4
       ],
       "f1_spine_412": [
         520,
-        432
+        692
       ],
       "f1_spine_440": [
         520,
-        460
+        720
       ],
       "f1_spine_464": [
         520,
-        484
+        744
       ],
       "f1_spine_520": [
         520,
-        540
+        800
       ],
       "f1_spine_600": [
         520,
-        620
+        880
       ],
       "f1_spine_604": [
         520,
-        624.2
+        884.2
       ],
       "f1_spine_676": [
         520,
-        696
+        956
       ],
       "f1_spine_730": [
         520,
-        750
+        1010
       ],
       "f1_spine_735": [
         520,
-        755
+        1015
       ],
       "f1_spine_835": [
         520,
-        855
+        1115
       ],
       "f1_spine_864": [
         520,
-        884.0
+        1144.0
       ],
       "f1_spine_897": [
         520,
-        917
+        1177
       ],
       "f1_spine_975": [
         520,
-        995
+        1255
       ],
       "f1_spine_985": [
         520,
-        1005
+        1265
       ],
       "f1_spine_1090": [
         520,
-        1110
+        1370
       ],
       "f1_spine_1124": [
         520,
-        1143.8
+        1403.8
       ],
       "f1_spine_1188": [
         520,
-        1208
+        1468
       ],
       "f1_spine_1205": [
         520,
-        1225
+        1485
       ],
       "f1_spine_1250": [
         520,
-        1270
+        1530
       ],
       "f1_g_passage": [
         568,
-        358
+        618
       ],
       "f1_g_passage_2": [
         650,
-        432
+        692
       ],
       "f1_g_vestibule": [
         735,
-        420
+        680
       ],
       "f1_tennis": [
         560,
-        432
+        692
       ],
       "f1_print": [
         565,
-        468
+        728
       ],
       "f1_stair_06": [
         627,
-        468
+        728
       ],
       "f1_canteen": [
         562,
-        580
+        840
       ],
       "f1_food_point": [
         560,
-        696
+        956
       ],
       "f1_red_canteen": [
         560,
-        755
+        1015
       ],
       "f1_bochka_1": [
         533,
-        855
+        1115
       ],
       "f1_bochka_2": [
         566,
-        995
+        1255
       ],
       "f1_bochka_3": [
         533,
-        1110
+        1370
       ],
       "f1_bochka_4": [
         564,
-        1208
+        1468
       ],
       "f1_spiral": [
         584,
-        917
+        1177
+      ],
+      "f2_spine_-252": [
+        507,
+        28
+      ],
+      "f2_spine_-222": [
+        507,
+        58.5
+      ],
+      "f2_spine_-169": [
+        507,
+        110.8
+      ],
+      "f2_spine_-148": [
+        507,
+        131.5
+      ],
+      "f2_spine_-94": [
+        507,
+        186.25
       ],
       "f2_spine_12": [
         507,
-        32
+        292
       ],
       "f2_spine_77": [
         507,
-        97
+        357
       ],
       "f2_spine_91": [
         507,
-        110.6
+        370.6
       ],
       "f2_spine_210": [
         507,
-        230
+        490
       ],
       "f2_spine_240": [
         507,
-        260
+        520
       ],
       "f2_spine_257": [
         507,
-        277
+        537
       ],
       "f2_spine_350": [
         507,
-        370.4
+        630.4
       ],
       "f2_spine_464": [
         507,
-        484
+        744
       ],
       "f2_spine_520": [
         507,
-        540
+        800
       ],
       "f2_spine_610": [
         507,
-        630.2
+        890.2
       ],
       "f2_spine_730": [
         507,
-        750
+        1010
       ],
       "f2_spine_835": [
         507,
-        855
+        1115
       ],
       "f2_spine_870": [
         507,
-        890.0
+        1150.0
       ],
       "f2_spine_897": [
         507,
-        917
+        1177
       ],
       "f2_spine_975": [
         507,
-        995
+        1255
       ],
       "f2_spine_985": [
         507,
-        1005
+        1265
       ],
       "f2_spine_1090": [
         507,
-        1110
+        1370
       ],
       "f2_spine_1130": [
         507,
-        1149.8
+        1409.8
       ],
       "f2_spine_1188": [
         507,
-        1208
+        1468
       ],
       "f2_spine_1205": [
         507,
-        1225
+        1485
       ],
       "f2_spine_1250": [
         507,
-        1270
+        1530
       ],
       "f2_g_walkway": [
         600,
-        350
+        610
       ],
       "f2_canteen_hall": [
         575,
-        540
+        800
       ],
       "f2_canteen_stairs": [
         605,
-        580
+        840
       ],
       "f2_bochka_1": [
         533,
-        855
+        1115
       ],
       "f2_bochka_2": [
         560,
-        995
+        1255
       ],
       "f2_bochka_3": [
         533,
-        1110
+        1370
       ],
       "f2_bochka_4": [
         560,
-        1208
+        1468
       ],
       "f2_spiral": [
         584,
-        917
+        1177
+      ],
+      "f3_spine_-175": [
+        503,
+        104.8
       ],
       "f3_spine_12": [
         503,
-        32
+        292
       ],
       "f3_spine_85": [
         503,
-        104.6
+        364.6
       ],
       "f3_spine_344": [
         503,
-        364.4
+        624.4
       ],
       "f3_spine_525": [
         503,
-        545
+        805
       ],
       "f3_spine_604": [
         503,
-        624.2
+        884.2
       ],
       "f3_spine_832": [
         503,
-        852
+        1112
       ],
       "f3_spine_864": [
         503,
-        884.0
+        1144.0
       ],
       "f3_spine_1100": [
         503,
-        1120
+        1380
       ],
       "f3_spine_1124": [
         503,
-        1143.8
+        1403.8
       ],
       "f3_spine_1250": [
         503,
-        1270
+        1530
       ],
       "f3_canteen": [
         600,
-        580
+        840
       ],
       "f3_canteen_bridge": [
         548,
-        545
+        805
       ],
       "f3_stair_06": [
         627,
-        475
+        735
       ],
       "f3_canteen_stairs": [
         592,
-        620
+        880
       ],
       "f3_bochka_1": [
         541,
-        852
+        1112
       ],
       "f3_bochka_3": [
         545,
-        1120
+        1380
       ],
       "f3_bochka_2": [
         606,
-        1052
+        1312
       ],
       "f3_bochka_4": [
         606,
-        1161
+        1421
+      ],
+      "f1_i_east_1": [
+        566,
+        58.5
+      ],
+      "f1_i_east_2": [
+        566,
+        131.5
+      ],
+      "f1_i_east_3": [
+        566,
+        186.25
+      ],
+      "f2_i_east_1": [
+        566,
+        58.5
+      ],
+      "f2_i_east_2": [
+        566,
+        131.5
+      ],
+      "f2_i_east_3": [
+        566,
+        186.25
+      ],
+      "f0_h_wing_stair": [
+        594,
+        336
+      ],
+      "f0_h_wing_hub": [
+        610,
+        326
+      ],
+      "f0_h_wing_room_1": [
+        645,
+        297
+      ],
+      "f0_h_wing_room_2": [
+        640,
+        342
+      ],
+      "f0_h_wing_room_3": [
+        621,
+        357
+      ],
+      "f1_h_wing_stair": [
+        594,
+        336
+      ],
+      "f1_h_wing_hub": [
+        610,
+        326
+      ],
+      "f1_h_wing_room_1": [
+        645,
+        297
+      ],
+      "f1_h_wing_room_2": [
+        640,
+        342
+      ],
+      "f1_h_wing_room_3": [
+        621,
+        357
+      ],
+      "f2_h_wing_stair": [
+        594,
+        336
+      ],
+      "f2_h_wing_hub": [
+        610,
+        326
+      ],
+      "f2_h_wing_room_1": [
+        645,
+        297
+      ],
+      "f2_h_wing_room_2": [
+        640,
+        342
+      ],
+      "f2_h_wing_room_3": [
+        621,
+        357
+      ],
+      "f3_h_wing_stair": [
+        594,
+        336
+      ],
+      "f3_h_wing_hub": [
+        610,
+        326
+      ],
+      "f3_h_wing_chill": [
+        625,
+        339.5
+      ],
+      "f1_h_wing_link": [
+        566,
+        306
+      ],
+      "f2_stair_h_hall": [
+        539,
+        357
+      ],
+      "f2_h_bridge": [
+        580,
+        357
+      ],
+      "f1_stair_h_hall": [
+        539,
+        353
       ],
       "f1_c_hub": [
         545,
-        1310
+        1570
       ],
       "f1_c_east": [
         640,
-        1320
+        1580
       ],
       "f1_c_wing": [
         690,
-        1385
+        1645
       ],
       "f1_c_entrance": [
         718,
-        1430
+        1690
       ],
       "f1_bc_link": [
         478,
-        1418
+        1678
       ],
       "f1_b_hub": [
         420,
-        1460
+        1720
       ],
       "f1_b_west": [
         250,
-        1460
+        1720
       ],
       "f1_library": [
         420,
-        1490
+        1750
       ],
       "f1_b_restroom": [
         320,
-        1460
+        1720
       ],
       "f1_b_stair": [
         311,
-        1490
+        1750
       ],
       "f1_c_stair": [
         660,
-        1332
+        1592
       ],
       "f2_c_hub": [
         545,
-        1310
+        1570
       ],
       "f2_c_east": [
         640,
-        1320
+        1580
       ],
       "f2_c_stair": [
         660,
-        1332
+        1592
       ],
       "f2_bc_link": [
         478,
-        1418
+        1678
       ],
       "f2_b_hub": [
         420,
-        1460
+        1720
       ],
       "f2_library": [
         350,
-        1470
+        1730
       ],
       "f2_b_stair": [
         311,
-        1500
+        1760
       ],
       "f3_c_hub": [
         545,
-        1310
+        1570
       ],
       "f3_c_east": [
         640,
-        1320
+        1580
       ],
       "f3_c_stair": [
         660,
-        1332
+        1592
       ],
       "f3_bc_link": [
         470,
-        1418
+        1678
       ],
       "f3_b_hub": [
         400,
-        1470
+        1730
       ],
       "f3_b_stair": [
         311,
-        1500
+        1760
       ],
       "f1_stair_08": [
         548,
-        277
+        537
       ],
       "f2_stair_08": [
         548,
-        277
+        537
       ],
       "f1_stair_05": [
         430,
-        750
+        1010
       ],
       "f2_stair_05": [
         430,
-        750
+        1010
       ],
       "f1_stair_04": [
         430,
-        1005
+        1265
       ],
       "f2_stair_04": [
         430,
-        1005
+        1265
       ],
       "f1_stair_03": [
         510,
-        1225
+        1485
       ],
       "f2_stair_03": [
         510,
-        1225
+        1485
       ],
       "f1_stair_curved_hg": [
         430,
-        230
+        490
       ],
       "f2_stair_curved_hg": [
         430,
-        230
+        490
       ],
       "f1_stair_curved_gf": [
         430,
-        484
+        744
       ],
       "f2_stair_curved_gf": [
         430,
-        484
+        744
       ]
     },
     "node_floors": {
@@ -1222,6 +1481,26 @@
       "f3_h_room_2": 3,
       "f3_h_lift": 3,
       "f3_h_end": 3,
+      "f1_i_root": 1,
+      "f1_i_room_1": 1,
+      "f1_i_room_2": 1,
+      "f1_i_lift": 1,
+      "f1_i_end": 1,
+      "f2_i_root": 2,
+      "f2_i_room_1": 2,
+      "f2_i_room_2": 2,
+      "f2_i_lift": 2,
+      "f2_i_end": 2,
+      "f3_i_root": 3,
+      "f3_i_room_1": 3,
+      "f3_i_room_2": 3,
+      "f3_i_lift": 3,
+      "f3_i_end": 3,
+      "f1_spine_-252": 1,
+      "f1_spine_-222": 1,
+      "f1_spine_-175": 1,
+      "f1_spine_-148": 1,
+      "f1_spine_-94": 1,
       "f1_spine_12": 1,
       "f1_spine_72": 1,
       "f1_spine_85": 1,
@@ -1264,6 +1543,11 @@
       "f1_bochka_3": 1,
       "f1_bochka_4": 1,
       "f1_spiral": 1,
+      "f2_spine_-252": 2,
+      "f2_spine_-222": 2,
+      "f2_spine_-169": 2,
+      "f2_spine_-148": 2,
+      "f2_spine_-94": 2,
       "f2_spine_12": 2,
       "f2_spine_77": 2,
       "f2_spine_91": 2,
@@ -1293,6 +1577,7 @@
       "f2_bochka_3": 2,
       "f2_bochka_4": 2,
       "f2_spiral": 2,
+      "f3_spine_-175": 3,
       "f3_spine_12": 3,
       "f3_spine_85": 3,
       "f3_spine_344": 3,
@@ -1311,6 +1596,34 @@
       "f3_bochka_3": 3,
       "f3_bochka_2": 3,
       "f3_bochka_4": 3,
+      "f1_i_east_1": 1,
+      "f1_i_east_2": 1,
+      "f1_i_east_3": 1,
+      "f2_i_east_1": 2,
+      "f2_i_east_2": 2,
+      "f2_i_east_3": 2,
+      "f0_h_wing_stair": 0,
+      "f0_h_wing_hub": 0,
+      "f0_h_wing_room_1": 0,
+      "f0_h_wing_room_2": 0,
+      "f0_h_wing_room_3": 0,
+      "f1_h_wing_stair": 1,
+      "f1_h_wing_hub": 1,
+      "f1_h_wing_room_1": 1,
+      "f1_h_wing_room_2": 1,
+      "f1_h_wing_room_3": 1,
+      "f2_h_wing_stair": 2,
+      "f2_h_wing_hub": 2,
+      "f2_h_wing_room_1": 2,
+      "f2_h_wing_room_2": 2,
+      "f2_h_wing_room_3": 2,
+      "f3_h_wing_stair": 3,
+      "f3_h_wing_hub": 3,
+      "f3_h_wing_chill": 3,
+      "f1_h_wing_link": 1,
+      "f2_stair_h_hall": 2,
+      "f2_h_bridge": 2,
+      "f1_stair_h_hall": 1,
       "f1_c_hub": 1,
       "f1_c_east": 1,
       "f1_c_wing": 1,
@@ -1866,6 +2179,108 @@
         "label": ""
       },
       {
+        "a": "f1_i_root",
+        "b": "f1_i_room_1",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_i_room_1",
+        "b": "f1_i_lift",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_i_lift",
+        "b": "f1_i_room_2",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_i_room_2",
+        "b": "f1_i_end",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_i_root",
+        "b": "f2_i_room_1",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_i_room_1",
+        "b": "f2_i_lift",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_i_lift",
+        "b": "f2_i_room_2",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_i_room_2",
+        "b": "f2_i_end",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f3_i_root",
+        "b": "f3_i_room_1",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f3_i_room_1",
+        "b": "f3_i_lift",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f3_i_lift",
+        "b": "f3_i_room_2",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f3_i_room_2",
+        "b": "f3_i_end",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_spine_-252",
+        "b": "f1_spine_-222",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_spine_-222",
+        "b": "f1_spine_-175",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_spine_-175",
+        "b": "f1_spine_-148",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_spine_-148",
+        "b": "f1_spine_-94",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_spine_-94",
+        "b": "f1_spine_12",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
         "a": "f1_spine_12",
         "b": "f1_spine_72",
         "kind": "corridor",
@@ -2058,6 +2473,12 @@
         "label": ""
       },
       {
+        "a": "f1_spine_-175",
+        "b": "f1_i_root",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
         "a": "f1_spine_300",
         "b": "f1_g_passage",
         "kind": "corridor",
@@ -2138,6 +2559,36 @@
       {
         "a": "f1_spine_897",
         "b": "f1_spiral",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_spine_-252",
+        "b": "f2_spine_-222",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_spine_-222",
+        "b": "f2_spine_-169",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_spine_-169",
+        "b": "f2_spine_-148",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_spine_-148",
+        "b": "f2_spine_-94",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_spine_-94",
+        "b": "f2_spine_12",
         "kind": "corridor",
         "label": ""
       },
@@ -2292,6 +2743,12 @@
         "label": ""
       },
       {
+        "a": "f2_spine_-169",
+        "b": "f2_i_root",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
         "a": "f2_spine_240",
         "b": "f2_g_walkway",
         "kind": "corridor",
@@ -2336,6 +2793,12 @@
       {
         "a": "f2_spine_897",
         "b": "f2_spiral",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f3_spine_-175",
+        "b": "f3_spine_12",
         "kind": "corridor",
         "label": ""
       },
@@ -2424,6 +2887,12 @@
         "label": ""
       },
       {
+        "a": "f3_spine_-175",
+        "b": "f3_i_root",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
         "a": "f3_spine_525",
         "b": "f3_canteen_bridge",
         "kind": "corridor",
@@ -2470,6 +2939,186 @@
         "b": "f3_bochka_4",
         "kind": "corridor",
         "label": ""
+      },
+      {
+        "a": "f1_spine_-222",
+        "b": "f1_i_east_1",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_spine_-148",
+        "b": "f1_i_east_2",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_spine_-94",
+        "b": "f1_i_east_3",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_spine_-222",
+        "b": "f2_i_east_1",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_spine_-148",
+        "b": "f2_i_east_2",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_spine_-94",
+        "b": "f2_i_east_3",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f0_h_wing_stair",
+        "b": "f0_h_wing_hub",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f0_h_wing_hub",
+        "b": "f0_h_wing_room_1",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f0_h_wing_hub",
+        "b": "f0_h_wing_room_2",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f0_h_wing_hub",
+        "b": "f0_h_wing_room_3",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_h_wing_stair",
+        "b": "f1_h_wing_hub",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f0_h_wing_stair",
+        "b": "f1_h_wing_stair",
+        "kind": "stairs",
+        "label": "Block H east wing staircase"
+      },
+      {
+        "a": "f1_h_wing_hub",
+        "b": "f1_h_wing_room_1",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_h_wing_hub",
+        "b": "f1_h_wing_room_2",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_h_wing_hub",
+        "b": "f1_h_wing_room_3",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_h_wing_stair",
+        "b": "f2_h_wing_hub",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_h_wing_stair",
+        "b": "f2_h_wing_stair",
+        "kind": "stairs",
+        "label": "Block H east wing staircase"
+      },
+      {
+        "a": "f2_h_wing_hub",
+        "b": "f2_h_wing_room_1",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_h_wing_hub",
+        "b": "f2_h_wing_room_2",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_h_wing_hub",
+        "b": "f2_h_wing_room_3",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f3_h_wing_stair",
+        "b": "f3_h_wing_hub",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_h_wing_stair",
+        "b": "f3_h_wing_stair",
+        "kind": "stairs",
+        "label": "Block H east wing staircase"
+      },
+      {
+        "a": "f3_h_wing_hub",
+        "b": "f3_h_wing_chill",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_spine_12",
+        "b": "f1_h_wing_link",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_h_wing_link",
+        "b": "f1_h_wing_hub",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_spine_77",
+        "b": "f2_stair_h_hall",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_stair_h_hall",
+        "b": "f2_h_bridge",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f2_h_bridge",
+        "b": "f2_h_wing_stair",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_spine_72",
+        "b": "f1_stair_h_hall",
+        "kind": "corridor",
+        "label": ""
+      },
+      {
+        "a": "f1_stair_h_hall",
+        "b": "f2_stair_h_hall",
+        "kind": "stairs",
+        "label": "Block H hall staircase"
       },
       {
         "a": "f1_spine_1250",
@@ -2712,6 +3361,30 @@
         "label": "Block H lift"
       },
       {
+        "a": "f1_i_end",
+        "b": "f2_i_end",
+        "kind": "stairs",
+        "label": "Block I end staircase"
+      },
+      {
+        "a": "f2_i_end",
+        "b": "f3_i_end",
+        "kind": "stairs",
+        "label": "Block I end staircase"
+      },
+      {
+        "a": "f1_i_lift",
+        "b": "f2_i_lift",
+        "kind": "lift",
+        "label": "Block I lift"
+      },
+      {
+        "a": "f2_i_lift",
+        "b": "f3_i_lift",
+        "kind": "lift",
+        "label": "Block I lift"
+      },
+      {
         "a": "f1_spine_257",
         "b": "f1_stair_08",
         "kind": "corridor",
@@ -2874,6 +3547,7 @@
       "f_restroom": "f1_f_root",
       "g_restroom": "f1_g_root",
       "h_restroom": "f1_h_root",
+      "i_restroom": "f1_i_root",
       "main_canteen": "f1_canteen",
       "canteen_shop": "f1_food_point",
       "red_canteen": "f1_red_canteen",
@@ -2895,12 +3569,14 @@
       "bochka_4": "f1_bochka_4",
       "lift_block_d": "f1_d_lift",
       "lift_block_f": "f1_f_lift",
+      "lift_block_i": "f1_i_lift",
       "lift_block_h": "f1_h_lift",
       "stair_block_d": "f1_d_end",
       "stair_block_e": "f1_e_end",
       "stair_block_f": "f1_f_end",
       "stair_block_g": "f1_g_end",
       "stair_block_h": "f1_h_end",
+      "stair_block_i": "f1_i_end",
       "stair_spiral_bochkas": "f1_spiral",
       "stair_main_03": "f1_stair_03",
       "stair_main_04": "f1_stair_04",
@@ -2957,6 +3633,12 @@
       "h202": "f2_h_room_2",
       "h301": "f3_h_room_1",
       "h302": "f3_h_room_2",
+      "i101": "f1_i_room_1",
+      "i102": "f1_i_room_2",
+      "i201": "f2_i_room_1",
+      "i202": "f2_i_room_2",
+      "i301": "f3_i_room_1",
+      "i302": "f3_i_room_2",
       "bochka_1_floor_2": "f2_bochka_1",
       "bochka_2_floor_2": "f2_bochka_2",
       "bochka_3_floor_2": "f2_bochka_3",
@@ -2965,6 +3647,31 @@
       "bochka_2_floor_3": "f3_bochka_2",
       "bochka_3_floor_3": "f3_bochka_3",
       "bochka_4_floor_3": "f3_bochka_4",
+      "i110_i111": "f1_i_east_1",
+      "i112_i113": "f1_i_east_2",
+      "freedom_lab": "f1_i_east_3",
+      "i210_i211": "f2_i_east_1",
+      "i212_i213": "f2_i_east_2",
+      "i_toilet_men_floor_2": "f2_i_east_3",
+      "i_toilet_women_floor_2": "f2_i_east_3",
+      "entrance_i": "f1_spine_-252",
+      "stair_h_wing_floor_0": "f0_h_wing_stair",
+      "h01": "f0_h_wing_room_1",
+      "h02": "f0_h_wing_room_2",
+      "h03": "f0_h_wing_room_3",
+      "stair_h_wing": "f1_h_wing_stair",
+      "h11": "f1_h_wing_room_1",
+      "h12": "f1_h_wing_room_2",
+      "h13": "f1_h_wing_room_3",
+      "stair_h_wing_floor_2": "f2_h_wing_stair",
+      "h21": "f2_h_wing_room_1",
+      "h22": "f2_h_wing_room_2",
+      "h23": "f2_h_wing_room_3",
+      "stair_h_wing_floor_3": "f3_h_wing_stair",
+      "chill_room_men": "f3_h_wing_chill",
+      "chill_room_women": "f3_h_wing_chill",
+      "stair_h_hall": "f1_stair_h_hall",
+      "stair_h_hall_floor_2": "f2_stair_h_hall",
       "library_floor_2": "f2_library",
       "stair_block_d_floor_2": "f2_d_end",
       "stair_block_d_floor_3": "f3_d_end",
@@ -2982,6 +3689,10 @@
       "stair_block_h_floor_3": "f3_h_end",
       "lift_block_h_floor_2": "f2_h_lift",
       "lift_block_h_floor_3": "f3_h_lift",
+      "stair_block_i_floor_2": "f2_i_end",
+      "stair_block_i_floor_3": "f3_i_end",
+      "lift_block_i_floor_2": "f2_i_lift",
+      "lift_block_i_floor_3": "f3_i_lift",
       "stair_main_08_floor_2": "f2_stair_08",
       "stair_main_05_floor_2": "f2_stair_05",
       "stair_main_04_floor_2": "f2_stair_04",
@@ -3016,7 +3727,7 @@
       ],
       "has_position": true,
       "x": 0.2225,
-      "y": 0.8698795180722891,
+      "y": 0.8875,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3045,7 +3756,7 @@
       ],
       "has_position": true,
       "x": 0.4,
-      "y": 0.8313253012048193,
+      "y": 0.8541666666666666,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3072,7 +3783,7 @@
       ],
       "has_position": true,
       "x": 0.7025,
-      "y": 0.8536144578313253,
+      "y": 0.8734375,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3099,7 +3810,7 @@
       ],
       "has_position": true,
       "x": 0.8725,
-      "y": 0.8012048192771084,
+      "y": 0.828125,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3126,7 +3837,7 @@
       ],
       "has_position": true,
       "x": 0.91875,
-      "y": 0.8698795180722891,
+      "y": 0.8875,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3155,7 +3866,7 @@
       ],
       "has_position": true,
       "x": 0.525,
-      "y": 0.9246987951807228,
+      "y": 0.9348958333333334,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3185,7 +3896,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.6640963855421688,
+      "y": 0.7095833333333333,
       "geometry": null,
       "access": "staff",
       "notes": "",
@@ -3212,7 +3923,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3239,7 +3950,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.5075903614457832,
+      "y": 0.5742708333333333,
       "geometry": null,
       "access": "staff",
       "notes": "",
@@ -3266,7 +3977,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3293,7 +4004,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.3510843373493976,
+      "y": 0.4389583333333333,
       "geometry": null,
       "access": "staff",
       "notes": "",
@@ -3320,7 +4031,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3347,7 +4058,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.19457831325301206,
+      "y": 0.30364583333333334,
       "geometry": null,
       "access": "staff",
       "notes": "",
@@ -3374,7 +4085,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3401,7 +4112,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.038072289156626506,
+      "y": 0.16833333333333333,
       "geometry": null,
       "access": "staff",
       "notes": "",
@@ -3428,7 +4139,7 @@
       ],
       "has_position": true,
       "x": 0.5825,
-      "y": 0.08686746987951807,
+      "y": 0.21052083333333332,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3438,6 +4149,60 @@
       "accessible": false,
       "accessibility_status": "Not verified",
       "aliases": "h restroom",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 10810579,
+      "map_key": "i_staff_restroom",
+      "name": "Block I — staff restroom",
+      "category": "Restroom",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.5825,
+      "y": 0.03302083333333333,
+      "geometry": null,
+      "access": "staff",
+      "notes": "Drawn from the user's sketch, matching Block H.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i staff restroom",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 53885195,
+      "map_key": "i_restroom",
+      "name": "Block I — general restroom",
+      "category": "Restroom",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.5825,
+      "y": 0.07520833333333334,
+      "geometry": null,
+      "access": "public",
+      "notes": "Drawn from the user's sketch, matching Block H.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i restroom",
       "access_via": [],
       "skips_floors": [],
       "entrances_from_floors": []
@@ -3455,7 +4220,7 @@
       ],
       "has_position": true,
       "x": 0.8,
-      "y": 0.3253012048192771,
+      "y": 0.4166666666666667,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3482,7 +4247,7 @@
       ],
       "has_position": true,
       "x": 0.74,
-      "y": 0.41927710843373495,
+      "y": 0.4979166666666667,
       "geometry": null,
       "access": "public",
       "notes": "D5 confirmed for inclusion; exact name and service type remain to be confirmed.",
@@ -3509,7 +4274,7 @@
       ],
       "has_position": true,
       "x": 0.75,
-      "y": 0.45481927710843373,
+      "y": 0.5286458333333334,
       "geometry": null,
       "access": "public",
       "notes": "Seating area mainly used for food bought from the nearby food / drinks point.",
@@ -3536,7 +4301,7 @@
       ],
       "has_position": true,
       "x": 0.59125,
-      "y": 0.1578313253012048,
+      "y": 0.271875,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3563,7 +4328,7 @@
       ],
       "has_position": true,
       "x": 0.80625,
-      "y": 0.2036144578313253,
+      "y": 0.31145833333333334,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3590,7 +4355,7 @@
       ],
       "has_position": true,
       "x": 0.74,
-      "y": 0.26987951807228916,
+      "y": 0.36875,
       "geometry": null,
       "access": "public",
       "notes": "Approximately 2–3 tables; exact count not confirmed.",
@@ -3617,7 +4382,7 @@
       ],
       "has_position": true,
       "x": 0.7075,
-      "y": 0.29096385542168673,
+      "y": 0.38697916666666665,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3644,7 +4409,7 @@
       ],
       "has_position": true,
       "x": 0.95,
-      "y": 0.2560240963855422,
+      "y": 0.3567708333333333,
       "geometry": null,
       "access": "public",
       "notes": "",
@@ -3671,7 +4436,7 @@
       ],
       "has_position": true,
       "x": 0.511875,
-      "y": 0.6656084337349398,
+      "y": 0.710890625,
       "geometry": null,
       "access": "public",
       "notes": "Provisional room number accepted by the user. Placed in the angled (north) wing, nearer the main corridor; the order of D105/D106 is assumed.",
@@ -3698,7 +4463,7 @@
       ],
       "has_position": true,
       "x": 0.420625,
-      "y": 0.6686385542168675,
+      "y": 0.7135104166666667,
       "geometry": null,
       "access": "public",
       "notes": "Provisional room number accepted by the user. Placed in the angled (north) wing, beside the end staircase; the order of D105/D106 is assumed.",
@@ -3725,7 +4490,7 @@
       ],
       "has_position": true,
       "x": 0.83125,
-      "y": 0.3373493975903614,
+      "y": 0.4270833333333333,
       "geometry": null,
       "access": "public",
       "notes": "Third-floor canteen. Reached by staircase 6 from floor 1, by the canteen stairs from floor 2, and by a short bridge from the floor-3 main corridor.",
@@ -3779,10 +4544,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 409.5,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -3811,10 +4576,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 373.0,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -3843,10 +4608,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 336.5,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -3875,10 +4640,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 300.0,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -3897,9 +4662,9 @@
     {
       "id": 94472535,
       "map_key": "bochka_1",
-      "name": "Bochka 1",
-      "category": "Hall",
-      "block": "Campus spine",
+      "name": "E117/D1",
+      "category": "Classroom",
+      "block": "Bochka D",
       "floor": "Floor 1",
       "map_floor": 1,
       "floors": [
@@ -3907,26 +4672,31 @@
       ],
       "has_position": true,
       "x": 0.7225,
-      "y": 0.5150602409638554,
-      "geometry": null,
+      "y": 0.5807291666666666,
+      "geometry": {
+        "cx": 578,
+        "cy": 1115,
+        "r": 39
+      },
       "access": "public",
-      "notes": "Temporary map order from top to bottom; not official hall numbers. Contains two lecture halls; internal entrances are unconfirmed.",
+      "notes": "Lecture room on floor 1 of Bochka D. The floor-2 room is a separate place.",
       "position_status": "Traced from the evacuation plans; approximate position",
       "opening_hours": "Not confirmed",
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 1",
+      "aliases": "e117,d1,room e117,bochka d,lecture hall",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 1"
     },
     {
       "id": 60808893,
       "map_key": "bochka_2",
-      "name": "Bochka 2",
-      "category": "Hall",
-      "block": "Campus spine",
+      "name": "D113/C1",
+      "category": "Classroom",
+      "block": "Bochka C",
       "floor": "Floor 1",
       "map_floor": 1,
       "floors": [
@@ -3934,26 +4704,31 @@
       ],
       "has_position": true,
       "x": 0.77875,
-      "y": 0.6030120481927711,
-      "geometry": null,
+      "y": 0.6567708333333333,
+      "geometry": {
+        "cx": 623,
+        "cy": 1261,
+        "r": 51
+      },
       "access": "public",
-      "notes": "Temporary map order from top to bottom; not official hall numbers. Contains two lecture halls; internal entrances are unconfirmed.",
+      "notes": "Lecture room on floor 1 of Bochka C. The floor-2 room is a separate place.",
       "position_status": "Traced from the evacuation plans; approximate position",
       "opening_hours": "Not confirmed",
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 2",
+      "aliases": "d113,c1,room d113,bochka c,lecture hall",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 2"
     },
     {
       "id": 31113515,
       "map_key": "bochka_3",
-      "name": "Bochka 3",
-      "category": "Hall",
-      "block": "Campus spine",
+      "name": "D116/B1",
+      "category": "Classroom",
+      "block": "Bochka B",
       "floor": "Floor 1",
       "map_floor": 1,
       "floors": [
@@ -3961,26 +4736,31 @@
       ],
       "has_position": true,
       "x": 0.7225,
-      "y": 0.6686746987951807,
-      "geometry": null,
+      "y": 0.7135416666666666,
+      "geometry": {
+        "cx": 578,
+        "cy": 1370,
+        "r": 39
+      },
       "access": "public",
-      "notes": "Temporary map order from top to bottom; not official hall numbers. Contains two lecture halls; internal entrances are unconfirmed.",
+      "notes": "Lecture room on floor 1 of Bochka B. The floor-2 room is a separate place.",
       "position_status": "Traced from the evacuation plans; approximate position",
       "opening_hours": "Not confirmed",
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 3",
+      "aliases": "d116,b1,room d116,bochka b,lecture hall",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 3"
     },
     {
       "id": 45335240,
       "map_key": "bochka_4",
-      "name": "Bochka 4",
-      "category": "Hall",
-      "block": "Campus spine",
+      "name": "D117/A1",
+      "category": "Classroom",
+      "block": "Bochka A",
       "floor": "Floor 1",
       "map_floor": 1,
       "floors": [
@@ -3988,19 +4768,24 @@
       ],
       "has_position": true,
       "x": 0.7775,
-      "y": 0.727710843373494,
-      "geometry": null,
+      "y": 0.7645833333333333,
+      "geometry": {
+        "cx": 622,
+        "cy": 1468,
+        "r": 52
+      },
       "access": "public",
-      "notes": "Temporary map order from top to bottom; not official hall numbers. Contains two lecture halls; internal entrances are unconfirmed.",
+      "notes": "Lecture room on floor 1 of Bochka A. The floor-2 room is a separate place.",
       "position_status": "Traced from the evacuation plans; approximate position",
       "opening_hours": "Not confirmed",
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 4",
+      "aliases": "d117,a1,room d117,bochka a,lecture hall",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 4"
     },
     {
       "id": 95101248,
@@ -4018,7 +4803,7 @@
       ],
       "has_position": true,
       "x": 0.44375,
-      "y": 0.6819156626506024,
+      "y": 0.7249895833333333,
       "geometry": null,
       "access": "public",
       "notes": "Lift in the middle of the Block D corridor. Relative location confirmed; marker is approximate. Serves floors -1, 1, 2 and 3. Landing positions and step-free approaches are not yet confirmed.",
@@ -4048,7 +4833,7 @@
       ],
       "has_position": true,
       "x": 0.44375,
-      "y": 0.3689036144578313,
+      "y": 0.45436458333333335,
       "geometry": null,
       "access": "public",
       "notes": "Lift in the middle of the Block F corridor. Relative location confirmed; marker is approximate. Serves floors -1, 1, 2 and 3. Landing positions and step-free approaches are not yet confirmed.",
@@ -4058,6 +4843,35 @@
       "accessible": false,
       "accessibility_status": "Not verified",
       "aliases": "lift block f",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 26020045,
+      "map_key": "lift_block_i",
+      "name": "Block I corridor lift",
+      "category": "Lift",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.44375,
+      "y": 0.048427083333333336,
+      "geometry": null,
+      "access": "public",
+      "notes": "Drawn from the user's sketch, matching Block H. Served floors and landings are not verified.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "lift block i",
       "access_via": [],
       "skips_floors": [],
       "entrances_from_floors": []
@@ -4078,7 +4892,7 @@
       ],
       "has_position": true,
       "x": 0.44375,
-      "y": 0.05589156626506024,
+      "y": 0.18373958333333332,
       "geometry": null,
       "access": "public",
       "notes": "Lift in the middle of the Block H corridor. Relative location confirmed; marker is approximate. Serves floors -1, 1, 2 and 3. Landing positions and step-free approaches are not yet confirmed.",
@@ -4108,7 +4922,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.6709216867469879,
+      "y": 0.7154843750000001,
       "geometry": null,
       "access": "public",
       "notes": "Serves −1, 1, 2 and 3. Relative location confirmed; drawn at the end of the angled wing as on the evacuation plans. At the far end when entering D from the main corridor, on the right (upper side of this drawing).",
@@ -4138,7 +4952,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.5144156626506023,
+      "y": 0.580171875,
       "geometry": null,
       "access": "public",
       "notes": "Serves −1, 1, 2 and 3. Drawn at the end of the angled wing as on the evacuation plans; landings approximate. At the end of the block, on the right when facing the block.",
@@ -4168,7 +4982,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.35790963855421687,
+      "y": 0.444859375,
       "geometry": null,
       "access": "public",
       "notes": "Serves −1, 1, 2 and 3. Drawn at the end of the angled wing as on the evacuation plans; landings approximate. At the end of the block, on the right when facing the block.",
@@ -4198,7 +5012,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.2014036144578313,
+      "y": 0.309546875,
       "geometry": null,
       "access": "public",
       "notes": "Serves −1, 1, 2 and 3. Drawn at the end of the angled wing as on the evacuation plans; landings approximate. At the end of the block, on the right when facing the block.",
@@ -4228,7 +5042,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.044897590361445784,
+      "y": 0.174234375,
       "geometry": null,
       "access": "public",
       "notes": "Serves −1, 1, 2 and 3. Drawn at the end of the angled wing as on the evacuation plans; landings approximate. At the end of the block, on the right when facing the block.",
@@ -4238,6 +5052,35 @@
       "accessible": false,
       "accessibility_status": "Not verified",
       "aliases": "stair block h",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 22189290,
+      "map_key": "stair_block_i",
+      "name": "Block I end staircase",
+      "category": "Stairs",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.351875,
+      "y": 0.038921875,
+      "geometry": null,
+      "access": "public",
+      "notes": "Drawn from the user's sketch, matching Block H. Served floors and landings are not verified.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "stair block i",
       "access_via": [],
       "skips_floors": [],
       "entrances_from_floors": []
@@ -4257,10 +5100,10 @@
       ],
       "has_position": true,
       "x": 0.75625,
-      "y": 0.5524096385542169,
+      "y": 0.6130208333333333,
       "geometry": null,
       "access": "public",
-      "notes": "Between the topmost two Bochkas in the supplied image (temporary map IDs bochka_1 and bochka_2).",
+      "notes": "Between the topmost two Bochkas in the supplied image (Bochkas D and C).",
       "position_status": "Traced from the evacuation plans; approximate position",
       "opening_hours": "Not confirmed",
       "contact": "Not confirmed",
@@ -4343,7 +5186,7 @@
       ],
       "has_position": true,
       "x": 0.6375,
-      "y": 0.7379518072289156,
+      "y": 0.7734375,
       "geometry": null,
       "access": "public",
       "notes": "Exact stair landing and access positions unresolved. Below D general restroom, left of the bottommost Bochka",
@@ -4371,7 +5214,7 @@
       ],
       "has_position": true,
       "x": 0.5375,
-      "y": 0.6054216867469879,
+      "y": 0.6588541666666666,
       "geometry": null,
       "access": "public",
       "notes": "Exact stair landing and access positions unresolved. Opposite the second Bochka from the top",
@@ -4399,7 +5242,7 @@
       ],
       "has_position": true,
       "x": 0.5375,
-      "y": 0.45180722891566266,
+      "y": 0.5260416666666666,
       "geometry": null,
       "access": "public",
       "notes": "Exact stair landing and access positions unresolved. Between E and F, beside Red Canteen",
@@ -4427,7 +5270,7 @@
       ],
       "has_position": true,
       "x": 0.78375,
-      "y": 0.2897590361445783,
+      "y": 0.3859375,
       "geometry": null,
       "access": "public",
       "notes": "Direct stairs from floor 1 to the canteen on floor 3, approached from the secondary entrance. No floor 2 landing. Below table tennis, above the canteen",
@@ -4457,7 +5300,7 @@
       ],
       "has_position": true,
       "x": 0.685,
-      "y": 0.16686746987951806,
+      "y": 0.2796875,
       "geometry": null,
       "access": "public",
       "notes": "Exact stair landing and access positions unresolved. Above G, beside Mini Red Hall",
@@ -4484,10 +5327,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 409.5,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -4516,10 +5359,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 373.0,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -4548,10 +5391,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 336.5,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -4580,10 +5423,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 300.0,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -4612,10 +5455,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 409.5,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -4644,10 +5487,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 373.0,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -4676,10 +5519,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 336.5,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -4708,10 +5551,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.7128915662650603,
+      "y": 0.7517708333333334,
       "geometry": {
         "x": 300.0,
-        "y": 1155.8,
+        "y": 1415.8,
         "width": 36.5,
         "height": 55.2
       },
@@ -4740,10 +5583,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 409.5,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -4772,10 +5615,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 373.0,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -4804,10 +5647,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 336.5,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -4836,10 +5679,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 300.0,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -4868,10 +5711,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 409.5,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -4900,10 +5743,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 373.0,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -4932,10 +5775,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 336.5,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -4964,10 +5807,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 300.0,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -4996,10 +5839,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 409.5,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -5028,10 +5871,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 373.0,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -5060,10 +5903,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 336.5,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -5092,10 +5935,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.5563855421686748,
+      "y": 0.6164583333333333,
       "geometry": {
         "x": 300.0,
-        "y": 896.0,
+        "y": 1156.0,
         "width": 36.5,
         "height": 55.2
       },
@@ -5124,10 +5967,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 409.5,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5156,10 +5999,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 373.0,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5188,10 +6031,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 336.5,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5220,10 +6063,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 300.0,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5252,10 +6095,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 409.5,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5284,10 +6127,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 373.0,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5316,10 +6159,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 336.5,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5348,10 +6191,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 300.0,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5380,10 +6223,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 409.5,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5412,10 +6255,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 373.0,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5444,10 +6287,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 336.5,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5476,10 +6319,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.3998795180722891,
+      "y": 0.48114583333333333,
       "geometry": {
         "x": 300.0,
-        "y": 636.2,
+        "y": 896.2,
         "width": 36.5,
         "height": 55.2
       },
@@ -5508,10 +6351,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 409.5,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5540,10 +6383,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 373.0,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5572,10 +6415,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 336.5,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5604,10 +6447,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 300.0,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5636,10 +6479,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 409.5,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5668,10 +6511,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 373.0,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5700,10 +6543,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 336.5,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5732,10 +6575,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 300.0,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5764,10 +6607,10 @@
       ],
       "has_position": true,
       "x": 0.5346875,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 409.5,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5796,10 +6639,10 @@
       ],
       "has_position": true,
       "x": 0.4890625,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 373.0,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5828,10 +6671,10 @@
       ],
       "has_position": true,
       "x": 0.4434375,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 336.5,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5860,10 +6703,10 @@
       ],
       "has_position": true,
       "x": 0.3978125,
-      "y": 0.2433734939759036,
+      "y": 0.3458333333333333,
       "geometry": {
         "x": 300.0,
-        "y": 376.4,
+        "y": 636.4,
         "width": 36.5,
         "height": 55.2
       },
@@ -5892,10 +6735,10 @@
       ],
       "has_position": true,
       "x": 0.511875,
-      "y": 0.08686746987951807,
+      "y": 0.21052083333333332,
       "geometry": {
         "x": 373.0,
-        "y": 116.6,
+        "y": 376.6,
         "width": 73.0,
         "height": 55.2
       },
@@ -5924,10 +6767,10 @@
       ],
       "has_position": true,
       "x": 0.420625,
-      "y": 0.08686746987951807,
+      "y": 0.21052083333333332,
       "geometry": {
         "x": 300.0,
-        "y": 116.6,
+        "y": 376.6,
         "width": 73.0,
         "height": 55.2
       },
@@ -5956,10 +6799,10 @@
       ],
       "has_position": true,
       "x": 0.511875,
-      "y": 0.08686746987951807,
+      "y": 0.21052083333333332,
       "geometry": {
         "x": 373.0,
-        "y": 116.6,
+        "y": 376.6,
         "width": 73.0,
         "height": 55.2
       },
@@ -5988,10 +6831,10 @@
       ],
       "has_position": true,
       "x": 0.420625,
-      "y": 0.08686746987951807,
+      "y": 0.21052083333333332,
       "geometry": {
         "x": 300.0,
-        "y": 116.6,
+        "y": 376.6,
         "width": 73.0,
         "height": 55.2
       },
@@ -6020,10 +6863,10 @@
       ],
       "has_position": true,
       "x": 0.511875,
-      "y": 0.08686746987951807,
+      "y": 0.21052083333333332,
       "geometry": {
         "x": 373.0,
-        "y": 116.6,
+        "y": 376.6,
         "width": 73.0,
         "height": 55.2
       },
@@ -6052,10 +6895,10 @@
       ],
       "has_position": true,
       "x": 0.420625,
-      "y": 0.08686746987951807,
+      "y": 0.21052083333333332,
       "geometry": {
         "x": 300.0,
-        "y": 116.6,
+        "y": 376.6,
         "width": 73.0,
         "height": 55.2
       },
@@ -6072,11 +6915,203 @@
       "entrances_from_floors": []
     },
     {
+      "id": 28573923,
+      "map_key": "i101",
+      "name": "I101",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.511875,
+      "y": 0.07520833333333334,
+      "geometry": {
+        "x": 373.0,
+        "y": 116.8,
+        "width": 73.0,
+        "height": 55.2
+      },
+      "access": "public",
+      "notes": "Drawn from the user's sketch, matching Block H. The room number follows the D101 pattern and is not individually verified; doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i101,i101,room I101",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 31474985,
+      "map_key": "i102",
+      "name": "I102",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.420625,
+      "y": 0.07520833333333334,
+      "geometry": {
+        "x": 300.0,
+        "y": 116.8,
+        "width": 73.0,
+        "height": 55.2
+      },
+      "access": "public",
+      "notes": "Drawn from the user's sketch, matching Block H. The room number follows the D101 pattern and is not individually verified; doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i102,i102,room I102",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 58032778,
+      "map_key": "i201",
+      "name": "I201",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        2
+      ],
+      "has_position": true,
+      "x": 0.511875,
+      "y": 0.07520833333333334,
+      "geometry": {
+        "x": 373.0,
+        "y": 116.8,
+        "width": 73.0,
+        "height": 55.2
+      },
+      "access": "public",
+      "notes": "Drawn from the user's sketch, matching Block H. The room number follows the D101 pattern and is not individually verified; doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i201,i201,room I201",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 60942080,
+      "map_key": "i202",
+      "name": "I202",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        2
+      ],
+      "has_position": true,
+      "x": 0.420625,
+      "y": 0.07520833333333334,
+      "geometry": {
+        "x": 300.0,
+        "y": 116.8,
+        "width": 73.0,
+        "height": 55.2
+      },
+      "access": "public",
+      "notes": "Drawn from the user's sketch, matching Block H. The room number follows the D101 pattern and is not individually verified; doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i202,i202,room I202",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 87501949,
+      "map_key": "i301",
+      "name": "I301",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 3",
+      "map_floor": 3,
+      "floors": [
+        3
+      ],
+      "has_position": true,
+      "x": 0.511875,
+      "y": 0.07520833333333334,
+      "geometry": {
+        "x": 373.0,
+        "y": 116.8,
+        "width": 73.0,
+        "height": 55.2
+      },
+      "access": "public",
+      "notes": "Drawn from the user's sketch, matching Block H. The room number follows the D101 pattern and is not individually verified; doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i301,i301,room I301",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 56889623,
+      "map_key": "i302",
+      "name": "I302",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 3",
+      "map_floor": 3,
+      "floors": [
+        3
+      ],
+      "has_position": true,
+      "x": 0.420625,
+      "y": 0.07520833333333334,
+      "geometry": {
+        "x": 300.0,
+        "y": 116.8,
+        "width": 73.0,
+        "height": 55.2
+      },
+      "access": "public",
+      "notes": "Drawn from the user's sketch, matching Block H. The room number follows the D101 pattern and is not individually verified; doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i302,i302,room I302",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
       "id": 60603844,
       "map_key": "bochka_1_floor_2",
-      "name": "Bochka 1 upper level",
-      "category": "Study",
-      "block": "Campus spine",
+      "name": "E221/D2",
+      "category": "Classroom",
+      "block": "Bochka D",
       "floor": "Floor 2",
       "map_floor": 2,
       "floors": [
@@ -6084,26 +7119,31 @@
       ],
       "has_position": true,
       "x": 0.7225,
-      "y": 0.5150602409638554,
-      "geometry": null,
+      "y": 0.5807291666666666,
+      "geometry": {
+        "cx": 578,
+        "cy": 1115,
+        "r": 39
+      },
       "access": "public",
-      "notes": "Upper seating level of the Bochka on the floor-2 evacuation plan. Doors and use are not confirmed.",
+      "notes": "Lecture room on floor 2 of Bochka D. Doors are approximate.",
       "position_status": "Traced from the evacuation plans; approximate position",
       "opening_hours": "Not confirmed",
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 1 upper level,bochka 1 floor 2",
+      "aliases": "e221/d2,e221,d2,bochka d,lecture hall,room E221/D2",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 1 upper level"
     },
     {
       "id": 2348801,
       "map_key": "bochka_2_floor_2",
-      "name": "Bochka 2 upper level",
-      "category": "Study",
-      "block": "Campus spine",
+      "name": "D214/C2",
+      "category": "Classroom",
+      "block": "Bochka C",
       "floor": "Floor 2",
       "map_floor": 2,
       "floors": [
@@ -6111,26 +7151,31 @@
       ],
       "has_position": true,
       "x": 0.77875,
-      "y": 0.6030120481927711,
-      "geometry": null,
+      "y": 0.6567708333333333,
+      "geometry": {
+        "cx": 623,
+        "cy": 1261,
+        "r": 51
+      },
       "access": "public",
-      "notes": "Upper seating level of the Bochka on the floor-2 evacuation plan. Doors and use are not confirmed.",
+      "notes": "Lecture room on floor 2 of Bochka C. Doors are approximate.",
       "position_status": "Traced from the evacuation plans; approximate position",
       "opening_hours": "Not confirmed",
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 2 upper level,bochka 2 floor 2",
+      "aliases": "d214/c2,d214,c2,bochka c,lecture hall,room D214/C2",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 2 upper level"
     },
     {
       "id": 60375106,
       "map_key": "bochka_3_floor_2",
-      "name": "Bochka 3 upper level",
-      "category": "Study",
-      "block": "Campus spine",
+      "name": "D217/B2",
+      "category": "Classroom",
+      "block": "Bochka B",
       "floor": "Floor 2",
       "map_floor": 2,
       "floors": [
@@ -6138,26 +7183,31 @@
       ],
       "has_position": true,
       "x": 0.7225,
-      "y": 0.6686746987951807,
-      "geometry": null,
+      "y": 0.7135416666666666,
+      "geometry": {
+        "cx": 578,
+        "cy": 1370,
+        "r": 39
+      },
       "access": "public",
-      "notes": "Upper seating level of the Bochka on the floor-2 evacuation plan. Doors and use are not confirmed.",
+      "notes": "Lecture room on floor 2 of Bochka B. Doors are approximate.",
       "position_status": "Traced from the evacuation plans; approximate position",
       "opening_hours": "Not confirmed",
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 3 upper level,bochka 3 floor 2",
+      "aliases": "d217/b2,d217,b2,bochka b,lecture hall,room D217/B2",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 3 upper level"
     },
     {
       "id": 23804027,
       "map_key": "bochka_4_floor_2",
-      "name": "Bochka 4 upper level",
-      "category": "Study",
-      "block": "Campus spine",
+      "name": "D218/A2",
+      "category": "Classroom",
+      "block": "Bochka A",
       "floor": "Floor 2",
       "map_floor": 2,
       "floors": [
@@ -6165,26 +7215,31 @@
       ],
       "has_position": true,
       "x": 0.7775,
-      "y": 0.727710843373494,
-      "geometry": null,
+      "y": 0.7645833333333333,
+      "geometry": {
+        "cx": 622,
+        "cy": 1468,
+        "r": 52
+      },
       "access": "public",
-      "notes": "Upper seating level of the Bochka on the floor-2 evacuation plan. Doors and use are not confirmed.",
+      "notes": "Lecture room on floor 2 of Bochka A. Doors are approximate.",
       "position_status": "Traced from the evacuation plans; approximate position",
       "opening_hours": "Not confirmed",
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 4 upper level,bochka 4 floor 2",
+      "aliases": "d218/a2,d218,a2,bochka a,lecture hall,room D218/A2",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 4 upper level"
     },
     {
       "id": 19750450,
       "map_key": "bochka_1_floor_3",
-      "name": "Bochka 1 top level",
+      "name": "Bochka D top level",
       "category": "Study",
-      "block": "Campus spine",
+      "block": "Bochka D",
       "floor": "Floor 3",
       "map_floor": 3,
       "floors": [
@@ -6192,7 +7247,7 @@
       ],
       "has_position": true,
       "x": 0.7225,
-      "y": 0.5150602409638554,
+      "y": 0.5807291666666666,
       "geometry": null,
       "access": "public",
       "notes": "Round space above the Bochka, reached by a bridge on the floor-3 evacuation plan. Use is not confirmed.",
@@ -6201,17 +7256,18 @@
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 1 top level,bochka 1 floor 3",
+      "aliases": "bochka d top level",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 1 top level"
     },
     {
       "id": 91750263,
       "map_key": "bochka_2_floor_3",
-      "name": "Bochka 2 top level",
+      "name": "Bochka C top level",
       "category": "Study",
-      "block": "Campus spine",
+      "block": "Bochka C",
       "floor": "Floor 3",
       "map_floor": 3,
       "floors": [
@@ -6219,7 +7275,7 @@
       ],
       "has_position": true,
       "x": 0.77875,
-      "y": 0.6030120481927711,
+      "y": 0.6567708333333333,
       "geometry": null,
       "access": "public",
       "notes": "Round space above the Bochka, reached by a bridge on the floor-3 evacuation plan. Use is not confirmed.",
@@ -6228,17 +7284,18 @@
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 2 top level,bochka 2 floor 3",
+      "aliases": "bochka c top level",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 2 top level"
     },
     {
       "id": 45256372,
       "map_key": "bochka_3_floor_3",
-      "name": "Bochka 3 top level",
+      "name": "Bochka B top level",
       "category": "Study",
-      "block": "Campus spine",
+      "block": "Bochka B",
       "floor": "Floor 3",
       "map_floor": 3,
       "floors": [
@@ -6246,7 +7303,7 @@
       ],
       "has_position": true,
       "x": 0.7225,
-      "y": 0.6686746987951807,
+      "y": 0.7135416666666666,
       "geometry": null,
       "access": "public",
       "notes": "Round space above the Bochka, reached by a bridge on the floor-3 evacuation plan. Use is not confirmed.",
@@ -6255,17 +7312,18 @@
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 3 top level,bochka 3 floor 3",
+      "aliases": "bochka b top level",
       "access_via": [],
       "skips_floors": [],
-      "entrances_from_floors": []
+      "entrances_from_floors": [],
+      "former_name": "Bochka 3 top level"
     },
     {
       "id": 69275629,
       "map_key": "bochka_4_floor_3",
-      "name": "Bochka 4 top level",
+      "name": "Bochka A top level",
       "category": "Study",
-      "block": "Campus spine",
+      "block": "Bochka A",
       "floor": "Floor 3",
       "map_floor": 3,
       "floors": [
@@ -6273,7 +7331,7 @@
       ],
       "has_position": true,
       "x": 0.7775,
-      "y": 0.727710843373494,
+      "y": 0.7645833333333333,
       "geometry": null,
       "access": "public",
       "notes": "Round space above the Bochka, reached by a bridge on the floor-3 evacuation plan. Use is not confirmed.",
@@ -6282,7 +7340,934 @@
       "contact": "Not confirmed",
       "accessible": false,
       "accessibility_status": "Not verified",
-      "aliases": "bochka 4 top level,bochka 4 floor 3",
+      "aliases": "bochka a top level",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": [],
+      "former_name": "Bochka 4 top level"
+    },
+    {
+      "id": 61878573,
+      "map_key": "i110_i111",
+      "name": "I110/I111",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.753125,
+      "y": 0.03046875,
+      "geometry": {
+        "x": 575,
+        "y": 22,
+        "width": 55,
+        "height": 73
+      },
+      "access": "public",
+      "notes": "Lecture room with two numbers. Drawn from the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i110/i111,i110 i111,i110,i 110,i111,i 111,room I110/I111",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 91297610,
+      "map_key": "i112_i113",
+      "name": "I112/I113",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.753125,
+      "y": 0.06848958333333334,
+      "geometry": {
+        "x": 575,
+        "y": 95,
+        "width": 55,
+        "height": 73
+      },
+      "access": "public",
+      "notes": "Lecture room with two numbers. Drawn from the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i112/i113,i112 i113,i112,i 112,i113,i 113,room I112/I113",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 68492425,
+      "map_key": "freedom_lab",
+      "name": "Freedom Lab",
+      "category": "Study",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.753125,
+      "y": 0.09700520833333333,
+      "geometry": null,
+      "access": "public",
+      "notes": "Drawn from the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "freedom lab,freedom lab,lab",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 38474727,
+      "map_key": "i210_i211",
+      "name": "I210/I211",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        2
+      ],
+      "has_position": true,
+      "x": 0.753125,
+      "y": 0.03046875,
+      "geometry": {
+        "x": 575,
+        "y": 22,
+        "width": 55,
+        "height": 73
+      },
+      "access": "public",
+      "notes": "Lecture room with two numbers. Drawn from the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i210/i211,i210 i211,i210,i 210,i211,i 211,room I210/I211",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 81380544,
+      "map_key": "i212_i213",
+      "name": "I212/I213",
+      "category": "Classroom",
+      "block": "Block I",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        2
+      ],
+      "has_position": true,
+      "x": 0.753125,
+      "y": 0.06848958333333334,
+      "geometry": {
+        "x": 575,
+        "y": 95,
+        "width": 55,
+        "height": 73
+      },
+      "access": "public",
+      "notes": "Lecture room with two numbers. Drawn from the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "i212/i213,i212 i213,i212,i 212,i213,i 213,room I212/I213",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 98564885,
+      "map_key": "i_toilet_men_floor_2",
+      "name": "Men's toilet · Block I · Floor 2",
+      "category": "Restroom",
+      "block": "Block I",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        2
+      ],
+      "has_position": true,
+      "x": 0.7359375,
+      "y": 0.09700520833333333,
+      "geometry": null,
+      "access": "public",
+      "notes": "Drawn from the user's sketch; which side is which is approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "men's toilet · block i · floor 2,i toilet men floor 2,men restroom,toilet,wc",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 35169435,
+      "map_key": "i_toilet_women_floor_2",
+      "name": "Women's toilet · Block I · Floor 2",
+      "category": "Restroom",
+      "block": "Block I",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        2
+      ],
+      "has_position": true,
+      "x": 0.7703125,
+      "y": 0.09700520833333333,
+      "geometry": null,
+      "access": "public",
+      "notes": "Drawn from the user's sketch; which side is which is approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "women's toilet · block i · floor 2,i toilet women floor 2,women restroom,toilet,wc",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 56461942,
+      "map_key": "entrance_i",
+      "name": "Exit near Block I",
+      "category": "Entrance",
+      "block": "Block I",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.65,
+      "y": 0.011458333333333333,
+      "geometry": null,
+      "access": "public",
+      "notes": "Exit shown on the user's sketch.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "exit near block i,entrance i,north exit,block i entrance",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 24150371,
+      "map_key": "stair_h_wing_floor_0",
+      "name": "Block H east wing staircase · Floor 0",
+      "category": "Stairs",
+      "block": "Block H east wing",
+      "floor": "Floor 0",
+      "map_floor": 0,
+      "floors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.72875,
+      "y": 0.17239583333333333,
+      "geometry": null,
+      "access": "public",
+      "notes": "Staircase inside the wing: on the floor 1-3 evacuation plans and the user's sketch. Serving floor 0 is assumed because H01-H03 are there.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block h east wing staircase · floor 0,stair h wing floor 0",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 24678443,
+      "map_key": "h01",
+      "name": "H01",
+      "category": "Classroom",
+      "block": "Block H east wing",
+      "floor": "Floor 0",
+      "map_floor": 0,
+      "floors": [
+        0
+      ],
+      "has_position": true,
+      "x": 0.8547125,
+      "y": 0.15944270833333332,
+      "geometry": {
+        "points": [
+          [
+            655.5,
+            288
+          ],
+          [
+            705,
+            288
+          ],
+          [
+            718,
+            322
+          ],
+          [
+            657,
+            324
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "h01,h01,h 01,room H01",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 20556769,
+      "map_key": "h02",
+      "name": "H02",
+      "category": "Classroom",
+      "block": "Block H east wing",
+      "floor": "Floor 0",
+      "map_floor": 0,
+      "floors": [
+        0
+      ],
+      "has_position": true,
+      "x": 0.849425,
+      "y": 0.1799322916666667,
+      "geometry": {
+        "points": [
+          [
+            657,
+            324
+          ],
+          [
+            718,
+            322
+          ],
+          [
+            692,
+            380
+          ],
+          [
+            639,
+            351
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "h02,h02,h 02,room H02",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 41907287,
+      "map_key": "h03",
+      "name": "H03",
+      "category": "Classroom",
+      "block": "Block H east wing",
+      "floor": "Floor 0",
+      "map_floor": 0,
+      "floors": [
+        0
+      ],
+      "has_position": true,
+      "x": 0.804475,
+      "y": 0.197734375,
+      "geometry": {
+        "points": [
+          [
+            639,
+            351
+          ],
+          [
+            692,
+            380
+          ],
+          [
+            635,
+            410
+          ],
+          [
+            602,
+            374.8
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "h03,h03,h 03,room H03",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 14918229,
+      "map_key": "stair_h_wing",
+      "name": "Block H east wing staircase",
+      "category": "Stairs",
+      "block": "Block H east wing",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.72875,
+      "y": 0.17239583333333333,
+      "geometry": null,
+      "access": "public",
+      "notes": "Staircase inside the wing: on the floor 1-3 evacuation plans and the user's sketch. Serving floor 0 is assumed because H01-H03 are there.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block h east wing staircase,stair h wing",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 72163562,
+      "map_key": "h11",
+      "name": "H11",
+      "category": "Classroom",
+      "block": "Block H east wing",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.8547125,
+      "y": 0.15944270833333332,
+      "geometry": {
+        "points": [
+          [
+            655.5,
+            288
+          ],
+          [
+            705,
+            288
+          ],
+          [
+            718,
+            322
+          ],
+          [
+            657,
+            324
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "h11,h11,h 11,room H11",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 71220128,
+      "map_key": "h12",
+      "name": "H12",
+      "category": "Classroom",
+      "block": "Block H east wing",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.849425,
+      "y": 0.1799322916666667,
+      "geometry": {
+        "points": [
+          [
+            657,
+            324
+          ],
+          [
+            718,
+            322
+          ],
+          [
+            692,
+            380
+          ],
+          [
+            639,
+            351
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "h12,h12,h 12,room H12",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 21760278,
+      "map_key": "h13",
+      "name": "H13",
+      "category": "Classroom",
+      "block": "Block H east wing",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1
+      ],
+      "has_position": true,
+      "x": 0.804475,
+      "y": 0.197734375,
+      "geometry": {
+        "points": [
+          [
+            639,
+            351
+          ],
+          [
+            692,
+            380
+          ],
+          [
+            635,
+            410
+          ],
+          [
+            602,
+            374.8
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "h13,h13,h 13,room H13",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 36073279,
+      "map_key": "stair_h_wing_floor_2",
+      "name": "Block H east wing staircase · Floor 2",
+      "category": "Stairs",
+      "block": "Block H east wing",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.72875,
+      "y": 0.17239583333333333,
+      "geometry": null,
+      "access": "public",
+      "notes": "Staircase inside the wing: on the floor 1-3 evacuation plans and the user's sketch. Serving floor 0 is assumed because H01-H03 are there.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block h east wing staircase · floor 2,stair h wing floor 2",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 86711209,
+      "map_key": "h21",
+      "name": "H21",
+      "category": "Classroom",
+      "block": "Block H east wing",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        2
+      ],
+      "has_position": true,
+      "x": 0.8547125,
+      "y": 0.15944270833333332,
+      "geometry": {
+        "points": [
+          [
+            655.5,
+            288
+          ],
+          [
+            705,
+            288
+          ],
+          [
+            718,
+            322
+          ],
+          [
+            657,
+            324
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "h21,h21,h 21,room H21",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 19492963,
+      "map_key": "h22",
+      "name": "H22",
+      "category": "Classroom",
+      "block": "Block H east wing",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        2
+      ],
+      "has_position": true,
+      "x": 0.849425,
+      "y": 0.1799322916666667,
+      "geometry": {
+        "points": [
+          [
+            657,
+            324
+          ],
+          [
+            718,
+            322
+          ],
+          [
+            692,
+            380
+          ],
+          [
+            639,
+            351
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "h22,h22,h 22,room H22",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 45102037,
+      "map_key": "h23",
+      "name": "H23",
+      "category": "Classroom",
+      "block": "Block H east wing",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        2
+      ],
+      "has_position": true,
+      "x": 0.804475,
+      "y": 0.197734375,
+      "geometry": {
+        "points": [
+          [
+            639,
+            351
+          ],
+          [
+            692,
+            380
+          ],
+          [
+            635,
+            410
+          ],
+          [
+            602,
+            374.8
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "h23,h23,h 23,room H23",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 54770857,
+      "map_key": "stair_h_wing_floor_3",
+      "name": "Block H east wing staircase · Floor 3",
+      "category": "Stairs",
+      "block": "Block H east wing",
+      "floor": "Floor 3",
+      "map_floor": 3,
+      "floors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.72875,
+      "y": 0.17239583333333333,
+      "geometry": null,
+      "access": "public",
+      "notes": "Staircase inside the wing: on the floor 1-3 evacuation plans and the user's sketch. Serving floor 0 is assumed because H01-H03 are there.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block h east wing staircase · floor 3,stair h wing floor 3",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 26598777,
+      "map_key": "chill_room_men",
+      "name": "Men's chill room",
+      "category": "Study",
+      "block": "Block H east wing",
+      "floor": "Floor 3",
+      "map_floor": 3,
+      "floors": [
+        3
+      ],
+      "has_position": true,
+      "x": 0.8376,
+      "y": 0.16206250000000003,
+      "geometry": {
+        "points": [
+          [
+            627.5,
+            288
+          ],
+          [
+            705,
+            288
+          ],
+          [
+            718,
+            322
+          ],
+          [
+            713,
+            333.3
+          ],
+          [
+            627.5,
+            333.3
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Where students can sleep or rest. Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "men's chill room,chill room men,chill room,sleep,nap,rest,relax,male",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 27604047,
+      "map_key": "chill_room_women",
+      "name": "Women's chill room",
+      "category": "Study",
+      "block": "Block H east wing",
+      "floor": "Floor 3",
+      "map_floor": 3,
+      "floors": [
+        3
+      ],
+      "has_position": true,
+      "x": 0.810625,
+      "y": 0.19322916666666667,
+      "geometry": {
+        "points": [
+          [
+            632.5,
+            345.6
+          ],
+          [
+            707.2,
+            346
+          ],
+          [
+            692,
+            380
+          ],
+          [
+            635,
+            410
+          ],
+          [
+            602,
+            374.8
+          ]
+        ]
+      },
+      "access": "public",
+      "notes": "Where students can sleep or rest. Room walls follow the user's sketch; the order of the rooms and the doors are approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "women's chill room,chill room women,chill room,sleep,nap,rest,relax,female",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 58145790,
+      "map_key": "stair_h_hall",
+      "name": "Block H hall staircase",
+      "category": "Stairs",
+      "block": "Campus spine",
+      "floor": "Floor 1",
+      "map_floor": 1,
+      "floors": [
+        1,
+        2
+      ],
+      "has_position": true,
+      "x": 0.67375,
+      "y": 0.17526041666666667,
+      "geometry": null,
+      "access": "public",
+      "notes": "Staircase beside the Block H bridge on the floor-1 and floor-2 evacuation plans.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block h hall staircase,stair h hall",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 60977767,
+      "map_key": "stair_h_hall_floor_2",
+      "name": "Block H hall staircase · Floor 2",
+      "category": "Stairs",
+      "block": "Campus spine",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        1,
+        2
+      ],
+      "has_position": true,
+      "x": 0.67375,
+      "y": 0.17526041666666667,
+      "geometry": null,
+      "access": "public",
+      "notes": "Staircase beside the Block H bridge on the floor-1 and floor-2 evacuation plans.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block h hall staircase · floor 2,stair h hall floor 2",
       "access_via": [],
       "skips_floors": [],
       "entrances_from_floors": []
@@ -6300,7 +8285,7 @@
       ],
       "has_position": true,
       "x": 0.425,
-      "y": 0.891566265060241,
+      "y": 0.90625,
       "geometry": null,
       "access": "public",
       "notes": "Upper library floor (open hall with columns) on the floor-2 evacuation plan; exact extent unconfirmed.",
@@ -6330,7 +8315,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.6709216867469879,
+      "y": 0.7154843750000001,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6360,7 +8345,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.6709216867469879,
+      "y": 0.7154843750000001,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6390,7 +8375,7 @@
       ],
       "has_position": true,
       "x": 0.44375,
-      "y": 0.6819156626506024,
+      "y": 0.7249895833333333,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6420,7 +8405,7 @@
       ],
       "has_position": true,
       "x": 0.44375,
-      "y": 0.6819156626506024,
+      "y": 0.7249895833333333,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6450,7 +8435,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.5144156626506023,
+      "y": 0.580171875,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6480,7 +8465,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.5144156626506023,
+      "y": 0.580171875,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6510,7 +8495,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.35790963855421687,
+      "y": 0.444859375,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6540,7 +8525,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.35790963855421687,
+      "y": 0.444859375,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6570,7 +8555,7 @@
       ],
       "has_position": true,
       "x": 0.44375,
-      "y": 0.3689036144578313,
+      "y": 0.45436458333333335,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6600,7 +8585,7 @@
       ],
       "has_position": true,
       "x": 0.44375,
-      "y": 0.3689036144578313,
+      "y": 0.45436458333333335,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6630,7 +8615,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.2014036144578313,
+      "y": 0.309546875,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6660,7 +8645,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.2014036144578313,
+      "y": 0.309546875,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6690,7 +8675,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.044897590361445784,
+      "y": 0.174234375,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6720,7 +8705,7 @@
       ],
       "has_position": true,
       "x": 0.351875,
-      "y": 0.044897590361445784,
+      "y": 0.174234375,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6750,7 +8735,7 @@
       ],
       "has_position": true,
       "x": 0.44375,
-      "y": 0.05589156626506024,
+      "y": 0.18373958333333332,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6780,7 +8765,7 @@
       ],
       "has_position": true,
       "x": 0.44375,
-      "y": 0.05589156626506024,
+      "y": 0.18373958333333332,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6790,6 +8775,122 @@
       "accessible": false,
       "accessibility_status": "Not verified",
       "aliases": "block h lift · floor 3,lift block h floor 3",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 33547532,
+      "map_key": "stair_block_i_floor_2",
+      "name": "Block I end staircase · Floor 2",
+      "category": "Stairs",
+      "block": "Block I",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.351875,
+      "y": 0.038921875,
+      "geometry": null,
+      "access": "public",
+      "notes": "Landing traced from the evacuation plan; position approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block i end staircase · floor 2,stair block i floor 2",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 71068058,
+      "map_key": "stair_block_i_floor_3",
+      "name": "Block I end staircase · Floor 3",
+      "category": "Stairs",
+      "block": "Block I",
+      "floor": "Floor 3",
+      "map_floor": 3,
+      "floors": [
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.351875,
+      "y": 0.038921875,
+      "geometry": null,
+      "access": "public",
+      "notes": "Landing traced from the evacuation plan; position approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block i end staircase · floor 3,stair block i floor 3",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 65888606,
+      "map_key": "lift_block_i_floor_2",
+      "name": "Block I lift · Floor 2",
+      "category": "Lift",
+      "block": "Block I",
+      "floor": "Floor 2",
+      "map_floor": 2,
+      "floors": [
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.44375,
+      "y": 0.048427083333333336,
+      "geometry": null,
+      "access": "public",
+      "notes": "Landing traced from the evacuation plan; position approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block i lift · floor 2,lift block i floor 2",
+      "access_via": [],
+      "skips_floors": [],
+      "entrances_from_floors": []
+    },
+    {
+      "id": 13358280,
+      "map_key": "lift_block_i_floor_3",
+      "name": "Block I lift · Floor 3",
+      "category": "Lift",
+      "block": "Block I",
+      "floor": "Floor 3",
+      "map_floor": 3,
+      "floors": [
+        1,
+        2,
+        3
+      ],
+      "has_position": true,
+      "x": 0.44375,
+      "y": 0.048427083333333336,
+      "geometry": null,
+      "access": "public",
+      "notes": "Landing traced from the evacuation plan; position approximate.",
+      "position_status": "Traced from the evacuation plans; approximate position",
+      "opening_hours": "Not confirmed",
+      "contact": "Not confirmed",
+      "accessible": false,
+      "accessibility_status": "Not verified",
+      "aliases": "block i lift · floor 3,lift block i floor 3",
       "access_via": [],
       "skips_floors": [],
       "entrances_from_floors": []
@@ -6808,7 +8909,7 @@
       ],
       "has_position": true,
       "x": 0.685,
-      "y": 0.16686746987951806,
+      "y": 0.2796875,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6836,7 +8937,7 @@
       ],
       "has_position": true,
       "x": 0.5375,
-      "y": 0.45180722891566266,
+      "y": 0.5260416666666666,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6864,7 +8965,7 @@
       ],
       "has_position": true,
       "x": 0.5375,
-      "y": 0.6054216867469879,
+      "y": 0.6588541666666666,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6892,7 +8993,7 @@
       ],
       "has_position": true,
       "x": 0.6375,
-      "y": 0.7379518072289156,
+      "y": 0.7734375,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -6920,7 +9021,7 @@
       ],
       "has_position": true,
       "x": 0.5375,
-      "y": 0.13855421686746988,
+      "y": 0.2552083333333333,
       "geometry": null,
       "access": "public",
       "notes": "Curved staircase drawn on the floor-1 and floor-2 evacuation plans; landings are approximate.",
@@ -6948,7 +9049,7 @@
       ],
       "has_position": true,
       "x": 0.5375,
-      "y": 0.13855421686746988,
+      "y": 0.2552083333333333,
       "geometry": null,
       "access": "public",
       "notes": "Curved staircase drawn on the floor-1 and floor-2 evacuation plans; landings are approximate.",
@@ -6976,7 +9077,7 @@
       ],
       "has_position": true,
       "x": 0.5375,
-      "y": 0.29156626506024097,
+      "y": 0.3875,
       "geometry": null,
       "access": "public",
       "notes": "Curved staircase drawn on the floor-1 and floor-2 evacuation plans; landings are approximate.",
@@ -7004,7 +9105,7 @@
       ],
       "has_position": true,
       "x": 0.5375,
-      "y": 0.29156626506024097,
+      "y": 0.3875,
       "geometry": null,
       "access": "public",
       "notes": "Curved staircase drawn on the floor-1 and floor-2 evacuation plans; landings are approximate.",
@@ -7033,7 +9134,7 @@
       ],
       "has_position": true,
       "x": 0.75625,
-      "y": 0.5524096385542169,
+      "y": 0.6130208333333333,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -7061,7 +9162,7 @@
       ],
       "has_position": true,
       "x": 0.78375,
-      "y": 0.2897590361445783,
+      "y": 0.3859375,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -7091,7 +9192,7 @@
       ],
       "has_position": true,
       "x": 0.76375,
-      "y": 0.3493975903614458,
+      "y": 0.4375,
       "geometry": null,
       "access": "public",
       "notes": "Staircase in the canteen core on the floor-2 and floor-3 evacuation plans; landings approximate.",
@@ -7119,7 +9220,7 @@
       ],
       "has_position": true,
       "x": 0.76125,
-      "y": 0.3740963855421687,
+      "y": 0.4588541666666667,
       "geometry": null,
       "access": "public",
       "notes": "Landing traced from the evacuation plan; position approximate.",
@@ -7148,7 +9249,7 @@
       ],
       "has_position": true,
       "x": 0.835,
-      "y": 0.7975903614457831,
+      "y": 0.825,
       "geometry": null,
       "access": "public",
       "notes": "Staircase drawn at the same place on the floor 1-3 evacuation plans; landings are approximate.",
@@ -7177,7 +9278,7 @@
       ],
       "has_position": true,
       "x": 0.835,
-      "y": 0.7975903614457831,
+      "y": 0.825,
       "geometry": null,
       "access": "public",
       "notes": "Staircase drawn at the same place on the floor 1-3 evacuation plans; landings are approximate.",
@@ -7206,7 +9307,7 @@
       ],
       "has_position": true,
       "x": 0.835,
-      "y": 0.7975903614457831,
+      "y": 0.825,
       "geometry": null,
       "access": "public",
       "notes": "Staircase drawn at the same place on the floor 1-3 evacuation plans; landings are approximate.",
@@ -7235,7 +9336,7 @@
       ],
       "has_position": true,
       "x": 0.38875,
-      "y": 0.9198795180722892,
+      "y": 0.9307291666666667,
       "geometry": null,
       "access": "public",
       "notes": "Staircase drawn at the same place on the floor 1-3 evacuation plans; landings are approximate.",
@@ -7264,7 +9365,7 @@
       ],
       "has_position": true,
       "x": 0.38875,
-      "y": 0.9198795180722892,
+      "y": 0.9307291666666667,
       "geometry": null,
       "access": "public",
       "notes": "Staircase drawn at the same place on the floor 1-3 evacuation plans; landings are approximate.",
@@ -7293,7 +9394,7 @@
       ],
       "has_position": true,
       "x": 0.38875,
-      "y": 0.9198795180722892,
+      "y": 0.9307291666666667,
       "geometry": null,
       "access": "public",
       "notes": "Staircase drawn at the same place on the floor 1-3 evacuation plans; landings are approximate.",

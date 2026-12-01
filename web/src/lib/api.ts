@@ -24,16 +24,51 @@ export function setCsrf(value?: string) {
   csrf = value;
 }
 export const get = <T>(url: string) => api.get<T>(url).then((r) => r.data);
+api.interceptors.response.use(undefined, async (error) => {
+  if (!axios.isAxiosError(error) || !error.config) throw error;
+  const { response, config } = error;
+  const auth = config.url?.startsWith("/auth/");
+  // The server can start a new session while a page is open: get its token and try once more.
+  const retried = (config as { csrfRetried?: boolean }).csrfRetried;
+  if (response?.status === 403 && /security check/.test(response.data?.detail) && !retried) {
+    csrf = undefined;
+    return api.request({ ...config, csrfRetried: true } as typeof config);
+  }
+  // Reading something failed because the session ended: let the app show the sign-in page.
+  // A failed save keeps its form open, so nothing typed is lost.
+  if (response?.status === 401 && !auth && config.method === "get" && config.url !== "/users/me")
+    window.dispatchEvent(new Event("session-ended"));
+  throw error;
+});
+const STATUS_MESSAGES: Record<number, string> = {
+  401: "Your session has ended. Sign in again to continue.",
+  403: "You don't have permission to do this.",
+  404: "This no longer exists. Refresh the page and try again.",
+  409: "Someone else changed this. Refresh the page and try again.",
+  413: "That file is too large.",
+  429: "Too many requests. Wait a moment and try again.",
+};
 export function errorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
-    const detail = error.response?.data?.detail;
-    return typeof detail === "string"
-      ? detail
-      : error.response
-        ? "Check the form and try again."
-        : "Cannot reach the campus server. Check the connection and try again.";
+    const { response } = error;
+    if (!response)
+      return error.code === "ECONNABORTED"
+        ? "This took too long. Try again."
+        : navigator.onLine
+          ? "Cannot reach the campus server. Check the connection and try again."
+          : "You're offline. Reconnect and try again.";
+    if (response.status >= 500)
+      return "The campus server had a problem. Try again in a moment.";
+    const detail = response.data?.detail;
+    if (typeof detail === "string" && !/^(Authentication required|Invalid or expired session)$/.test(detail))
+      return detail;
+    if (Array.isArray(detail)) {
+      const fields = [...new Set(detail.map((d) => String(d?.loc?.at(-1) ?? "").replace(/_/g, " ")).filter(Boolean))];
+      return fields.length ? `Check these fields and try again: ${fields.join(", ")}.` : "Check the form and try again.";
+    }
+    return STATUS_MESSAGES[response.status] ?? "Check the form and try again.";
   }
-  return error instanceof Error
+  return error instanceof Error && error.message
     ? error.message
     : "Something went wrong. Please try again.";
 }
@@ -64,7 +99,11 @@ export interface MapPlace extends Place {
   map_floor: number | null;
   floors: number[];
   has_position: boolean;
-  geometry?: { x: number; y: number; width: number; height: number } | null;
+  geometry?:
+    | { x: number; y: number; width: number; height: number }
+    | { cx: number; cy: number; r: number }
+    | { points: number[][] }
+    | null;
   notes: string;
   position_status: string;
   accessibility_status: string;
@@ -146,25 +185,47 @@ export interface News {
   body: string;
   published_at: string;
   location_id: number | null;
+  kind: NewsKind;
   starts_at: string | null;
   ends_at: string | null;
-  state?: "scheduled" | "showing" | "expired";
+  event_starts: string | null;
+  event_ends: string | null;
+  pinned: boolean;
+  image_id: string | null;
+  image_alt: string;
+  shown_at: string;
+  unread: boolean;
+  state: "scheduled" | "showing" | "expired";
 }
-const asUtc = (date: string) =>
+export type NewsKind = "news" | "event" | "service";
+export const asUtc = (date: string) =>
   new Date(/Z$|[+-]\d\d:\d\d$/.test(date) ? date : date + "Z");
+export function ago(date: string) {
+  const minutes = Math.round((Date.now() - asUtc(date).getTime()) / 60000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days > 1 ? "s" : ""} ago`;
+}
 // Value for a datetime-local input showing Asia/Almaty (UTC+5) time.
 export const almatyInputValue = (date: string | null) =>
   date
     ? new Date(asUtc(date).getTime() + 5 * 3600000).toISOString().slice(0, 16)
     : "";
-export interface Lesson {
+export interface WeeklyClass {
   id: number;
+  weekday: number; // 0 is Monday
+  starts: string;
+  ends: string;
   course: string;
+  section: string;
+  kind: "" | "lecture" | "practice";
   room: string;
+  term: string;
+  online: boolean;
   location_id: number | null;
-  starts_at: string;
-  sample: boolean;
-  kind: string;
 }
 export interface Report {
   id: number;

@@ -1,29 +1,34 @@
-"""Building geometry, walking graph and place positions for floors 1-3.
+"""Building geometry, walking graph and place positions for floors 0-3.
 
 Traced from the posted evacuation plans (docs/map-source/evacuation-plans/). The
 photos were warped into one frame by scripts/stitch_evacuation_plans.py; the
 coordinates below were read from those stitched references. North (Block H) is
-up, the teaching blocks D-H branch west from the main corridor.
+up, the teaching blocks D-I branch west from the main corridor. Block I is not on
+the photographed plans: it follows the user's drawing, at the spacing of the
+other blocks. Floor 0 is drawn for the Block H east wing only.
 
 This is a schematic trace: walls are simplified, doors are approximate and the
 drawing units are not metres.
 """
 import math
 
-WIDTH, HEIGHT = 800, 1660
-DY = 20  # trace frame -> map frame
+NORTH = -260  # top of Block I; the photographed plans start at 0 (Block H)
+WIDTH, HEIGHT = 800, 1920
+DY = 20 - NORTH  # trace frame -> map frame
 
-BLOCKS = 'DEFGH'
-BLOCK_COLORS = {'D': '#833282', 'E': '#7b1f2b', 'F': '#2f3d7d', 'G': '#4c7a3a', 'H': '#2e6aa3'}
+BLOCKS = 'DEFGHI'
+LIFT_BLOCKS = 'DFHI'
+BLOCK_COLORS = {'D': '#833282', 'E': '#7b1f2b', 'F': '#2f3d7d', 'G': '#4c7a3a', 'H': '#2e6aa3', 'I': '#2f8f6b'}
 FACULTIES = {
     'D': ['Faculty of Law &', 'Social Sciences'],
     'E': ['Faculty of Education', '& Humanities'],
     'F': ['Faculty of Engineering', '& Natural Sciences'],
     'G': ['SDU Business School'],
     'H': [],
+    'I': [],
 }
 
-# Teaching block bands, from the corner fit used for stitching (k: D=0 ... H=4).
+# Teaching block bands, from the corner fit used for stitching (k: D=0 ... H=4, I=5).
 X_ROOT, X_END, X_ROOMS = 446.0, 263.0, 300.0      # spine side, far end, end-room wall
 COLUMN = (448.0, 498.0)                             # rooms along the west side of the spine
 
@@ -61,9 +66,25 @@ def north_top(block, x):
 CURVED_STAIRS = {'HG': 210, 'GF': 464, 'FE': 730, 'ED': 985}
 
 BOCHKAS = [(578, 835, 39), (623, 981, 51), (578, 1090, 39), (622, 1188, 52)]
+# North to south (map keys bochka_1 ... bochka_4): letter, floor-1 room, floor-2 room.
+BOCHKA_ROOMS = [('D', 'E117', 'E221'), ('C', 'D113', 'D214'), ('B', 'D116', 'D217'), ('A', 'D117', 'D218')]
 SPIRAL = (605, 897, 17)
 
+# Block I east rooms, north to south: two lecture rooms the size of H101 turned
+# sideways, then one half their size.
+I_EAST = (575, 630)
+I_EAST_ROWS = [(-258, -185), (-185, -112), (-112, -75.5)]
+
 H_WING = [(562, 8), (705, 8), (718, 42), (692, 100), (635, 130), (590, 82), (562, 66)]
+# Rooms of the Block H east wing from the user's sketch, clockwise from the north.
+H_WING_ROOMS = [[(655.5, 8), (705, 8), (718, 42), (657, 44)],
+                [(657, 44), (718, 42), (692, 100), (639, 71)],
+                [(639, 71), (692, 100), (635, 130), (602, 94.8)]]
+H_WING_CHILL = [('men', [(627.5, 8), (705, 8), (718, 42), (713, 53.3), (627.5, 53.3)]),
+                ('women', [(632.5, 65.6), (707.2, 66), (692, 100), (635, 130), (602, 94.8)])]
+H_WING_STAIRS = [(570, 52), (588, 39), (596, 50), (578, 63)]
+H_HALL_STAIRS = (529, 44, 549, 69)
+H_BRIDGE = [(498, 70), (569, 70), (590, 82), (593.7, 86), (498, 86)]
 G_HALL = [(570, 300), (640, 226), (725, 345), (655, 400)]
 CANTEEN = [(542, 472), (738, 472), (738, 540), (700, 600), (700, 665), (542, 665)]
 WIFI = [(560, 1325), (640, 1400), (562, 1470), (485, 1397)]
@@ -82,9 +103,18 @@ def centroid(points):
     return (sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points))
 
 
+def middle(points):
+    """Area centre of a polygon (the average of its corners drifts off uneven rooms)."""
+    area = x = y = 0
+    for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]):
+        cross = x0 * y1 - x1 * y0
+        area, x, y = area + cross, x + (x0 + x1) * cross, y + (y0 + y1) * cross
+    return x / (3 * area), y / (3 * area)
+
+
 class Layout:
     def __init__(self):
-        self.shapes = {1: [], 2: [], 3: []}
+        self.shapes = {0: [], 1: [], 2: [], 3: []}
         self.labels = []
         self.nodes, self.node_floors, self.edges = {}, {}, []
         self.places = {}   # map_key -> position/attachment (+ full record for generated places)
@@ -122,6 +152,8 @@ def build():
     build_floor1_east(L)
     build_floor2_east(L)
     build_floor3_east(L)
+    build_block_i_east(L)
+    build_h_wing(L)
     build_south(L)
     build_vertical(L)
     build_labels(L)
@@ -129,12 +161,12 @@ def build():
 
 
 # ---------------------------------------------------------------------------
-# Teaching blocks D-H and the spine column
+# Teaching blocks D-I and the spine column
 # ---------------------------------------------------------------------------
 
 def classroom_slots(block):
     """Classroom rectangles in the long south wing, nearest the spine first."""
-    if block == 'H':  # two large rooms on every floor in the plans
+    if block in 'HI':  # two large rooms on every floor
         edges = [X_ROOT, 373.0, X_ROOMS]
     else:             # four classrooms plus an end room
         width = (X_ROOT - X_ROOMS) / 4
@@ -196,6 +228,8 @@ def build_block_graph(L, block, floor):
                 geometry={'x': round(xa, 2), 'y': round(s0, 2), 'width': round(xb - xa, 2), 'height': round(s1 - s0, 2)},
                 name=key.upper(), category='Classroom', block=f'Block {block}', floors=[floor],
                 notes=('Room order confirmed; door positions unresolved.' if block == 'D' and floor == 1 else
+                       "Drawn from the user's sketch, matching Block H. The room number follows the D101 pattern and "
+                       'is not individually verified; doors are approximate.' if block == 'I' else
                        'Position traced from the evacuation plan. The room number follows the D101 pattern '
                        '(01 nearest the main corridor) and is not individually verified; doors are approximate.'))
     if floor == 1:  # the two rooms of the angled wing (only D has reported numbers)
@@ -208,7 +242,7 @@ def build_block_graph(L, block, floor):
             if block == 'D':
                 L.place(f'd10{n}', cx, (north_top(block, cx) + north_wall(block, cx)) / 2, 1, node,
                         geometry=None)
-    if block in 'DFH':
+    if block in LIFT_BLOCKS:
         lift = L.node(f'f{floor}_{low}_lift', 355, y, floor)
         stops.append((355, lift))
     end = L.node(f'f{floor}_{low}_end', 281, y, floor)
@@ -225,7 +259,7 @@ def build_spine(L):
         cuts.append((b['north_root'][0], b['south'][1]))
     cuts.sort()
     for floor in (1, 2, 3):
-        start = 0
+        start = NORTH
         for top, bottom in cuts + [(1378, 1378)]:
             if top - start > 8:
                 L.shape(floor, 'column', rect(COLUMN[0], start + 2, COLUMN[1], top - 2))
@@ -251,6 +285,10 @@ def build_spine(L):
 # Floor 1: main corridor and the east side
 # ---------------------------------------------------------------------------
 
+# Main-corridor points at the north exit and beside Block I's east rooms.
+I_STOPS = [NORTH + 8] + [sum(row) / 2 for row in I_EAST_ROWS]
+
+
 def spine_nodes(L, floor, x, ys):
     keys = [L.node(f'f{floor}_spine_{round(y)}', x, y, floor) for y in sorted(ys)]
     L.chain(keys)
@@ -260,14 +298,11 @@ def spine_nodes(L, floor, x, ys):
 def build_floor1_east(L):
     f = 1
     plate = lambda pts: L.shape(f, 'plate', pts)
-    plate(rect(498, 0, 545, 1250))
+    plate(rect(498, NORTH, 545, 1250))
     plate(rect(498, 0, 600, 140))
-    plate(H_WING)
     plate(rect(498, 138, 640, 234))
     plate([(498, 232), (640, 226), (725, 345), (772, 382), (772, 432), (740, 472), (498, 472)])
     plate([(498, 470), *FACADE, (498, 1245)])
-    L.shape(f, 'room', H_WING, label='Block H east wing')
-    L.shape(f, 'circle_room', [(640, 42)], r=13)
     L.shape(f, 'room', rect(555, 145, 597, 230))
     L.shape(f, 'room', rect(597, 145, 640, 230))
     L.shape(f, 'feature', G_HALL, fill='#c96b5c', label='Mini Red Hall')
@@ -282,11 +317,11 @@ def build_floor1_east(L):
     L.shape(f, 'room', rect(640, 1050, 676, 1088))
     L.shape(f, 'room', rect(642, 1088, 680, 1125))
     for i, (x, y, r) in enumerate(BOCHKAS, 1):
-        L.shape(f, 'bochka', [(x, y)], r=r, label=f'Bochka {i}')
+        L.shape(f, 'bochka', [(x, y)], r=r)
     L.shape(f, 'spiral', [SPIRAL[:2]], r=SPIRAL[2])
     L.shape(f, 'exit', [(772, 405)])
 
-    s = spine_nodes(L, f, 520, [12, 72, 145, 210, 257, 300, 330, 412, 440, 464, 520, 600, 676, 730, 735,
+    s = spine_nodes(L, f, 520, [*I_STOPS, 12, 72, 145, 210, 257, 300, 330, 412, 440, 464, 520, 600, 676, 730, 735,
                                 835, 897, 975, 985, 1090, 1188, 1205, 1250]
                     + [corridor_route_y(b, 1) for b in BLOCKS])
     for block in BLOCKS:
@@ -320,7 +355,7 @@ def build_floor1_east(L):
     for i, ((x, y, r), door) in enumerate(zip(BOCHKAS, [835, 975, 1090, 1188]), 1):
         n = L.node(f'f1_bochka_{i}', x - r - 6, y if i != 2 else 975, f)
         L.edge(s[door], n)
-        L.place(f'bochka_{i}', x, y, f, n)
+        L.place(f'bochka_{i}', x, y, f, n, geometry={'cx': x, 'cy': y, 'r': r})
     spiral = L.node('f1_spiral', SPIRAL[0] - SPIRAL[2] - 4, SPIRAL[1], f)
     L.edge(s[897], spiral)
     L.place('stair_spiral_bochkas', SPIRAL[0], SPIRAL[1], f, spiral)
@@ -334,9 +369,8 @@ def build_floor1_east(L):
 def build_floor2_east(L):
     f = 2
     plate = lambda pts: L.shape(f, 'plate', pts)
-    plate(rect(498, 0, 516, 1250))
-    plate(rect(498, 62, 600, 92))
-    plate(H_WING)
+    plate(rect(498, NORTH, 516, 1250))
+    plate(H_BRIDGE)
     plate([(498, 232), (518, 232), (668, 392), (650, 410), (498, 248)])
     plate(rect(516, 505, 560, 535))
     plate([(556, 432), (742, 432), (742, 540), (700, 600), (700, 620), (556, 620)])
@@ -344,8 +378,6 @@ def build_floor2_east(L):
     L.shape(f, 'void', rect(516, 140, 555, 230), under=True)
     L.shape(f, 'void', rect(516, 250, 545, 500), under=True)
     L.shape(f, 'void', rect(516, 540, 545, 785), label='Open to floor 1', under=True)
-    L.shape(f, 'room', H_WING, label='Block H east wing')
-    L.shape(f, 'circle_room', [(640, 42)], r=13)
     L.shape(f, 'room', rect(560, 145, 640, 250))
     L.shape(f, 'room', G_HALL, label='Block G hall, upper level')
     L.shape(f, 'feature', [(556, 432), (742, 432), (742, 540), (700, 600), (700, 620), (556, 620)],
@@ -359,7 +391,7 @@ def build_floor2_east(L):
         L.shape(f, 'bochka_upper', [(x, y)], r=r)
     L.shape(f, 'spiral', [SPIRAL[:2]], r=SPIRAL[2])
 
-    s = spine_nodes(L, f, 507, [12, 77, 210, 240, 257, 464, 520, 730, 835, 897, 975, 985, 1090, 1188, 1205, 1250]
+    s = spine_nodes(L, f, 507, [*I_STOPS, 12, 77, 210, 240, 257, 464, 520, 730, 835, 897, 975, 985, 1090, 1188, 1205, 1250]
                     + [corridor_route_y(b, 2) for b in BLOCKS])
     for block in BLOCKS:
         L.edge(s[round(corridor_route_y(block, 2))], f'f2_{block.lower()}_root')
@@ -371,9 +403,12 @@ def build_floor2_east(L):
     for i, ((x, y, r), door) in enumerate(zip(BOCHKAS, [835, 975, 1090, 1188]), 1):
         n = L.node(f'f2_bochka_{i}', x - r - 6 if i in (1, 3) else 560, y if i != 2 else 975, f)
         L.edge(s[door], n)
-        L.place(f'bochka_{i}_floor_2', x, y, f, n,
-                name=f'Bochka {i} upper level', category='Study', block='Campus spine', floors=[2],
-                notes='Upper seating level of the Bochka on the floor-2 evacuation plan. Doors and use are not confirmed.')
+        letter, _, room = BOCHKA_ROOMS[i - 1]
+        L.place(f'bochka_{i}_floor_2', x, y, f, n, geometry={'cx': x, 'cy': y, 'r': r},
+                name=f'{room}/{letter}2', former_name=f'Bochka {i} upper level', category='Classroom',
+                block=f'Bochka {letter}', floors=[2], key_alias=False,
+                aliases=[room.lower(), f'{letter}2'.lower(), f'bochka {letter}'.lower(), 'lecture hall'],
+                notes=f'Lecture room on floor 2 of Bochka {letter}. Doors are approximate.')
     spiral = L.node('f2_spiral', SPIRAL[0] - SPIRAL[2] - 4, SPIRAL[1], f)
     L.edge(s[897], spiral)
     L.spine2 = s
@@ -386,14 +421,12 @@ def build_floor2_east(L):
 def build_floor3_east(L):
     f = 3
     plate = lambda pts: L.shape(f, 'plate', pts)
-    plate(rect(498, 0, 508, 1250))
+    plate(rect(498, NORTH, 508, 1250))
     plate(rect(506, 517, 545, 533))
     plate([(540, 430), (715, 430), (715, 690), (540, 690)])
     plate(rect(506, 826, 545, 840))
     plate(rect(506, 1094, 545, 1108))
     L.shape(f, 'void', rect(508, 140, 540, 1240), label='Open to below', under=True)
-    L.shape(f, 'room', [(545, 20), (695, 20), (700, 70), (640, 150), (560, 140)], label='Block H east wing')
-    L.shape(f, 'circle_room', [(615, 78)], r=16)
     L.shape(f, 'room', rect(535, 165, 620, 250))
     L.shape(f, 'room', G_HALL, label='Block G hall, top level')
     L.shape(f, 'feature', [(540, 430), (715, 430), (715, 690), (540, 690)], fill='#62c3c1')
@@ -425,9 +458,125 @@ def build_floor3_east(L):
     L.edge(hub, b4)
     for i, (n, (x, y, r)) in enumerate(zip([b1, b2, hub, b4], BOCHKAS), 1):
         L.place(f'bochka_{i}_floor_3', x, y, f, n,
-                name=f'Bochka {i} top level', category='Study', block='Campus spine', floors=[3],
+                name=f'Bochka {BOCHKA_ROOMS[i - 1][0]} top level', former_name=f'Bochka {i} top level',
+                category='Study', block=f'Bochka {BOCHKA_ROOMS[i - 1][0]}', floors=[3], key_alias=False,
                 notes='Round space above the Bochka, reached by a bridge on the floor-3 evacuation plan. Use is not confirmed.')
     L.spine3 = s
+
+
+# ---------------------------------------------------------------------------
+# Block I: the north exit and the rectangle of rooms east of the corridor
+# ---------------------------------------------------------------------------
+
+def build_block_i_east(L):
+    x0, x1 = I_EAST
+    sketch = "Drawn from the user's sketch; the order of the rooms and the doors are approximate."
+    for floor, spine in ((1, L.spine1), (2, L.spine2)):
+        L.shape(floor, 'plate', rect(498, NORTH, x1, I_EAST_ROWS[-1][1]))
+        doors = []
+        for row, (y0, y1) in enumerate(I_EAST_ROWS):
+            y = (y0 + y1) / 2
+            door = L.node(f'f{floor}_i_east_{row + 1}', x0 - 9, y, floor)
+            L.edge(spine[round(y)], door)
+            doors.append(door)
+            if row == 2:
+                continue
+            first = floor * 100 + 10 + row * 2
+            names = [f'I{first}', f'I{first + 1}']
+            L.place('_'.join(names).lower(), (x0 + x1) / 2, y, floor, doors[row],
+                    geometry={'x': x0, 'y': y0, 'width': x1 - x0, 'height': y1 - y0},
+                    name='/'.join(names), category='Classroom', block='Block I', floors=[floor],
+                    aliases=[alias for name in names for alias in (name.lower(), f'i {name[1:]}')],
+                    notes='Lecture room with two numbers. ' + sketch)
+        y0, y1 = I_EAST_ROWS[2]
+        if floor == 1:
+            L.shape(1, 'room', rect(x0, y0, x1, y1))
+            L.place('freedom_lab', (x0 + x1) / 2, (y0 + y1) / 2, 1, doors[2], name='Freedom Lab',
+                    category='Study', block='Block I', floors=[1], aliases=['lab'], notes=sketch)
+        else:
+            middle = (x0 + x1) / 2
+            for who, xa, xb in (('men', x0, middle), ('women', middle, x1)):
+                L.shape(2, 'core', rect(xa, y0, xb, y1))
+                L.place(f'i_toilet_{who}_floor_2', (xa + xb) / 2, (y0 + y1) / 2, 2, doors[2],
+                        name=f"{who.capitalize()}'s toilet · Block I · Floor 2", category='Restroom', block='Block I',
+                        floors=[2], aliases=[f'{who} restroom', 'toilet', 'wc'],
+                        notes="Drawn from the user's sketch; which side is which is approximate.")
+    exit_y = round(I_STOPS[0])
+    L.shape(1, 'exit', [(520, NORTH)])
+    L.place('entrance_i', 520, NORTH + 2, 1, L.spine1[exit_y], name='Exit near Block I', category='Entrance',
+            block='Block I', floors=[1], aliases=['north exit', 'block i entrance'], notes="Exit shown on the user's sketch.")
+
+
+# ---------------------------------------------------------------------------
+# Block H east wing, its staircases and the floor-2 bridge
+# ---------------------------------------------------------------------------
+
+def build_h_wing(L):
+    wing = 'Block H east wing'
+    sketch = "Room walls follow the user's sketch; the order of the rooms and the doors are approximate."
+    # Floor 0: the rest of the building is a faint outline to show where the wing is.
+    for block in BLOCKS:
+        b = band(block)
+        L.shape(0, 'ghost', [(X_ROOT + 2, b['north_root'][0]), (X_ROOT + 2, b['south'][1]),
+                             (X_END, b['south'][1]), (X_END, b['north_end'][0])])
+    L.shape(0, 'ghost', rect(COLUMN[0], NORTH, 545, 1250))
+    L.shape(0, 'ghost', C_HALL)
+
+    served = [0, 1, 2, 3]
+    sx, sy = centroid(H_WING_STAIRS)
+    for f in served:
+        L.shape(f, 'plate', H_WING)
+        if f == 1:  # keep the wing distinct from the hall, and show the bridge overhead
+            L.shape(1, 'room', H_WING)
+            L.shape(1, 'void', H_BRIDGE, outline_only=True)
+            L.label('Bridge on floor 2', 535, 98, (1,), size=9, color='#5d6a80', align='middle')
+        L.shape(f, 'stairs', H_WING_STAIRS)
+        if f < 3:
+            L.shape(f, 'circle_room', [(640, 42)], r=13)
+        landing = L.node(f'f{f}_h_wing_stair', 594, 56, f)
+        hub = L.node(f'f{f}_h_wing_hub', 610, 46, f)
+        L.edge(landing, hub)
+        if f:
+            L.edge(f'f{f - 1}_h_wing_stair', landing, 'stairs', f'{wing} staircase')
+        suffix = '' if f == 1 else f' · Floor {f}'
+        L.place('stair_h_wing' + ('' if f == 1 else f'_floor_{f}'), sx, sy, f, landing,
+                name=f'{wing} staircase{suffix}', category='Stairs', block=wing, floors=served,
+                notes='Staircase inside the wing: on the floor 1-3 evacuation plans and the user\'s sketch. '
+                      'Serving floor 0 is assumed because H01-H03 are there.')
+        if f == 3:
+            walk = L.node('f3_h_wing_chill', 625, 59.5, 3)
+            L.edge(hub, walk)
+            for who, shape in H_WING_CHILL:
+                x, y = middle(shape) if who == 'men' else (648.5, 91)
+                L.place(f'chill_room_{who}', x, y, 3, walk, geometry={'points': shape},
+                        name=f"{who.capitalize()}'s chill room", category='Study', block=wing, floors=[3],
+                        aliases=['chill room', 'sleep', 'nap', 'rest', 'relax', 'male' if who == 'men' else 'female'],
+                        notes='Where students can sleep or rest. ' + sketch)
+            continue
+        for n, (shape, at) in enumerate(zip(H_WING_ROOMS, [(645, 17), (640, 62), (621, 77)]), 1):
+            door = L.node(f'f{f}_h_wing_room_{n}', *at, f)
+            L.edge(hub, door)
+            x, y = middle(shape)
+            L.place(f'h{f}{n}', x, y, f, door, geometry={'points': shape}, name=f'H{f}{n}', category='Classroom',
+                    block=wing, floors=[f], aliases=[f'h {f}{n}'], notes=sketch)
+
+    # Floor 1: the evacuation plan's route from the wing to the main hall.
+    link = L.node('f1_h_wing_link', 566, 26, 1)
+    L.chain([L.spine1[12], link, 'f1_h_wing_hub'])
+    # Floor 2: the bridge from the main corridor, with the hall staircase landing on it.
+    L.shape(2, 'plate', rect(526, 41, 552, 72))
+    bridge = [L.spine2[77], L.node('f2_stair_h_hall', 539, 77, 2), L.node('f2_h_bridge', 580, 77, 2), 'f2_h_wing_stair']
+    L.chain(bridge)
+    L.label('Bridge', 558, 98, (2,), size=9, color='#5d6a80', align='middle')
+    lower = L.node('f1_stair_h_hall', 539, 73, 1)
+    L.edge(L.spine1[72], lower)
+    L.edge(lower, 'f2_stair_h_hall', 'stairs', 'Block H hall staircase')
+    x0, y0, x1, y1 = H_HALL_STAIRS
+    for f in (1, 2):
+        L.shape(f, 'stairs', rect(*H_HALL_STAIRS))
+        L.place('stair_h_hall' + ('' if f == 1 else '_floor_2'), (x0 + x1) / 2, (y0 + y1) / 2, f, f'f{f}_stair_h_hall',
+                name='Block H hall staircase' + ('' if f == 1 else ' · Floor 2'), category='Stairs', block='Campus spine',
+                floors=[1, 2], notes='Staircase beside the Block H bridge on the floor-1 and floor-2 evacuation plans.')
 
 
 # ---------------------------------------------------------------------------
@@ -551,11 +700,12 @@ def build_vertical(L):
         y = (north_top(block, x) + north_wall(block, x)) / 2
         name = f'Block {block} end staircase'
         stair_series(name, None, [f'f{f}_{low}_end' for f in (1, 2, 3)])
+        served = [1, 2, 3] if block == 'I' else [-1, 1, 2, 3]  # no basement is known for Block I
         landing(f'stair_block_{low}', x, y, 1, f'f1_{low}_end')
         for f in (2, 3):
             landing(f'stair_block_{low}_floor_{f}', x, y, f, f'f{f}_{low}_end', name=f'{name} · Floor {f}',
-                    base=f'stair_block_{low}', block=f'Block {block}', floors=[-1, 1, 2, 3])
-        if block in 'DFH':
+                    base=f'stair_block_{low}', block=f'Block {block}', floors=served)
+        if block in LIFT_BLOCKS:
             for a, b in ((1, 2), (2, 3)):
                 L.edge(f'f{a}_{low}_lift', f'f{b}_{low}_lift', 'lift', f'Block {block} lift')
             ly = north_wall(block, 355) + 5
@@ -563,7 +713,7 @@ def build_vertical(L):
             for f in (2, 3):
                 L.place(f'lift_block_{low}_floor_{f}', 355, ly, f, f'f{f}_{low}_lift',
                         name=f'Block {block} lift · Floor {f}', category='Lift', block=f'Block {block}',
-                        floors=[-1, 1, 2, 3], base=f'lift_block_{low}')
+                        floors=served, base=f'lift_block_{low}')
     # Numbered main-corridor staircases, matched to the user's location descriptions.
     numbered = {
         '08': (548, 257, 257, 257, 'Above G, beside Mini Red Hall'),
@@ -629,7 +779,7 @@ def build_labels(L):
         b = band(block)
         y = (b['north_root'][0] + b['south'][1]) / 2
         color = BLOCK_COLORS[block]
-        L.label(f'Block {block}', 250, y - 6, size=17, bold=True, color=color, align='end')
+        L.label(f'Block {block}', 250, y - 6, (0, 1, 2, 3), size=17, bold=True, color=color, align='end')
         for i, line in enumerate(FACULTIES[block]):
             L.label(line, 250, y + 13 + i * 14, size=11.5, color=color, align='end')
     for text, x, y, floors in (('Block A', 178, 1306, (1, 2)), ('Block B', 300, 1620, (1, 2, 3)),
@@ -650,5 +800,10 @@ def shift(L):
     for p in L.places.values():
         p['x'], p['y'] = round(p['x'], 2), round(p['y'] + DY, 2)
         if p['geometry']:
-            p['geometry']['y'] = round(p['geometry']['y'] + DY, 2)
+            g = p['geometry']
+            if 'points' in g:
+                g['points'] = [list(move(point)) for point in g['points']]
+            else:
+                key = 'cy' if 'r' in g else 'y'
+                g[key] = round(g[key] + DY, 2)
     return L

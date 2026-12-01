@@ -11,9 +11,14 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Button } from "./ui/button";
+import { DateTimePicker } from "./ui/datetime";
+import { Field } from "../lib/form";
+import { campusTime, toCampusIso } from "../lib/dates";
 import { StateBox } from "../MapWorkspace";
 import {
+  ago,
   api,
+  errorMessage,
   localTime,
   reportStatusLabel,
   type PathClosure,
@@ -25,19 +30,6 @@ const OPEN = ["new", "reviewing"];
 
 const reporter = (author: string) =>
   /^\d{9}$/.test(author) ? `SDU ID ${author}` : "Guest visitor";
-
-function ago(date: string) {
-  const ms =
-    Date.now() -
-    new Date(/Z$|[+-]\d\d:\d\d$/.test(date) ? date : date + "Z").getTime();
-  const minutes = Math.round(ms / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.round(hours / 24);
-  return `${days} day${days > 1 ? "s" : ""} ago`;
-}
 
 // Reports about the same place or path are listed next to each other; fixing
 // the problem resolves all of them on the server.
@@ -77,7 +69,10 @@ export function AdminReports({
       qc.invalidateQueries();
     },
   });
-  function run(message: string, calls: (() => Promise<unknown>)[]) {
+  // Problems are shown on the card that was acted on.
+  const [acting, setActing] = useState<number | null>(null);
+  function run(message: string, calls: (() => Promise<unknown>)[], report: number | null = null) {
+    setActing(report);
     act.mutate(calls, { onSuccess: () => onSaved(message) });
   }
 
@@ -171,7 +166,7 @@ export function AdminReports({
           </button>
         ))}
       </div>
-      {act.isError && <StateBox error={act.error} />}
+      {act.isError && acting === null && <StateBox error={act.error} />}
 
       {view === "todo" ? (
         !open.length ? (
@@ -213,11 +208,10 @@ export function AdminReports({
                         state,
                         report_id: r.id,
                         reopens_at:
-                          timing === r.id && reopenAt
-                            ? reopenAt + ":00+05:00"
-                            : null,
+                          timing === r.id ? toCampusIso(reopenAt) : null,
                       }),
                   ],
+                  r.id,
                 );
               const reviewing = r.status === "reviewing";
               return (
@@ -252,6 +246,11 @@ export function AdminReports({
                       <Link2 size={13} /> Same {isPath ? "path" : "place"} also
                       reported in {others.map((o) => `#${o.id}`).join(", ")}
                     </p>
+                  )}
+                  {act.isError && acting === r.id && (
+                    <div role="alert" className="error-box">
+                      {errorMessage(act.error)}
+                    </div>
                   )}
                   <div className="report-decide">
                     <span className="decide-label">What do you want to do?</span>
@@ -294,14 +293,20 @@ export function AdminReports({
                     )}
                     {isPath &&
                       (timing === r.id ? (
-                        <label className="reopen-field">
-                          Reopen automatically on (Asia/Almaty time)
-                          <input
-                            type="datetime-local"
-                            value={reopenAt}
-                            onChange={(e) => setReopenAt(e.target.value)}
-                          />
-                        </label>
+                        <Field
+                          className="reopen-field"
+                          label="Reopen automatically on"
+                          hint="Almaty time. Leave it empty to reopen it yourself."
+                        >
+                          {(props) => (
+                            <DateTimePicker
+                              {...props}
+                              value={reopenAt}
+                              min={campusTime()}
+                              onChange={setReopenAt}
+                            />
+                          )}
+                        </Field>
                       ) : (
                         <button
                           className="link-button"
@@ -333,6 +338,7 @@ export function AdminReports({
                               run(
                                 "Report declined, and the reporter was told why.",
                                 answer("rejected", reply),
+                                r.id,
                               )
                             }
                           >
@@ -346,6 +352,7 @@ export function AdminReports({
                               run(
                                 "Message sent. The report stays open.",
                                 answer("reviewing", reply),
+                                r.id,
                               )
                             }
                           >
@@ -370,6 +377,7 @@ export function AdminReports({
                               run(
                                 "Marked as under review. The reporter can see it.",
                                 answer("reviewing", r.resolution_note),
+                                r.id,
                               )
                             }
                           >

@@ -1,6 +1,8 @@
 import type { CampusMap, MapPlace, PathPart, PathState } from "../lib/api";
+import floor0 from "../../../assets/maps/floor-0-background.svg?url";
 import floor1 from "../../../assets/maps/floor-1-background.svg?url";
 import floor2 from "../../../assets/maps/floor-2-background.svg?url";
+import floor3 from "../../../assets/maps/floor-3-background.svg?url";
 
 const same = (x: { a: string; b: string }, y: { a: string; b: string }) =>
   (x.a === y.a && x.b === y.b) || (x.a === y.b && x.b === y.a);
@@ -13,6 +15,7 @@ export function PathPicker({
   place,
   value,
   onChange,
+  error,
 }: {
   routeParts: PathPart[];
   nearbyParts: PathPart[];
@@ -21,6 +24,7 @@ export function PathPicker({
   place?: MapPlace;
   value: string;
   onChange: (value: string) => void;
+  error?: string;
 }) {
   const all = [...routeParts, ...nearbyParts];
   const selected = all.find((p) => `${p.a}|${p.b}` === value);
@@ -69,7 +73,8 @@ export function PathPicker({
       <label>
         Where exactly?
         <select
-          required
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "path-picker-error" : undefined}
           value={value}
           onChange={(e) => onChange(e.target.value)}
         >
@@ -85,6 +90,11 @@ export function PathPicker({
             </optgroup>
           )}
         </select>
+        {error && (
+          <span className="field-error" id="path-picker-error" role="alert">
+            {error}
+          </span>
+        )}
       </label>
       {box && (
         <svg
@@ -93,14 +103,12 @@ export function PathPicker({
           role="group"
           aria-label={`Map of the paths around ${place?.name || "this place"}, floor ${floor}`}
         >
-          {floor !== 3 && (
-            <image
-              href={floor === 1 ? floor1 : floor2}
-              width={map.width}
-              height={map.height}
-              opacity={0.7}
-            />
-          )}
+          <image
+            href={[floor0, floor1, floor2, floor3][floor] ?? floor1}
+            width={map.width}
+            height={map.height}
+            opacity={0.7}
+          />
           {drawn.map((p) => {
             const a = nodes[p.a],
               b = nodes[p.b];

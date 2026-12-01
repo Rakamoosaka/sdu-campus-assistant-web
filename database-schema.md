@@ -294,15 +294,39 @@ Stores seeded student timetables and teacher schedules.
 
 ### `announcement`
 
-Stores public campus news and location-linked events.
+Stores public news, events and service changes.
 
 | Column | Type | Rules | Purpose |
 |---|---|---|---|
 | `id` | Integer | Primary key | Announcement identifier |
-| `title` | String | Required | Headline |
-| `body` | String | Required | Announcement content |
+| `title` | String | Required, up to 120 characters | Headline |
+| `body` | String | Required, up to 4000 characters | Announcement content |
+| `kind` | String | `news`, `event` or `service` | Type |
 | `published_at` | Date/time | Required | Publication timestamp |
 | `location_id` | Integer | Nullable; logical FK → `location.id` | Optional map destination |
+| `starts_at`, `ends_at` | Date/time | Nullable, UTC | When it shows |
+| `event_starts`, `event_ends` | Date/time | Nullable, UTC; start required for events | When the event happens |
+| `pinned` | Boolean | Default false | Listed first |
+| `author_id` | Integer | Nullable; logical FK → `user.id` | Not new to its author; not shown publicly |
+| `image_id`, `image_alt` | String | Nullable logical FK → `announcementimage.id`; description up to 200 characters | Picture |
+
+### `announcementimage`
+
+Pictures live in the database because the hosting container keeps no files. The browser shrinks them first (about 600 KB at most); the server accepts JPEG, PNG or WebP up to 2 MB, checked by content. Unused ones are removed.
+
+| Column | Type | Rules | Purpose |
+|---|---|---|---|
+| `id` | String | Primary key, random | Public address |
+| `content_type` | String | Required | Type found in the file |
+| `data` | Binary | Required | The picture |
+| `created_at` | Date/time | Required, UTC | Cleanup of unpublished uploads |
+
+### `announcementsseen`
+
+| Column | Type | Rules | Purpose |
+|---|---|---|---|
+| `user_id` | Integer | Primary key; logical FK → `user.id` | Reader |
+| `seen_at` | Date/time | Required, UTC | Announcements shown after this are new |
 
 ### `inaccuracyreport`
 
@@ -360,7 +384,6 @@ The startup seed creates:
 - One teacher and one administrator
 - Login credentials for each seeded account
 - Twelve searchable campus locations
-- Three location-linked announcements
 - A Project Management class/schedule record for the demonstration accounts
 - Teacher and administrator role overrides
 

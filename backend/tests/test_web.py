@@ -104,30 +104,45 @@ def test_clarification_choices_context_and_ownership(api_client):
     assert c.post('/assistant/query',headers=a,json={**selection,'selection_id':999}).status_code==422
 
 
-def test_next_class_real_dates_timezone_empty_and_unmapped(api_client):
+CLASS={'weekday':0,'starts':'08:30','ends':'09:20','course':'INF 304','section':'04-P','kind':'practice','room':'F202'}
+
+
+def test_next_class_repeats_weekly_in_campus_time(api_client):
     c=api_client; headers=login(c)
-    me=c.get('/users/me',headers=headers).json()
-    identity={'sub':me['sdu_id'],'role':'student'}
+    assert c.get('/students/me/next-class',headers=headers).json() is None
+    assert c.get('/students/me/timetable',headers=headers).json()==[]
+    assert 'timetable is empty' in c.post('/assistant/query',headers=headers,json={'question':'my next class'}).json()['answer']
+    late={**CLASS,'weekday':1,'starts':'09:30','ends':'10:20','course':'INF 376','room':'I 202'}
+    for body in (CLASS,late): assert c.post('/students/me/timetable',headers=headers,json=body).status_code==201
+    identity={'sub':'240103049','role':'student'}
     with Session(m.engine) as db:
-        for lesson in db.exec(select(m.SampleLesson).where(m.SampleLesson.user_id==me['id'])).all():db.delete(lesson)
-        now=datetime(2026,10,19,23,40,tzinfo=m.TZ)
-        mapped=next(p for p in m.MAP_LOCATIONS.values() if p['name']=='D201')
-        db.add_all([
-            m.SampleLesson(user_id=me['id'],course='Past',room='D201',starts_at=now-timedelta(minutes=1),location_id=mapped['id']),
-            m.SampleLesson(user_id=me['id'],course='Tomorrow',room='Unknown',starts_at=now+timedelta(minutes=30),location_id=None),
-            m.SampleLesson(user_id=me['id'],course='Later',room='D201',starts_at=now+timedelta(days=1),location_id=mapped['id'])])
-        db.commit()
-        lesson=m.upcoming_lesson(identity,db,now)
-        assert lesson.course=='Tomorrow'
-        assert m.as_utc(lesson.starts_at).astimezone(m.TZ).day==20
-        assert m.upcoming_lesson(identity,db,now+timedelta(days=2)) is None
-    response=c.get('/students/me/timetable',headers=headers)
-    assert len(response.json())==3 and all(x['sample'] for x in response.json())
-    new=c.post('/auth/register',json={'sdu_id':'299999993','full_name':'Empty Schedule','password':'Campus123!'}).json()
-    h={'Authorization':'Bearer '+new['access_token']}
-    assert c.get('/students/me/next-class',headers=h).json() is None
-    assert c.get('/students/me/timetable',headers=h).json()==[]
-    assert 'no upcoming lessons' in c.post('/assistant/query',headers=h,json={'question':'my next class'}).json()['answer']
+        def coming(*when):
+            item,start=m.upcoming_class(identity,db,datetime(*when,tzinfo=m.TZ))
+            return item.course,start.strftime('%Y-%m-%d %H:%M')
+        assert coming(2026,10,19,8,30)==('INF 304','2026-10-19 08:30')    # Monday, exactly at the start
+        assert coming(2026,10,19,8,31)==('INF 376','2026-10-20 09:30')
+        assert coming(2026,10,20,9,31)==('INF 304','2026-10-26 08:30')    # wraps to next week
+        # 20:00 UTC on Sunday is already Monday in Almaty.
+        item,start=m.upcoming_class(identity,db,datetime(2026,10,18,20,0,tzinfo=timezone.utc))
+        assert (item.course,start.day)==('INF 304',19)
+    answer=c.post('/assistant/query',headers=headers,json={'question':'my next class'}).json()
+    assert answer['answer'].startswith('Your next class: INF') and answer['location']
+
+
+def test_timetable_links_rooms_online_classes_and_unmapped_rooms(api_client):
+    c=api_client; h=login(c); ids={p['map_key']:p['id'] for p in m.CAMPUS_MAP['places']}
+    expected={'F202':(ids['f202'],False),'I 202':(ids['i202'],False),'I 110, I 111':(ids['i110_i111'],False),'I113':(ids['i112_i113'],False),
+              'I 301':(ids['i301'],False),'VR 74':(None,True),'D113':(ids['bochka_2'],False),'C2':(ids['bochka_2_floor_2'],False),'H 01':(ids['h01'],False),'Z999':(None,False),'':(None,False)}
+    classes=[{**CLASS,'weekday':i%6,'room':room} for i,room in enumerate(expected)]
+    saved=c.put('/students/me/timetable',headers=h,json={'term':'2026-2027 1 term','classes':classes})
+    assert saved.status_code==200
+    assert {x['room']:(x['location_id'],x['online']) for x in saved.json()}==expected
+    assert all(x['term']=='2026-2027 1 term' for x in saved.json())
+
+
+def test_room_codes_are_found_in_block_i(api_client):
+    for question,name in (('Where is I202?','I202'),('I 301','I301'),('where is I111','I110/I111'),('Freedom Lab','Freedom Lab')):
+        assert api_client.post('/assistant/query',json={'question':question}).json()['location']['name']==name
 
 
 def test_saved_preference_drives_routes_and_unavailable_canteen(api_client):
@@ -184,17 +199,25 @@ def test_cors_and_login_origin(api_client):
     assert result.headers['access-control-allow-origin']=='http://127.0.0.1:5173'
 
 
-def test_schedule_edits_persist_and_cannot_edit_another_users_lesson(api_client):
-    c=api_client; a=login(c); b=login(c,'240103050')
-    body={'course':'User sample lesson','room':'D201','location_id':next(p['id'] for p in m.MAP_LOCATIONS.values() if p['map_key']=='d201'),'starts_at':'2030-01-15T10:30:00+05:00'}
-    response=c.post('/students/me/timetable',headers=a,json=body)
-    assert response.status_code==201
-    lesson=response.json();assert lesson['starts_at'].startswith('2030-01-15T05:30:00')
-    body['course']='Edited lesson'
-    assert c.put(f"/students/me/timetable/{lesson['id']}",headers=b,json=body).status_code==404
-    assert c.put(f"/students/me/timetable/{lesson['id']}",headers=a,json=body).json()['course']=='Edited lesson'
-    assert any(x['course']=='Edited lesson' for x in c.get('/students/me/timetable',headers=a).json())
-    assert c.post('/students/me/timetable',headers=a,json={**body,'starts_at':'2030-01-15T10:30:00'}).status_code==422
+def test_timetable_upload_replaces_and_edits_stay_private(api_client):
+    c=api_client; a=login(c); b=login(c,'240103050'); url='/students/me/timetable'
+    mine=c.post(url,headers=a,json=CLASS).json(); other=c.post(url,headers=b,json=CLASS).json()
+    assert c.put(f"{url}/{mine['id']}",headers=b,json=CLASS).status_code==404
+    assert c.delete(f"{url}/{mine['id']}",headers=b).status_code==404
+    assert c.put(f"{url}/{mine['id']}",headers=a,json={**CLASS,'course':'Edited'}).json()['course']=='Edited'
+    new=c.put(url,headers=a,json={'classes':[{**CLASS,'course':'Uploaded'}]}).json()
+    assert [x['course'] for x in new]==['Uploaded']
+    assert [x['id'] for x in c.get(url,headers=b).json()]==[other['id']]
+    # A bad class keeps the saved timetable untouched.
+    for bad in ({'course':' '},{'starts':'10:30','ends':'10:30'},{'starts':'25:00'},{'weekday':7},{'kind':'party'},{'room':'x'*61}):
+        assert c.put(url,headers=a,json={'classes':[CLASS,{**CLASS,**bad}]}).status_code==422
+    assert c.put(url,headers=a,json={'classes':[]}).status_code==422
+    assert c.put(url,headers=a,json={'classes':[CLASS]*81}).status_code==422
+    assert [x['course'] for x in c.get(url,headers=a).json()]==['Uploaded']
+    assert c.delete(f"{url}/{new[0]['id']}",headers=a).json()=={'deleted':True}
+    assert c.get(url,headers=a).json()==[]
+    guest={'Authorization':'Bearer '+c.post('/auth/guest').json()['access_token']}; c.cookies.clear()
+    assert c.put(url,headers=guest,json={'classes':[CLASS]}).status_code==403
 
 
 def test_historical_saves_are_not_truncated_and_duplicates_do_not_take_slots(api_client):
@@ -253,3 +276,22 @@ def test_concurrent_saves_never_exceed_five(api_client):
     assert statuses.count(201)==5
     assert statuses.count(409)==3
     assert len(c.get('/users/me/favorites',headers=h).json())==5
+
+
+def test_auto_login_opens_the_demo_admin_only_when_switched_on(api_client, monkeypatch):
+    c=api_client; c.cookies.clear()
+    assert c.get('/users/me').status_code==401
+    monkeypatch.setattr(m,'AUTO_LOGIN','240000002')
+    assert c.get('/users/me').json()['role']=='admin'
+    token=c.get('/auth/csrf').json()['csrf_token']
+    assert c.get('/admin/reports').status_code==200
+    # Signing out stays signed out, so other accounts can be tried.
+    assert c.post('/auth/logout',headers={'X-CSRF-Token':token}).status_code==200
+    assert c.get('/users/me').status_code==401
+    c.cookies.clear()
+    c.cookies.set(m.COOKIE_NAME,'left over from an earlier database')
+    assert c.get('/users/me').json()['role']=='admin'
+    c.cookies.clear()
+    assert c.get('/users/me',headers={'Authorization':'Bearer wrong'}).status_code==401
+    monkeypatch.setattr(m,'AUTO_LOGIN','999999999')
+    assert c.get('/users/me').status_code==401

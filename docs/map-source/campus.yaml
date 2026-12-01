@@ -28,6 +28,9 @@ blocks:
 - id: H
   label: Block H
   svg_prefix: block-H
+- id: I
+  label: Block I
+  svg_prefix: block-I
 block_layout_notes:
   applies_to:
   - D
@@ -159,6 +162,20 @@ places:
   floor: 1
   block: H
   access: public
+- id: i_staff_restroom
+  type: restroom
+  name: Block I — staff restroom
+  floor: 1
+  block: I
+  access: staff
+  notes: Drawn from the user's sketch, matching Block H.
+- id: i_restroom
+  type: restroom
+  name: Block I — general restroom
+  floor: 1
+  block: I
+  access: public
+  notes: Drawn from the user's sketch, matching Block H.
 - id: main_canteen
   type: canteen
   name: Canteen
@@ -265,48 +282,65 @@ places:
   notes: Room order confirmed; door positions unresolved.
 structures:
 - id: bochka_1
-  name: Bochka 1
+  name: E117/D1
+  former_name: Bochka 1
   type: lecture_hall_structure
+  area: Bochka D
   floor: 1
-  lecture_hall_count: 2
-  upper_study_space:
-    type: study_open_space
-    floor: null
-  numbering: Temporary map order from top to bottom; not official hall numbers.
+  aliases:
+  - e117
+  - d1
+  - room e117
+  - bochka d
+  - lecture hall
+  notes: Lecture room on floor 1 of Bochka D. The floor-2 room is a separate place.
 - id: bochka_2
-  name: Bochka 2
+  name: D113/C1
+  former_name: Bochka 2
   type: lecture_hall_structure
+  area: Bochka C
   floor: 1
-  lecture_hall_count: 2
-  upper_study_space:
-    type: study_open_space
-    floor: null
-  numbering: Temporary map order from top to bottom; not official hall numbers.
+  aliases:
+  - d113
+  - c1
+  - room d113
+  - bochka c
+  - lecture hall
+  notes: Lecture room on floor 1 of Bochka C. The floor-2 room is a separate place.
 - id: bochka_3
-  name: Bochka 3
+  name: D116/B1
+  former_name: Bochka 3
   type: lecture_hall_structure
+  area: Bochka B
   floor: 1
-  lecture_hall_count: 2
-  upper_study_space:
-    type: study_open_space
-    floor: null
-  numbering: Temporary map order from top to bottom; not official hall numbers.
+  aliases:
+  - d116
+  - b1
+  - room d116
+  - bochka b
+  - lecture hall
+  notes: Lecture room on floor 1 of Bochka B. The floor-2 room is a separate place.
 - id: bochka_4
-  name: Bochka 4
+  name: D117/A1
+  former_name: Bochka 4
   type: lecture_hall_structure
+  area: Bochka A
   floor: 1
-  lecture_hall_count: 2
-  upper_study_space:
-    type: study_open_space
-    floor: null
-  numbering: Temporary map order from top to bottom; not official hall numbers.
+  aliases:
+  - d117
+  - a1
+  - room d117
+  - bochka a
+  - lecture hall
+  notes: Lecture room on floor 1 of Bochka A. The floor-2 room is a separate place.
 unresolved:
 - Exact doorways; corridor centrelines are traced from the evacuation plans
 - Lift locations, landings and step-free access
 - Room numbers beyond the D101 pattern, and the angled-wing rooms in E-H
-- Actual Bochka hall names, internal doors and the use of their upper levels
+- Bochka internal doors and the use of their top levels
 - Exact name and type of the food / drinks point
-- Use of the Block G hall and Block H east wing above floor 1
+- Use of the Block G hall above floor 1
+- Order of the rooms in the Block H east wing, and whether floor 0 is the level called -1 elsewhere
 - Confirm basement access restrictions for the spiral staircase
 - Locate Technopark within Block F and confirm its floor
 - Identify and locate other special facilities on level -1
@@ -336,6 +370,16 @@ vertical_infrastructure:
   - 3
   notes: Lift in the middle of the Block F corridor. Relative location confirmed; marker is approximate.
     Serves floors -1, 1, 2 and 3. Landing positions and step-free approaches are not yet confirmed.
+- id: lift_block_i
+  type: elevator
+  name: Block I corridor lift
+  block: I
+  documented_floor: 1
+  connects_floors:
+  - 1
+  - 2
+  - 3
+  notes: Drawn from the user's sketch, matching Block H. Served floors and landings are not verified.
 - id: lift_block_h
   type: elevator
   name: Block H corridor lift
@@ -409,6 +453,15 @@ vertical_infrastructure:
   - 3
   notes: Serves −1, 1, 2 and 3. Drawn at the end of the angled wing as on the evacuation plans; landings
     approximate.
+- id: stair_block_i
+  type: stairs
+  block: I
+  documented_floor: 1
+  connects_floors:
+  - 1
+  - 2
+  - 3
+  notes: Drawn from the user's sketch, matching Block H. Served floors and landings are not verified.
 - id: stair_spiral_bochkas
   type: spiral_stairs
   name: Spiral staircase by the Bochkas
@@ -416,8 +469,8 @@ vertical_infrastructure:
   - -1
   - 1
   - 2
-  location_description: Between the topmost two Bochkas in the supplied image (temporary map IDs bochka_1
-    and bochka_2).
+  location_description: Between the topmost two Bochkas in the supplied image (Bochkas D
+    and C).
   floor_notes:
     '-1': Basement; access restrictions not confirmed.
 - id: library_stairs

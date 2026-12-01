@@ -1,3 +1,4 @@
+from sqlmodel import Session
 from sqlalchemy import create_engine, inspect, text
 from app import main as m
 
@@ -291,3 +292,116 @@ def test_startup_drops_path_reports_and_closures_from_an_older_map(api_client):
     with Session(m.engine) as session:
         assert [r.id for r in session.exec(select(m.InaccuracyReport)).all()] == [kept['id']]
         assert session.exec(select(m.PathStatus)).all() == []
+
+
+def test_announcement_kinds_events_pins_and_ending(api_client):
+    from datetime import datetime, timedelta, timezone
+    c = api_client; admin = login(c, '240000002')
+    iso = lambda delta: (datetime.now(timezone.utc) + delta).isoformat()
+    base = {'title': 'Kinds', 'body': 'Text'}
+    post = lambda **extra: c.post('/admin/announcements', headers=admin, json={**base, **extra})
+    assert c.get('/announcements').json() == []
+    for bad in ({'kind': 'party'}, {'kind': 'event'}, {'title': 'x' * 121}, {'body': 'x' * 4001}, {'title': '  '},
+                {'kind': 'event', 'event_starts': '2031-01-01T10:00:00'},
+                {'kind': 'event', 'event_starts': iso(timedelta(hours=2)), 'event_ends': iso(timedelta(hours=1))}):
+        assert post(**bad).status_code == 422, bad
+    news = post(title='  Plain   news ').json()
+    assert (news['title'], news['kind'], news['state'], news['pinned']) == ('Plain news', 'news', 'showing', False)
+    # Dates of an event are dropped when it is not one.
+    assert post(title='Not an event', event_starts=iso(timedelta(hours=1))).json()['event_starts'] is None
+    pinned = post(title='Pinned', kind='service', pinned=True).json()
+    soon = post(title='Soon', kind='event', event_starts=iso(timedelta(days=2))).json()
+    over = post(title='Over', kind='event', event_starts=iso(-timedelta(days=3)), event_ends=iso(-timedelta(days=2))).json()
+    past = post(title='Yesterday', kind='event', event_starts=iso(-timedelta(days=2))).json()
+    assert (soon['state'], over['state'], past['state']) == ('showing', 'expired', 'expired')
+    assert [n['title'] for n in c.get('/announcements').json()] == ['Pinned', 'Soon', 'Not an event', 'Plain news']
+    url = '/admin/announcements/{}/{}'.format
+    assert c.post(url(pinned['id'], 'end'), headers=login(c)).status_code == 403
+    assert c.post(url(pinned['id'], 'end'), headers=admin).json()['state'] == 'expired'
+    assert c.post(url(pinned['id'], 'end'), headers=admin).status_code == 409
+    assert c.post(url(pinned['id'], 'show'), headers=admin).json()['state'] == 'showing'
+    assert c.post(url(over['id'], 'show'), headers=admin).status_code == 422
+    later = post(title='Later', starts_at=iso(timedelta(days=1))).json()
+    assert later['state'] == 'scheduled'
+    assert c.post(url(later['id'], 'show'), headers=admin).json()['state'] == 'showing'
+    assert c.post(url(99999, 'show'), headers=admin).status_code == 404
+
+
+def test_announcements_are_new_once_per_account_and_never_for_guests(api_client):
+    c = api_client; admin = login(c, '240000002'); student = login(c); other = login(c, '240103050')
+    guest = {'Authorization': 'Bearer ' + c.post('/auth/guest').json()['access_token']}
+    c.cookies.clear()
+    post = lambda title, **extra: c.post('/admin/announcements', headers=admin, json={'title': title, 'body': 'Text', **extra}).json()
+    unread = lambda headers: [n['title'] for n in c.get('/announcements', headers=headers).json() if n['unread']]
+    first = post('First')
+    assert unread(admin) == [] and 'author_id' not in first
+    assert unread(student) == ['First'] and unread(guest) == [] and unread({}) == []
+    assert c.post('/announcements/seen', headers=student, json={'up_to': first['shown_at']}).status_code == 200
+    # A start date in the past does not make a new post look old.
+    post('Second', starts_at='2020-01-01T00:00:00+00:00')
+    assert unread(student) == ['Second'] and unread(other) == ['Second', 'First']
+    # An older or future time never hides something published later.
+    c.post('/announcements/seen', headers=student, json={'up_to': '2020-01-01T00:00:00+00:00'})
+    assert unread(student) == ['Second']
+    c.post('/announcements/seen', headers=student, json={'up_to': '2099-01-01T00:00:00+00:00'})
+    post('Third')
+    assert unread(student) == ['Third']
+    assert c.post('/announcements/seen', headers=guest, json={'up_to': first['shown_at']}).status_code == 403
+    assert c.get('/announcements', headers={'Authorization': 'Bearer gone'}).status_code == 200
+
+
+def test_made_up_announcements_are_removed_but_edited_ones_stay(api_client):
+    with Session(m.engine) as db:
+        (title, body), edited, _ = m.SAMPLE_ANNOUNCEMENTS
+        db.add(m.Announcement(title=title, body=body))
+        db.add(m.Announcement(title=edited[0], body='Moved to Friday 12:00.'))
+        db.commit()
+    m.seed_database()
+    assert [n['title'] for n in api_client.get('/announcements').json()] == ['Career fair']
+
+
+PNG = b'\x89PNG\r\n\x1a\n' + b'0' * 40
+
+
+def test_announcement_pictures_are_checked_served_and_cleaned_up(api_client):
+    c = api_client; admin = login(c, '240000002')
+    def upload(data, headers=admin):
+        return c.post('/admin/announcement-images', headers={**headers, 'Content-Type': 'image/png'}, content=data)
+    assert upload(PNG, login(c)).status_code == 403
+    assert upload(PNG, {}).status_code == 401
+    for bad in (b'', b'<svg onload=alert(1)>', b'GIF89a', b'<html>'):
+        assert upload(bad).status_code == 422
+    assert upload(PNG + b'0' * m.IMAGE_LIMIT).status_code == 413
+    first = upload(PNG).json()['image_id']; second = upload(b'\xff\xd8\xff' + b'1' * 20).json()['image_id']
+    shown = c.get(f'/announcement-images/{first}')
+    assert shown.content == PNG and shown.headers['content-type'] == 'image/png'
+    assert 'immutable' in shown.headers['cache-control'] and shown.headers['x-content-type-options'] == 'nosniff'
+    body = {'title': 'With picture', 'body': 'Text', 'image_id': first, 'image_alt': '  Students in   the hall '}
+    assert c.post('/admin/announcements', headers=admin, json={**body, 'image_id': 'missing'}).status_code == 422
+    assert c.post('/admin/announcements', headers=admin, json={**body, 'image_alt': 'x' * 201}).status_code == 422
+    item = c.post('/admin/announcements', headers=admin, json=body).json()
+    assert (item['image_id'], item['image_alt']) == (first, 'Students in the hall')
+    assert c.get('/announcements').json()[0]['image_id'] == first
+    # A replaced or deleted picture is removed; saving again with the same one keeps it.
+    url = f"/admin/announcements/{item['id']}"
+    assert c.put(url, headers=admin, json=body).status_code == 200 and c.get(f'/announcement-images/{first}').status_code == 200
+    assert c.put(url, headers=admin, json={**body, 'image_id': second}).json()['image_id'] == second
+    assert c.get(f'/announcement-images/{first}').status_code == 404
+    assert c.delete(url, headers=admin).status_code == 200
+    assert c.get(f'/announcement-images/{second}').status_code == 404
+    # Never published: removed by a later upload once it is a day old.
+    from datetime import datetime, timedelta, timezone
+    old = upload(PNG).json()['image_id']
+    with Session(m.engine) as db:
+        db.get(m.AnnouncementImage, old).created_at = datetime.now(timezone.utc) - timedelta(days=2)
+        db.commit()
+    fresh = upload(PNG).json()['image_id']
+    assert c.get(f'/announcement-images/{old}').status_code == 404 and c.get(f'/announcement-images/{fresh}').status_code == 200
+
+
+def test_place_details_need_every_field_and_stay_short(api_client):
+    c = api_client; admin = login(c, '240000002')
+    body = {**c.get('/locations/2').json(), 'aliases': ''}
+    assert c.put('/admin/locations/2', headers=admin, json=body).status_code == 200
+    for bad in ({'block': ' '}, {'floor': ''}, {'opening_hours': ' '}, {'contact': ''}, {'name': 'x' * 121}, {'aliases': 'x' * 1001}):
+        assert c.put('/admin/locations/2', headers=admin, json={**body, **bad}).status_code == 422, bad

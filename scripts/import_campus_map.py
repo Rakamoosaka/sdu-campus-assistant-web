@@ -5,11 +5,11 @@ Needs PyYAML in the importing environment only, not in the running API.
 
 Inputs
 - <bundle>/campus.yaml: catalogue facts (names, types, served floors, notes).
-- scripts/campus_layout.py: geometry, walking graph and positions for floors 1-3,
+- scripts/campus_layout.py: geometry, walking graph and positions for floors 0-3,
   traced from the evacuation plans in <bundle>/evacuation-plans/.
 
 Outputs
-- assets/maps/floor-{1,2,3}-background.svg
+- assets/maps/floor-{0,1,2,3}-background.svg
 - assets/maps/campus.json and backend/app/data/campus.json (identical)
 """
 import json
@@ -24,14 +24,14 @@ import yaml
 import campus_layout as layout
 
 ROOT = Path(__file__).resolve().parents[1]
-FLOORS = [1, 2, 3]
+FLOORS = [0, 1, 2, 3]
 CATEGORIES = {
     'event_hall': 'Hall', 'restroom': 'Restroom', 'lounge': 'Study',
     'cloakroom': 'Service', 'entrance': 'Entrance', 'library': 'Study',
     'canteen': 'Food', 'food_shop': 'Food', 'dining_area': 'Food',
     'medical': 'Health', 'recreation': 'Recreation', 'shop': 'Printer',
     'classroom': 'Classroom', 'innovation_center': 'Service',
-    'lecture_hall_structure': 'Hall', 'stairs': 'Stairs',
+    'lecture_hall_structure': 'Classroom', 'stairs': 'Stairs',
     'spiral_stairs': 'Stairs', 'elevator': 'Lift',
 }
 LEGACY_IDS = {'entrance_c_main': 1, 'library': 2, 'main_canteen': 3, 'medical_point': 6, 'print_shop': 7}
@@ -50,14 +50,12 @@ def catalogue_place(record, position):
         'library_lift': 'Library lift', 'library_stairs': 'Library staircase',
     }.get(key, f"Block {record.get('block', '')} end staircase")
     notes = [record.get('notes', ''), record.get('location_description', ''), record.get('numbering', '')]
-    if record.get('lecture_hall_count'):
-        notes.append('Contains two lecture halls; internal entrances are unconfirmed.')
     positioned = position is not None
     if positioned:
         floor = position['floor']
     return {
         'id': stable_id(key), 'map_key': key, 'name': name, 'category': CATEGORIES[record['type']],
-        'block': 'Block ' + record['block'] if record.get('block') else 'Campus spine',
+        'block': record['area'] if record.get('area') else 'Block ' + record['block'] if record.get('block') else 'Campus spine',
         'floor': f'Floor {floor}' if floor is not None else 'Floor unknown',
         'map_floor': floor, 'floors': floors, 'has_position': positioned,
         'x': position['x'] / layout.WIDTH if positioned else 0,
@@ -68,10 +66,13 @@ def catalogue_place(record, position):
         'position_status': TRACED if positioned else 'Not positioned',
         'opening_hours': 'Not confirmed', 'contact': 'Not confirmed',
         'accessible': False, 'accessibility_status': 'Not verified',
-        'aliases': ','.join(record.get('aliases', []) + record.get('services', []) + [key.replace('_', ' ')]),
+        'aliases': ','.join(record.get('aliases', []) + record.get('services', []) +
+                            ([] if record.get('former_name') else [key.replace('_', ' ')])),
         'access_via': record.get('access_via', []),
         'skips_floors': record.get('skips_floors', []),
         'entrances_from_floors': record.get('entrances_from_floors', []),
+        # Installed databases keep their names; this one is replaced at startup.
+        **({'former_name': record['former_name']} if record.get('former_name') else {}),
     }
 
 
@@ -80,7 +81,8 @@ def generated_place(key, position, catalogue):
     base = catalogue.get(record.pop('base', None), {})
     floor = position['floor']
     name = record.pop('name')
-    aliases = [name.lower(), key.replace('_', ' ')]
+    former = record.pop('former_name', None)
+    aliases = [name.lower(), *([key.replace('_', ' ')] if record.pop('key_alias', True) else []), *record.pop('aliases', [])]
     if record.get('category') == 'Classroom':
         aliases.append(f'room {name}')
     return {
@@ -95,6 +97,7 @@ def generated_place(key, position, catalogue):
         'position_status': TRACED, 'opening_hours': 'Not confirmed', 'contact': 'Not confirmed',
         'accessible': False, 'accessibility_status': 'Not verified', 'aliases': ','.join(aliases),
         'access_via': [], 'skips_floors': record.pop('skips_floors', []), 'entrances_from_floors': [],
+        **({'former_name': former} if former else {}),
     }
 
 
@@ -143,6 +146,8 @@ def svg_floor(floor, shapes):
     for s in by('void'):
         if s.get('under'):
             out += void(s)
+    for s in by('ghost'):
+        out.append(f'<polygon points="{pts(s["points"])}" fill="#f1f4f8" stroke="#c9d0db" stroke-dasharray="4 4"/>')
     # Plates are drawn twice so overlapping pieces share one outline.
     for width, colour in ((3.2, OUTLINE), (0, PLATE)):
         for s in by('plate', 'bridge'):
@@ -181,8 +186,6 @@ def svg_floor(floor, shapes):
                         'bochka_top': ('#f3e8c8', '#9c7c32'), 'circle_room': ('#d3d9e2', '#9aa4b5'),
                         'spiral': ('#ffffff', '#6b778a')}[s['kind']]
         out.append(f'<circle cx="{x:g}" cy="{y:g}" r="{r:g}" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>')
-        if s.get('label') and s['kind'].startswith('bochka'):
-            out.append(text(x, y + r * .62, s['label'], size=10, weight=700, fill='#5a4514'))
         if s['kind'] in ('bochka', 'bochka_upper'):
             for k in range(3):
                 rr = r * (0.82 - k * 0.16)
@@ -203,7 +206,7 @@ def svg_floor(floor, shapes):
         x, y = s['points'][0]
         out.append(f'<rect x="{x - 4:g}" y="{y - 4:g}" width="8" height="8" rx="1.5" fill="#2f9e5a"/>')
     for s in shapes:
-        if s.get('label') and s['kind'] not in ('bochka', 'bochka_upper', 'bochka_top'):
+        if s.get('label'):
             cx, cy = layout.centroid(s['points'])
             out.append(text(cx, cy + 18 if s['kind'] == 'feature' else cy + 4, s['label'],
                             size=10 if s['kind'] != 'void' else 9, weight=600 if s['kind'] == 'feature' else 400,
@@ -254,7 +257,7 @@ def main():
     encoded = json.dumps(payload, indent=2, ensure_ascii=False) + '\n'
     (asset / 'campus.json').write_text(encoded)
     (ROOT / 'backend/app/data/campus.json').write_text(encoded)
-    print(f'Imported {len(places)} records; {sum(p["has_position"] for p in places)} positioned on floors 1-3; '
+    print(f'Imported {len(places)} records; {sum(p["has_position"] for p in places)} positioned on floors 0-3; '
           f'{len(built.nodes)} graph nodes, {len(built.edges)} connections.')
 
 
