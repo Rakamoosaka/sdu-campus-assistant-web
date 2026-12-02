@@ -1,4 +1,5 @@
 import { Search, X } from "lucide-react";
+import { EmptyState } from "./EmptyState";
 
 /** Every word typed must appear somewhere in the fields; "#12" also finds number 12. */
 export function matches(
@@ -61,11 +62,15 @@ export function NoMatches({
   onClear: () => void;
 }) {
   return (
-    <div className="reports-empty" role="status">
-      <strong>Nothing matches “{query}”</strong>
-      <button type="button" className="link-button" onClick={onClear}>
-        Clear the search
-      </button>
-    </div>
+    <EmptyState
+      icon={<Search size={22} />}
+      title={`Nothing matches “${query}”`}
+      status
+      actions={
+        <button type="button" className="link-button" onClick={onClear}>
+          Clear the search
+        </button>
+      }
+    />
   );
 }

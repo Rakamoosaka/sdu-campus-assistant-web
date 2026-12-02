@@ -247,3 +247,28 @@ def run(question: str, history: list[dict], execute: Callable[[str, dict], dict]
         raise AIUnavailable("invalid_response")
     finally:
         _slots.release()
+
+
+def rewrite_summary(config: Settings, facts: dict) -> str:
+    """Rephrase an analytics summary for university staff, using only the given numbers."""
+    prompt = ("Rewrite these campus-app search statistics as a short, friendly note (3-5 sentences) for "
+              "university administrators. Use ONLY the facts given; never add numbers, places, causes or advice "
+              "that are not in them. Plain text, no headings, no markdown.\n\nFacts:\n" + json.dumps(facts, ensure_ascii=False))
+    try:
+        with _make_client(config.timeout) as client:
+            response = client.post(API_URL, headers={"Authorization": "Bearer " + config.key, "Content-Type": "application/json",
+                                                     "X-Title": "SDU Campus Assistant"},
+                                   json={"model": config.model, "temperature": .2, "max_tokens": 400,
+                                         "reasoning": {"effort": "low", "exclude": True},
+                                         "messages": [{"role": "user", "content": prompt}]})
+            if response.status_code >= 400:
+                raise AIUnavailable("provider_unavailable")
+            text = response.json()["choices"][0]["message"]["content"]
+    except httpx.HTTPError:
+        raise AIUnavailable("provider_unavailable") from None
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise AIUnavailable("invalid_response") from None
+    text = (text or "").strip()
+    if not text or len(text) > 1500:
+        raise AIUnavailable("invalid_response")
+    return text

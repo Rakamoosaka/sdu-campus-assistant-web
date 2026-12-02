@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { features } from "../src/features";
 async function login(page: Page, id = "240103049") {
   await page.goto("/");
@@ -7,6 +7,15 @@ async function login(page: Page, id = "240103049") {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Where to?" })).toBeVisible();
 }
+/** Opens a place picker, types the name and chooses the exact match. */
+async function pickPlace(page: Page, trigger: Locator, name: string) {
+  await trigger.click();
+  await page.getByRole("combobox", { name: "Search places" }).fill(name);
+  const exact = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s*[·—-]\s*Floor \d+$/, "")}$`);
+  await page.locator(".place-option").filter({ has: page.locator("strong", { hasText: exact }) }).first().click();
+  await expect(page.locator(".place-popover")).toHaveCount(0);
+}
+
 async function search(page: Page, name: string) {
   const back = page.getByRole("button", { name: "Back to places" });
   if (await back.isVisible()) await back.click();
@@ -488,9 +497,10 @@ test("all newly connected services draw routes in both directions", async ({
     "Print & Stationery",
     "Entrance near Block G",
   ];
+  const firstName = map.places.find((p: { id: number }) => p.id === 1).name;
   for (const name of names) {
     await search(page, name);
-    await page.getByRole("combobox", { name: "Route start" }).selectOption("1");
+    await pickPlace(page, page.getByRole("button", { name: "Route start" }), firstName);
     await page.getByRole("button", { name: "Find route", exact: true }).click();
     await expect(
       page.getByRole("region", { name: "Route directions" }),
@@ -498,9 +508,7 @@ test("all newly connected services draw routes in both directions", async ({
     await expect(page.locator(".route-line")).not.toHaveCount(0);
     const target = map.places.find((p: { name: string }) => p.name === name);
     await search(page, map.places.find((p: { id: number }) => p.id === 1).name);
-    await page
-      .getByRole("combobox", { name: "Route start" })
-      .selectOption(String(target.id));
+    await pickPlace(page, page.getByRole("button", { name: "Route start" }), target.name);
     await page.getByRole("button", { name: "Find route", exact: true }).click();
     await expect(
       page.getByRole("region", { name: "Route directions" }),
@@ -525,12 +533,9 @@ test("unmapped places cannot start a route and changing destination clears it", 
   await expect(
     page.getByRole("button", { name: "Find route", exact: true }),
   ).toBeDisabled();
-  await expect(
-    page
-      .getByRole("combobox", { name: "Route start" })
-      .locator("option")
-      .filter({ hasText: "Technopark" }),
-  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Route start" }).click();
+  await page.getByRole("combobox", { name: "Search places" }).fill("Technopark");
+  await expect(page.locator(".place-option")).toHaveCount(0);
 });
 
 test("a shared room opens for a new mobile visitor and an invalid link offers search", async ({
@@ -769,14 +774,14 @@ test("administrator publishes an announcement and readers see it once as new", a
   await expect(page.getByText("No announcements right now")).toBeVisible();
   await page.getByRole("link", { name: "Write one" }).click();
   await page.getByRole("button", { name: "New announcement" }).click();
-  const form = page.getByRole("dialog");
+  const form = page.locator(".dialog-content");
   // Problems are explained next to the field, which gets the focus.
   await form.getByRole("button", { name: "Publish" }).click();
   await expect(form).toContainText("Add a title.");
   await expect(form.getByLabel("Title")).toBeFocused();
   await form.getByLabel("Title").fill("Browser test: Library quiet floor");
   await form.getByLabel("Message").fill("Silent study only this week.\nSee https://sdu.edu.kz/library.");
-  await form.getByLabel("Place (optional)", { exact: true }).selectOption({ label: "Library" });
+  await pickPlace(page, form.getByLabel("Place (optional)", { exact: true }), "Library");
   await form.getByRole("radio", { name: /^Service change/ }).check();
   await expect(form).toContainText("doesn't change routes");
   await form.getByLabel("Pin to the top").check();

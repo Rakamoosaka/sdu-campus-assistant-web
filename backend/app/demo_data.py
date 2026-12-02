@@ -50,6 +50,12 @@ def seed(session, m) -> None:
         local = now.astimezone(m.TZ).replace(hour=hour, minute=minute, second=0, microsecond=0)
         return (local + timedelta(days=days)).astimezone(timezone.utc)
 
+    def class_hours(hours: int) -> datetime:
+        """Roughly `hours` ago, moved into the school day (students search between classes)."""
+        local = (now - timedelta(hours=hours)).astimezone(m.TZ)
+        moved = local.replace(hour=9 + hours % 9, minute=hours * 7 % 60)
+        return (moved if moved <= now else moved - timedelta(days=1)).astimezone(timezone.utc)
+
     # Pictures
     images = {}
     for key, top, bottom, circles in (
@@ -58,7 +64,9 @@ def seed(session, m) -> None:
         ("sport", (122, 31, 43), (220, 120, 70), [(0.5, 0.45, 0.5, (255, 210, 120), 0.75)]),
     ):
         image = m.AnnouncementImage(id=secrets.token_urlsafe(16), content_type="image/png",
-                                    data=picture(480, 300, top, bottom, circles), created_at=now)
+                                    # The fair is a tall poster, like most real announcements.
+                                    data=picture(*((300, 420) if key == "fair" else (480, 300)), top, bottom, circles),
+                                    created_at=now)
         session.add(image)
         images[key] = image.id
 
@@ -168,7 +176,26 @@ def seed(session, m) -> None:
         for key in keys:
             if sdu_id in user and key in place:
                 session.add(m.Favorite(user_id=user[sdu_id].id, location_id=place[key]))
-    for query, count in (("library", 14), ("canteen", 11), ("d113", 8), ("printer", 7), ("medical", 5), ("i110", 4),
-                         ("toilet", 4), ("wifi zone", 3), ("red hall", 3), ("chill room", 2), ("f202", 2), ("lift", 1)):
+    # Searches over the last two weeks: what was opened, and what nobody could find.
+    found = (("library", "library", 14), ("canteen", "main_canteen", 11), ("d113", "bochka_2", 8),
+             ("printer", "print_shop", 7), ("medical", "medical_point", 5), ("i110", "i110_i111", 4),
+             ("wifi zone", "wifi_zone", 3), ("red hall", "red_hall", 3), ("chill room", "chill_room_men", 2))
+    for query, key, count in found:
         for n in range(count):
-            session.add(m.SearchLog(actor="public", query=query, created_at=ago(hours=n * 5)))
+            session.add(m.SearchLog(actor="public", query=query, source="map" if n % 3 else "finder", results=3,
+                                    selected_location_id=place.get(key), created_at=class_hours(n * 9 + 2)))
+    for query, count in (("gym", 9), ("atm", 6), ("dean office", 5), ("parking", 3), ("prayer room", 2)):
+        for n in range(count):
+            session.add(m.SearchLog(actor="public", query=query, source="map", results=0, created_at=class_hours(n * 13 + 5)))
+    for query in ("sports hall", "gym", "swimming pool"):
+        session.add(m.SearchLog(actor="assistant", query=query, source="assistant", results=0, created_at=class_hours(30)))
+    # Older searches, so "this week" can be compared with the week before.
+    for n in range(28):
+        session.add(m.SearchLog(actor="public", query="library", source="map", results=3,
+                                selected_location_id=place["library"], created_at=ago(days=8, hours=n * 5)))
+    # Routes people asked for.
+    for start, dest, count in (("entrance_c_main", "bochka_2", 12), ("entrance_c_main", "library", 9),
+                               ("entrance_c_main", "h101", 6), ("main_canteen", "d201", 4)):
+        for n in range(count):
+            session.add(m.RouteLog(start_location_id=place[start], destination_location_id=place[dest],
+                                   created_at=class_hours(n * 11 + 3)))

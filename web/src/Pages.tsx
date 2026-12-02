@@ -20,6 +20,8 @@ import { StateBox } from "./MapWorkspace";
 import { features } from "./features";
 import { Field, useErrors } from "./lib/form";
 import { useToast } from "./components/Toaster";
+import { EmptyState } from "./components/EmptyState";
+import { Insights } from "./components/Insights";
 import { matches, NoMatches, SearchField } from "./components/SearchField";
 import { AdminReports } from "./components/AdminReports";
 import { Timetable } from "./components/Timetable";
@@ -49,17 +51,23 @@ interface Props {
   openPlace: (id: number, route?: PathResult) => void;
   onLogin: () => void;
 }
+/** Every page starts the same way: the title, an optional line under it, and an optional button. */
 export function PageIntro({
   title,
   children,
+  action,
 }: {
   title: string;
   children?: React.ReactNode;
+  action?: React.ReactNode;
 }) {
   return (
     <div className="page-intro">
-      <h1>{title}</h1>
-      {children && <p>{children}</p>}
+      <div>
+        <h1>{title}</h1>
+        {children && <p>{children}</p>}
+      </div>
+      {action}
     </div>
   );
 }
@@ -112,8 +120,9 @@ export function AssistantPage({ person, openPlace }: Props) {
   }
   return (
     <div className="content-page assistant-page">
-      <PageIntro title="Assistant" />
-      <div className="assistant-toolbar">
+      <PageIntro
+        title="Assistant"
+        action={
         <Button
           variant="outline"
           size="sm"
@@ -127,7 +136,8 @@ export function AssistantPage({ person, openPlace }: Props) {
         >
           <Plus size={15} aria-hidden /> New chat
         </Button>
-      </div>
+        }
+      />
       <div className="assistant-layout">
         <section className="chat-panel">
           <div className="assistant-welcome">
@@ -141,6 +151,7 @@ export function AssistantPage({ person, openPlace }: Props) {
                 : person.full_name?.split(" ")[0] || person.name}
               . Where can I help you go?
             </h2>
+            {!messages.length && (
             <div className="prompt-chips">
               {[
                 "Where is D201?",
@@ -158,6 +169,7 @@ export function AssistantPage({ person, openPlace }: Props) {
                 </button>
               ))}
             </div>
+            )}
           </div>
           <div className="messages" aria-live="polite">
             {messages.map((message, i) =>
@@ -301,14 +313,17 @@ export function SavedPage({
       {person.role === "guest" ? (
         <LoginPrompt onLogin={onLogin} />
       ) : favorites.length === 0 ? (
-        <div className="empty-card">
-          <Bookmark size={32} />
-          <h2>Your campus shortcuts start here.</h2>
-          <p>Explore the map and save up to five places you visit often.</p>
-          <Button onClick={() => openPlace(1)}>
-            Explore campus <ArrowUpRight size={16} />
-          </Button>
-        </div>
+        <EmptyState
+          icon={<Bookmark size={22} />}
+          title="No saved places yet"
+          actions={
+            <Button onClick={() => openPlace(1)}>
+              <MapPin size={16} /> Open the map
+            </Button>
+          }
+        >
+          Open a place on the map and choose Save. You can keep up to five.
+        </EmptyState>
       ) : (
         <div className="cards-grid">
           {favorites.map((p) => (
@@ -343,18 +358,18 @@ export function SavedPage({
 }
 export function LoginPrompt({ onLogin }: { onLogin: () => void }) {
   return (
-    <div className="empty-card">
-      <UserRound size={30} />
-      <h2>Make campus yours.</h2>
-      <p>
-        Sign in for saved places
-        {features.timetable && ", personal schedules"} and account preferences.
-      </p>
-      <Button onClick={onLogin}>
-        Log in or create an account
-        <ArrowUpRight size={16} />
-      </Button>
-    </div>
+    <EmptyState
+      icon={<UserRound size={22} />}
+      title="Sign in to use this"
+      actions={
+        <Button onClick={onLogin}>
+          Log in or create an account <ArrowUpRight size={16} />
+        </Button>
+      }
+    >
+      Saved places{features.timetable && ", your timetable"} and your
+      preferences are kept with your account.
+    </EmptyState>
   );
 }
 export function AnnouncementsPage({ person, places, openPlace }: Props) {
@@ -364,7 +379,7 @@ export function AnnouncementsPage({ person, places, openPlace }: Props) {
 }
 export function SchedulePage({ person, onLogin, openPlace, places }: Props) {
   return (
-    <div className="content-page">
+    <div className="content-page wide">
       <PageIntro
         title={person.role === "teacher" ? "Teaching schedule" : "Timetable"}
       />
@@ -412,7 +427,7 @@ export function MyReportsPage({ person }: Props) {
     },
   });
   return (
-    <div className="content-page narrow">
+    <div className="content-page">
       <PageIntro title="My reports" />
       <section className="report-list" aria-label="Your reports">
         {withdraw.isError && <StateBox error={withdraw.error} />}
@@ -421,21 +436,20 @@ export function MyReportsPage({ person }: Props) {
         ) : myReports.isPending ? (
           <StateBox />
         ) : !myReports.data.length ? (
-          <div className="reports-empty-state">
-            <span className="reports-empty-icon">
-              <Flag size={22} />
-            </span>
-            <strong>No reports yet</strong>
-            <span>
-              Spotted wrong details or a blocked corridor? Open the place on the
-              map and choose Report.
-            </span>
-            <Button asChild>
-              <Link to="/map">
-                <MapPin size={16} /> Open the map
-              </Link>
-            </Button>
-          </div>
+          <EmptyState
+            icon={<Flag size={22} />}
+            title="No reports yet"
+            actions={
+              <Button asChild>
+                <Link to="/map">
+                  <MapPin size={16} /> Open the map
+                </Link>
+              </Button>
+            }
+          >
+            Spotted wrong details or a blocked corridor? Open the place on the
+            map and choose Report.
+          </EmptyState>
         ) : (
           (() => {
             const rows = myReports.data.filter(
@@ -508,7 +522,7 @@ export function MyReportsPage({ person }: Props) {
                       onClear={() => setReportQuery("")}
                     />
                   ) : (
-                    <p className="report-guest-note">Nothing here.</p>
+                    <EmptyState icon={<Flag size={22} />} title="Nothing here" status />
                   ))}
                 {sections
                   .filter(([, rows]) => rows.length)
@@ -563,7 +577,7 @@ export function roleLabel(role: string) {
   );
 }
 
-export function AdminPage({ places }: Props) {
+export function AdminPage({ places, openPlace }: Props) {
   const qc = useQueryClient();
   const [tab, setTab] = useState<string>(
       useLocation().state?.tab ?? "Locations",
@@ -578,12 +592,9 @@ export function AdminPage({ places }: Props) {
     if (message) adminToast(message);
   };
   useEffect(() => details.reset(), [editing?.id]);
-  const analytics = useQuery({
-    queryKey: ["analytics"],
-    queryFn: () =>
-      get<{ query: string; count: number }[]>(
-        "/admin/analytics/popular-searches",
-      ),
+  const week = useQuery({
+    queryKey: ["insights", 7],
+    queryFn: () => get<{ total: number }>("/admin/analytics?days=7"),
   });
   const reports = useQuery({
     queryKey: ["reports"],
@@ -648,7 +659,7 @@ export function AdminPage({ places }: Props) {
     });
   }
   return (
-    <div className="content-page">
+    <div className="content-page wide">
       <PageIntro title="Administration" />
       <div className="admin-stats">
         <div>
@@ -664,10 +675,8 @@ export function AdminPage({ places }: Props) {
           <strong>{users.data?.length ?? "—"}</strong>
         </div>
         <div>
-          <span>Logged searches</span>
-          <strong>
-            {analytics.data?.reduce((total, a) => total + a.count, 0) ?? "—"}
-          </strong>
+          <span>Searches this week</span>
+          <strong>{week.data?.total ?? "—"}</strong>
         </div>
       </div>
       <div className="admin-tabs">
@@ -675,7 +684,7 @@ export function AdminPage({ places }: Props) {
           "Locations",
           ...(features.announcements ? ["Announcements"] : []),
           "Reports",
-          "Search analytics",
+          "Insights",
           "Roles",
         ].map((t) => (
           <button
@@ -780,39 +789,7 @@ export function AdminPage({ places }: Props) {
             onSaved={setMessage}
           />
         ))}
-      {tab === "Search analytics" && (
-        <section className="admin-section">
-          <h2>Top searches</h2>
-          {analytics.isError ? (
-            <StateBox
-              error={analytics.error}
-              retry={() => analytics.refetch()}
-            />
-          ) : analytics.isPending ? (
-            <StateBox />
-          ) : !analytics.data.length ? (
-            <StateBox empty="No searches have been logged yet." />
-          ) : (
-            analytics.data.map((a) => (
-              <div className="analytics-row" key={a.query}>
-                <span>{a.query}</span>
-                <div
-                  style={{
-                    width:
-                      Math.max(
-                        1,
-                        (a.count /
-                          Math.max(...analytics.data.map((x) => x.count))) *
-                          50,
-                      ) + "%",
-                  }}
-                />
-                <strong>{a.count}</strong>
-              </div>
-            ))
-          )}
-        </section>
-      )}
+      {tab === "Insights" && <Insights places={places} openPlace={openPlace} />}
       {tab === "Roles" && (
         <section className="admin-section">
           {users.isError ? (

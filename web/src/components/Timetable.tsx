@@ -16,6 +16,7 @@ import { TimeField } from "./ui/datetime";
 import { Field, useErrors } from "../lib/form";
 import { parseTime } from "../lib/dates";
 import { useToast } from "./Toaster";
+import { EmptyState } from "./EmptyState";
 import { Dialog } from "./ui/dialog";
 import { StateBox } from "../MapWorkspace";
 import {
@@ -239,19 +240,22 @@ export function Timetable({
   if (!classes.length)
     return (
       <>
-        <div className="reports-empty-state">
-          <span className="reports-empty-icon">
-            <Upload size={22} />
-          </span>
-          <strong>Add your timetable</strong>
-          <span>Upload the schedule from the SDU portal as a PDF or a screenshot.</span>
-          <Button onClick={() => setUploading(true)}>
-            <Upload size={16} /> Upload schedule
-          </Button>
-          <Button variant="ghost" onClick={() => setEditing("new")}>
-            <Plus size={16} /> Add a class by hand
-          </Button>
-        </div>
+        <EmptyState
+          icon={<Upload size={22} />}
+          title="Add your timetable"
+          actions={
+            <>
+              <Button onClick={() => setUploading(true)}>
+                <Upload size={16} /> Upload schedule
+              </Button>
+              <Button variant="ghost" onClick={() => setEditing("new")}>
+                <Plus size={16} /> Add a class by hand
+              </Button>
+            </>
+          }
+        >
+          Upload the schedule from the SDU portal as a PDF or a screenshot.
+        </EmptyState>
         {upload}
         {form}
       </>

@@ -9,7 +9,8 @@ import secrets
 import json
 import zlib
 from .routing import draft_route, network, nearby_connections, edge_key, connection_label, STEP_FREE_STATES
-from . import ai_assistant, assistant_scope, assistant_answers, demo_data
+from . import ai_assistant, assistant_scope, assistant_answers, demo_data, insights
+from collections import Counter
 import sys
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
@@ -268,6 +269,21 @@ class SearchLog(SQLModel, table=True):
     query: str = Field(index=True)
     selected_location_id: int | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    source: str = "map"  # map, finder or assistant
+    results: int | None = None
+
+
+class RouteLog(SQLModel, table=True):
+    """A route someone asked for. Anonymous: only the two places and the time."""
+    id: int | None = Field(default=None, primary_key=True)
+    start_location_id: int
+    destination_location_id: int
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class DismissedQuery(SQLModel, table=True):
+    """A "couldn't find" search an administrator chose to ignore."""
+    query: str = Field(primary_key=True)
 
 
 class LoginRequest(BaseModel):
@@ -481,6 +497,7 @@ LOCATION_SEEDS = [
 
 
 NEW_COLUMNS = {
+    "searchlog": [("source", "VARCHAR NOT NULL DEFAULT 'map'"), ("results", "INTEGER")],
     "location": [("step_free_access", "VARCHAR NOT NULL DEFAULT 'Not verified'")],
     "announcement": [("starts_at", "TIMESTAMP"), ("ends_at", "TIMESTAMP"), ("kind", "VARCHAR NOT NULL DEFAULT 'news'"),
                      ("event_starts", "TIMESTAMP"), ("event_ends", "TIMESTAMP"), ("pinned", "BOOLEAN NOT NULL DEFAULT FALSE"), ("author_id", "INTEGER"),
@@ -844,9 +861,8 @@ def ranked_locations(q: str, session: Session) -> list[Location]:
 
 @app.get("/search", response_model=list[Location], tags=["Campus"])
 def search_locations(session: DbSession, q: str = Query(min_length=1, max_length=200), actor: str = "public") -> list[Location]:
+    # Not logged here: results come back while people type. The app logs the finished search.
     results = ranked_locations(q, session)
-    session.add(SearchLog(actor="public", query=q.strip().lower()))
-    session.commit()
     for item in results:
         session.refresh(item)
     return results
@@ -937,7 +953,29 @@ def mark_announcements_seen(body: SeenRequest, identity: Identity, session: DbSe
 def get_route(request: Request, session: DbSession, destination: int, start: int = 1, accessible: bool = False) -> dict:
     identity = resolve_identity(request, session, required=False)
     saved = saved_avoid_stairs(identity, session) if identity else None
-    return route_for_user(session, start, destination, accessible if saved is None else saved)
+    route = route_for_user(session, start, destination, accessible if saved is None else saved)
+    if route.get("status") == "schematic_draft" and start != destination:
+        session.add(RouteLog(start_location_id=start, destination_location_id=destination))
+        session.commit()
+    return route
+
+
+class SearchLogRequest(BaseModel):
+    query: str
+    source: str = "map"
+    results: int
+    selected_location_id: int | None = None
+
+
+@app.post("/search/log", status_code=204, tags=["Campus"])
+def log_search(body: SearchLogRequest, session: DbSession) -> Response:
+    """A finished search: a place was opened, or the person left without choosing one."""
+    query = " ".join(body.query.lower().split())
+    if 2 <= len(query) <= 100 and body.source in {"map", "finder"} and 0 <= body.results <= 1000:
+        selected = body.selected_location_id if body.selected_location_id and session.get(Location, body.selected_location_id) else None
+        session.add(SearchLog(actor="public", query=query, source=body.source, results=body.results, selected_location_id=selected))
+        session.commit()
+    return Response(status_code=204)
 
 
 def route_for_user(session: Session, start: int, destination: int, accessible: bool = False) -> dict:
@@ -1082,8 +1120,8 @@ def openrouter_answer(question: str, identity: dict | None, session: Session,
                 raise ValueError('Invalid arguments')
         evidence.append(name)
         if name == 'search_campus':
-            searched_queries.append(args['query'].strip().lower())
             matches = ranked_locations(args['query'], session)
+            searched_queries.append((args['query'].strip().lower(), len(matches)))
             exact = [item for item in matches if normalized(item.name) == normalized(args['query'])]
             matches = exact if len(exact) == 1 else matches[:8]
             return {"locations": [record(p) for p in matches if read_location(p.id)], "ambiguous": len(matches) > 1}
@@ -1178,8 +1216,8 @@ def openrouter_answer(question: str, identity: dict | None, session: Session,
         return ai_assistant.run(question, history, execute, present, config)
     finally:
         # Do not hold a database writer while waiting on a remote model response.
-        for query in searched_queries:
-            session.add(SearchLog(actor='assistant', query=query))
+        for query, found in searched_queries:
+            session.add(SearchLog(actor='assistant', query=query, source='assistant', results=found))
 
 
 def rule_assistant(body: AssistantRequest, identity: dict | None, session: Session) -> dict:
@@ -1643,10 +1681,90 @@ def reopen_path(status_id: int, _: AdminIdentity, session: DbSession) -> dict:
     return {"reopened": True, "id": status_id}
 
 
-@app.get("/admin/analytics/popular-searches", tags=["Administration"])
-def popular_searches(_: AdminIdentity, session: DbSession) -> list[dict]:
-    rows = session.exec(select(SearchLog.query, func.count(SearchLog.id)).group_by(SearchLog.query).order_by(func.count(SearchLog.id).desc(), SearchLog.query)).all()
-    return [{"query": query, "count": count} for query, count in rows]
+def analytics_for(session: Session, days: int | None) -> dict:
+    now = datetime.now(timezone.utc)
+    since = now - timedelta(days=days) if days else None
+    searches = session.exec(select(SearchLog).where(SearchLog.created_at >= since) if since else select(SearchLog)).all()
+    for s in searches:
+        s.created_at = as_utc(s.created_at)
+    previous = 0
+    if since:
+        previous = session.exec(select(func.count(SearchLog.id)).where(
+            SearchLog.created_at >= since - timedelta(days=days), SearchLog.created_at < since,
+            SearchLog.source != "assistant")).one()
+    route_rows = session.exec(select(RouteLog).where(RouteLog.created_at >= since) if since else select(RouteLog)).all()
+    places = {item.id: item.name for item in locations(session)}
+    dismissed = set(session.exec(select(DismissedQuery.query)).all())
+    status, open_reports = active_path_status(session), session.exec(select(InaccuracyReport).where(
+        InaccuracyReport.kind == "path", InaccuracyReport.status.in_(OPEN_REPORT_STATUSES))).all()
+    reported = Counter(edge_key(r.edge_a, r.edge_b) for r in open_reports if r.edge_a and r.edge_b)
+
+    def route_issues(start: int, destination: int) -> list[str]:
+        path = draft_route(live_campus(session), start, destination, False, status).get("node_path") or []
+        edges = {edge_key(a, b) for a, b in zip(path, path[1:])}
+        issues = []
+        if reports := sum(n for key, n in reported.items() if key in edges):
+            issues.append(f"{reports} open report{'s' if reports != 1 else ''} say{'' if reports != 1 else 's'} part of it is blocked")
+        if any(status.get(key) == "not_step_free" for key in edges):
+            issues.append("part of it is marked not step-free")
+        return issues
+
+    return insights.build(searches, previous, route_rows, places, TZ, days, dismissed, route_issues)
+
+
+@app.get("/admin/analytics", tags=["Administration"])
+def analytics(_: AdminIdentity, session: DbSession, days: int | None = Query(None, ge=1, le=366)) -> dict:
+    return analytics_for(session, days)
+
+
+@app.post("/admin/analytics/ai-summary", tags=["Administration"])
+def analytics_ai_summary(_: AdminIdentity, session: DbSession, days: int | None = Query(None, ge=1, le=366)) -> dict:
+    """The same facts as the summary, worded by the AI. Optional; the rule-written summary never needs it."""
+    config = ai_assistant.settings()
+    if not config.key:
+        raise HTTPException(503, "AI wording is not set up on this server")
+    data = analytics_for(session, days)
+    facts = {key: data[key] for key in ("title", "total", "previous_total", "summary", "top_places", "not_found", "top_routes", "busiest")}
+    try:
+        return {"text": ai_assistant.rewrite_summary(config, facts)}
+    except ai_assistant.AIUnavailable:
+        raise HTTPException(503, "The AI couldn't write a summary right now. The summary above is still accurate.")
+
+
+class AliasRequest(BaseModel):
+    alias: str
+
+
+@app.post("/admin/locations/{location_id}/aliases", tags=["Administration"])
+def add_alias(location_id: int, body: AliasRequest, _: AdminIdentity, session: DbSession) -> dict:
+    """Teach search a word students use for a place."""
+    item = session.get(Location, location_id)
+    if not item:
+        raise HTTPException(404, "Location not found")
+    alias = " ".join(body.alias.split()).lower()
+    if not 2 <= len(alias) <= 60 or "," in alias:
+        raise HTTPException(422, "Use a search word of 2–60 characters without commas")
+    words = [a for a in item.aliases.split(",") if a]
+    if alias not in words:
+        marker = [a for a in words if a.startswith("[")]
+        item.aliases = ",".join([a for a in words if not a.startswith("[")] + [alias] + marker)
+        session.add(item)
+    session.add(DismissedQuery(query=alias)) if not session.get(DismissedQuery, alias) else None
+    session.commit()
+    return {"id": item.id, "name": item.name, "alias": alias}
+
+
+class DismissRequest(BaseModel):
+    query: str
+
+
+@app.post("/admin/analytics/dismiss", status_code=204, tags=["Administration"])
+def dismiss_query(body: DismissRequest, _: AdminIdentity, session: DbSession) -> Response:
+    query = " ".join(body.query.lower().split())[:100]
+    if query and not session.get(DismissedQuery, query):
+        session.add(DismissedQuery(query=query))
+        session.commit()
+    return Response(status_code=204)
 
 
 ANNOUNCEMENT_KINDS = {"news", "event", "service"}

@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { Megaphone, Settings2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { NewsCard } from "./NewsCard";
+import { EmptyState } from "./EmptyState";
+import { PageIntro } from "../Pages";
 import { matches, NoMatches, SearchField } from "./SearchField";
 import { StateBox } from "../MapWorkspace";
 import {
@@ -65,17 +67,19 @@ export function Announcements({
         asUtc(a.event_starts!).getTime() - asUtc(b.event_starts!).getTime(),
     );
   return (
-    <div className="content-page narrow announcements">
-      <div className="page-head">
-        <h1>Announcements</h1>
-        {person.role === "admin" && (
-          <Button asChild variant="outline" size="sm">
-            <Link to="/admin" state={{ tab: "Announcements" }}>
-              <Settings2 size={15} aria-hidden /> Manage
-            </Link>
-          </Button>
-        )}
-      </div>
+    <div className="content-page announcements">
+      <PageIntro
+        title="Announcements"
+        action={
+          person.role === "admin" && (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin" state={{ tab: "Announcements" }}>
+                <Settings2 size={15} aria-hidden /> Manage
+              </Link>
+            </Button>
+          )
+        }
+      />
       {news.isPending ? (
         <div
           className="news-list"
@@ -93,20 +97,21 @@ export function Announcements({
       ) : !news.data && news.isError ? (
         <StateBox error={news.error} retry={() => news.refetch()} />
       ) : !all.length ? (
-        <div className="reports-empty-state">
-          <span className="reports-empty-icon">
-            <Megaphone size={22} aria-hidden />
-          </span>
-          <strong>No announcements right now</strong>
-          <span>Campus news, events and service changes will appear here.</span>
-          {person.role === "admin" && (
-            <Button asChild>
-              <Link to="/admin" state={{ tab: "Announcements" }}>
-                Write one
-              </Link>
-            </Button>
-          )}
-        </div>
+        <EmptyState
+          icon={<Megaphone size={22} />}
+          title="No announcements right now"
+          actions={
+            person.role === "admin" && (
+              <Button asChild>
+                <Link to="/admin" state={{ tab: "Announcements" }}>
+                  Write one
+                </Link>
+              </Button>
+            )
+          }
+        >
+          Campus news, events and service changes will appear here.
+        </EmptyState>
       ) : (
         <>
           <div className="list-tools news-tools">

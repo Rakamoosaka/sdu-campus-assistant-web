@@ -57,6 +57,8 @@ import { NewsCard } from "./components/NewsCard";
 import floor0 from "../../assets/maps/floor-0-background.svg?url";
 import floor1 from "../../assets/maps/floor-1-background.svg?url";
 import floor2 from "../../assets/maps/floor-2-background.svg?url";
+import { useSearchLog } from "./lib/searchLog";
+import { PlacePicker } from "./components/PlacePicker";
 import floor3 from "../../assets/maps/floor-3-background.svg?url";
 const FLOOR_BACKGROUNDS: Record<number, string> = {
   0: floor0,
@@ -164,6 +166,45 @@ export function MapWorkspace({
   const zoom = useRef<ReactZoomPanPinchRef>(null),
     viewport = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
+  // The clear part of the screen, between the floor switch, key and buttons.
+  // The map itself runs behind them; fitting and centring aim for this part.
+  const safeArea = () => {
+    const el = viewport.current;
+    if (!el) return null;
+    const css = getComputedStyle(el);
+    const px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
+    const top = px("--safe-top"),
+      side = px("--safe-x");
+    let bottom = px("--safe-bottom");
+    // Phones: an open half or peek sheet covers the lower map, so aim above it.
+    // Read from the page, as the sheet may have changed since this render.
+    const panel = panelRef.current;
+    if (isPhone() && panel?.classList.contains("mobile-open")) {
+      const share = { peek: 0.34, half: 0.56 }[panel.dataset.sheet ?? ""];
+      if (share) {
+        const sheetTop = panel.getBoundingClientRect().bottom - share * window.innerHeight;
+        bottom = Math.max(bottom, el.getBoundingClientRect().bottom - sheetTop + 16);
+      }
+    }
+    return {
+      left: side,
+      top,
+      width: Math.max(1, el.clientWidth - 2 * side),
+      height: Math.max(1, el.clientHeight - top - bottom),
+    };
+  };
+  /** Puts map point (x, y) in the middle of the clear area at zoom s. */
+  const centreOn = (x: number, y: number, s: number, ms = 350) => {
+    const a = safeArea();
+    if (a) zoom.current?.setTransform(a.left + a.width / 2 - x * s, a.top + a.height / 2 - y * s, s, ms);
+  };
+  // A drag may start on a room; letting go must not then open that room.
+  const pressAt = useRef<[number, number] | null>(null);
+  const wasDrag = (e: React.MouseEvent) =>
+    !!pressAt.current && Math.hypot(e.clientX - pressAt.current[0], e.clientY - pressAt.current[1]) > 8;
+  // Route floor labels keep their size while zooming; only they need the zoom level.
+  const zoomLevel = useRef(0.5),
+    transfers = useRef<SVGGElement | null>(null);
   useEffect(() => {
     if (incomingRoute)
       navigate(location.pathname, { replace: true, state: null });
@@ -177,11 +218,17 @@ export function MapWorkspace({
     queryFn: () => get<Place[]>("/search?q=" + encodeURIComponent(debounced)),
     enabled: !offline && debounced.length > 0,
   });
+  const searchLog = useSearchLog("map");
+  const searchDone = !debounced || offline || !search.isFetching;
   const results = debounced
     ? offline
       ? searchSavedMap(all, debounced)
       : search.data || []
     : all.filter((p) => category === "All" || p.category === category);
+  useEffect(() => {
+    if (searchDone && !(debounced && search.isError)) searchLog.seen(debounced, results.length);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced, searchDone, results.length]);
   const saved = favorites.some((p) => p.id === selected);
   const routePlaces = all.filter((p) =>
     map.places.some(
@@ -333,35 +380,24 @@ export function MapWorkspace({
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const next = Math.min(
-        (entry.contentRect.width - 56) / map.width,
-        (entry.contentRect.height - 70) / map.height,
-      );
-      setScale(Math.max(0.2, next));
+    const observer = new ResizeObserver(() => {
+      const a = safeArea();
+      if (!a) return;
+      setScale(Math.max(0.2, Math.min((a.width - 36) / map.width, (a.height - 30) / map.height)));
     });
     observer.observe(el);
     return () => observer.disconnect();
   }, [map]);
-  const fit = () =>
-    zoom.current?.setTransform(
-      Math.max(
-        0,
-        ((viewport.current?.clientWidth || 0) - map.width * scale) / 2,
-      ),
-      Math.max(
-        0,
-        ((viewport.current?.clientHeight || 0) - map.height * scale) / 2,
-      ),
-      scale,
-      250,
-    );
+  const fit = () => {
+    const a = safeArea();
+    if (!a) return;
+    const s = Math.max(0.15, Math.min((a.width - 36) / map.width, (a.height - 30) / map.height));
+    centreOn(map.width / 2, map.height / 2, s, 250);
+  };
   // Phones open on the main corridor, close enough to tap places; Fit map still shows everything.
   const startView = () => {
-    const el = viewport.current;
-    if (!el || !isPhone()) return fit();
-    const s = Math.max(scale * 2.6, 0.5);
-    zoom.current?.setTransform(el.clientWidth / 2 - 545 * s, el.clientHeight / 2 - 1010 * s, s, 0);
+    if (!isPhone()) return fit();
+    centreOn(545, 1010, Math.max(scale * 2.6, 0.5), 0);
   };
   useEffect(() => {
     startView();
@@ -399,12 +435,12 @@ export function MapWorkspace({
   useEffect(() => {
     if ((!route || offline) && mapPlace?.has_position) {
       const timer = setTimeout(
-        () =>
-          zoom.current?.zoomToElement(
-            "place-" + selected,
-            Math.max(scale * 1.6, 0.8),
-            350,
-          ),
+        () => {
+          const el = document.getElementById("place-" + selected) as SVGGraphicsElement | null;
+          if (!el) return;
+          const box = el.getBBox();
+          centreOn(box.x + box.width / 2, box.y + box.height / 2, Math.max(scale * 1.6, 0.8));
+        },
         100,
       );
       return () => clearTimeout(timer);
@@ -413,7 +449,12 @@ export function MapWorkspace({
   useEffect(() => {
     if (floorSegments.length) {
       const timer = setTimeout(
-        () => zoom.current?.zoomToElement("route-bounds", undefined, 350),
+        () => {
+          const a = safeArea();
+          if (!a || !routeBounds) return;
+          const s = Math.min(a.width / routeBounds.width, a.height / routeBounds.height, 2.5);
+          centreOn(routeBounds.x + routeBounds.width / 2, routeBounds.y + routeBounds.height / 2, s);
+        },
         150,
       );
       return () => clearTimeout(timer);
@@ -450,6 +491,7 @@ export function MapWorkspace({
     };
   }, [floorSegments]);
   function choose(id: number) {
+    searchLog.picked(id);
     setRoute(null);
     setRouteError("");
     onSelect(id);
@@ -507,7 +549,9 @@ export function MapWorkspace({
     const x = live.x * map.width,
       y = live.y * map.height;
     const handlers = {
-      onClick: () => choose(p.id),
+      onClick: (e: React.MouseEvent) => {
+        if (!wasDrag(e)) choose(p.id);
+      },
       onKeyDown: (e: React.KeyboardEvent) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -878,26 +922,21 @@ export function MapWorkspace({
                   <span className="route-stop-dot" aria-hidden />
                   <span className="route-stop-body">
                     <small>From{startFloor && ` · ${startFloor}`}</small>
-                    <select
+                    <PlacePicker
+                      variant="inline"
                       disabled={offline}
+                      places={routePlaces}
+                      groups={startGroups}
+                      label={(p) => withoutFloor(p.name)}
                       value={start}
-                      onChange={(e) => {
-                        setStart(Number(e.target.value));
+                      onChange={(id) => {
+                        if (id === null) return;
+                        setStart(id);
                         setRoute(null);
                         setRouteError("");
                       }}
                       aria-label="Route start"
-                    >
-                      {startGroups.map((group) => (
-                        <optgroup key={group.label} label={group.label}>
-                          {group.places.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {withoutFloor(p.name)}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
+                    />
                   </span>
                 </label>
                 <div className="route-stop">
@@ -1227,7 +1266,11 @@ export function MapWorkspace({
             <ChevronRight size={17} />
           </button>
         )}
-        <div ref={viewport} className="map-viewport">
+        <div
+          ref={viewport}
+          className="map-viewport"
+          onPointerDownCapture={(e) => (pressAt.current = [e.clientX, e.clientY])}
+        >
           <TransformWrapper
             ref={zoom}
             initialScale={0.5}
@@ -1235,14 +1278,11 @@ export function MapWorkspace({
             maxScale={5}
             limitToBounds={false}
             centerOnInit
-            panning={{ excluded: ["map-place", "route-transfer"] }}
             doubleClick={{ disabled: true }}
-            onTransform={(_, state) =>
-              viewport.current?.style.setProperty(
-                "--map-zoom",
-                String(state.scale),
-              )
-            }
+            onTransform={(_, state) => {
+              zoomLevel.current = state.scale;
+              transfers.current?.style.setProperty("--map-zoom", String(state.scale));
+            }}
           >
             <TransformComponent
               wrapperStyle={{ width: "100%", height: "100%" }}
@@ -1368,6 +1408,12 @@ export function MapWorkspace({
                         route),
                   )
                   .map(renderPlace)}
+                <g
+                  ref={(g) => {
+                    transfers.current = g;
+                    g?.style.setProperty("--map-zoom", String(zoomLevel.current));
+                  }}
+                >
                 {routeLegs.map((leg, i) => {
                   if (leg.floor !== floor) return null;
                   const markers = [];
@@ -1407,7 +1453,9 @@ export function MapWorkspace({
                         tabIndex={0}
                         aria-label={`${m.text}. Show floor ${m.target}`}
                         transform={`translate(${m.at[0]} ${m.at[1]})`}
-                        onClick={() => setFloor(m.target)}
+                        onClick={(e) => {
+                          if (!wasDrag(e)) setFloor(m.target);
+                        }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
                             e.preventDefault();
@@ -1441,6 +1489,7 @@ export function MapWorkspace({
                     );
                   });
                 })}
+                </g>
               </svg>
             </TransformComponent>
           </TransformWrapper>

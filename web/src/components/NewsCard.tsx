@@ -74,17 +74,28 @@ export function EventTime({ item }: { item: Pick<News, "event_starts" | "event_e
 
 function Picture({ src, alt, title }: { src: string; alt: string; title: string }) {
   const [open, setOpen] = useState(false),
-    [failed, setFailed] = useState(false);
+    [failed, setFailed] = useState(false),
+    [wide, setWide] = useState(false);
   if (failed) return null;
   return (
     <>
       <button
         type="button"
-        className="news-picture"
+        className={"news-picture" + (wide ? " wide" : "")}
         aria-label={`Open picture: ${alt || title}`}
         onClick={() => setOpen(true)}
       >
-        <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+        {/* Posters are shown whole; a blurred copy fills the space beside them. */}
+        <img className="news-picture-fill" src={src} alt="" aria-hidden />
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          // Wide photos fill the width; tall posters are shown whole.
+          onLoad={(e) => setWide(e.currentTarget.naturalWidth > e.currentTarget.naturalHeight * 1.2)}
+        />
         <Expand size={15} aria-hidden />
       </button>
       <Dialog open={open} onOpenChange={setOpen} title={title} description={alt || "Picture"}>
@@ -115,7 +126,10 @@ export function NewsCard({
   const kind = NEWS_KINDS[item.kind];
   const src = picture ?? (item.image_id ? imageUrl(item.image_id) : null);
   return (
-    <article className={`news-card ${item.kind}${fresh ? " fresh" : ""}${compact ? " compact" : ""}`}>
+    <article
+      className={`news-card ${item.kind}${fresh ? " fresh" : ""}${compact ? " compact" : ""}${src ? " has-picture" : ""}`}
+    >
+      {src && <Picture key={src} src={src} alt={item.image_alt} title={item.title} />}
       <header>
         <span className="news-icon" aria-hidden>
           <kind.icon size={compact ? 15 : 19} />
@@ -140,8 +154,7 @@ export function NewsCard({
           </span>
         )}
       </header>
-      <div className={src ? "news-content with-picture" : "news-content"}>
-        {src && <Picture key={src} src={src} alt={item.image_alt} title={item.title} />}
+      <div className="news-content">
         <div className="news-text">
           <EventTime item={item} />
           <Body text={item.body} />

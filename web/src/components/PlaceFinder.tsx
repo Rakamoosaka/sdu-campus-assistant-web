@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useSearchLog } from "../lib/searchLog";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Bookmark, Clock, CornerDownLeft, MapPin, Search, Star, X } from "lucide-react";
 import { searchSavedMap } from "../lib/offlineMap";
@@ -81,11 +82,24 @@ export function PlaceFinder({
     ].filter((s) => s.items.length);
   }, [query, places, favorites, recent]);
   const flat = sections.flatMap((s) => s.items);
+  const searchLog = useSearchLog("finder");
+  const typed = query.trim() ? flat.length : 0;
+  useEffect(() => {
+    const t = setTimeout(() => searchLog.seen(query, typed), 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, typed]);
+  useEffect(() => {
+    if (!open) searchLog.flush();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   useEffect(() => setActive(0), [query]);
   useEffect(() => {
     list.current?.querySelector(`#${CSS.escape(`${id}-${active}`)}`)?.scrollIntoView({ block: "nearest" });
   }, [active, id]);
   function choose(place: Place) {
+    searchLog.seen(query, typed);
+    searchLog.picked(place.id);
     remember(place.id);
     onOpenChange(false);
     onPick(place.id);

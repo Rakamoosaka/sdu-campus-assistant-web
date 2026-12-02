@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PlacePicker } from "./PlacePicker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -434,7 +435,6 @@ function AnnouncementForm({
     if (ok) save.mutate();
     else setPreview(false);
   }
-  const floors = [...new Set(places.map((p) => p.floor))].sort();
   const place = places.find((p) => p.id === body.location_id);
   const shownAt = new Date().toISOString();
   const src = picked?.url ?? (v.image_id ? imageUrl(v.image_id) : null);
@@ -580,29 +580,13 @@ function AnnouncementForm({
             )}
             <Field label="Place" optional>
               {(props) => (
-                <select
+                <PlacePicker
                   {...props}
-                  value={v.location_id}
-                  onChange={(e) => set({ location_id: e.target.value })}
-                >
-                  <option value="">No specific place</option>
-                  {floors.map((floor) => (
-                    <optgroup key={floor} label={floor}>
-                      {places
-                        .filter((p) => p.floor === floor)
-                        .sort((a, b) =>
-                          a.name.localeCompare(b.name, undefined, {
-                            numeric: true,
-                          }),
-                        )
-                        .map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                          </option>
-                        ))}
-                    </optgroup>
-                  ))}
-                </select>
+                  places={places}
+                  value={v.location_id ? Number(v.location_id) : null}
+                  onChange={(id) => set({ location_id: id ? String(id) : "" })}
+                  none="No specific place"
+                />
               )}
             </Field>
             {v.kind === "service" && (

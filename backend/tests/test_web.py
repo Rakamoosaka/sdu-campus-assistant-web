@@ -69,14 +69,36 @@ def test_user_isolation_and_current_role_authorization(api_client):
 
 def test_normalized_alias_typo_search_and_real_analytics(api_client):
     c=api_client; admin=login(c,'240000002')
-    assert c.get('/admin/analytics/popular-searches',headers=admin).json()==[]
+    assert c.get('/admin/analytics',headers=admin).json()['total']==0
     for query,name in [('D201','D201'),('d 201','D201'),('libary','Library'),('first aid','Medical Point')]:
         results=c.get('/search',params={'q':query}).json()
         assert results[0]['name']==name,(query,results)
     assert c.get('/search?q=zzzznonexistentzzzz').json()==[]
-    stats=c.get('/admin/analytics/popular-searches',headers=admin).json()
-    assert sum(row['count'] for row in stats)==5
-    assert {row['query'] for row in stats}=={'d201','d 201','libary','first aid','zzzznonexistentzzzz'}
+    # Typing alone logs nothing; the page reports a search once it's finished.
+    assert c.get('/admin/analytics',headers=admin).json()['total']==0
+    library=c.get('/search?q=library').json()[0]['id']
+    for body in [{'query':'Library','source':'map','results':2,'selected_location_id':library},
+                 {'query':'gym','source':'finder','results':0},{'query':'gym','source':'map','results':0},
+                 {'query':'x','source':'map','results':0},{'query':'gym','source':'assistant','results':0}]:
+        assert c.post('/search/log',json=body).status_code==204
+    data=c.get('/admin/analytics?days=7',headers=admin).json()
+    assert data['total']==3 and data['top_places'][0]['name']=='Library'
+    assert data['not_found']==[{'query':'gym','count':2}]
+    assert any('“gym” (2×)' in line for line in data['summary'])
+    assert data['todo'][0]['kind']=='missing' and data['todo'][0]['query']=='gym'
+    # Teaching the word: searching it now finds the place, and it leaves the to-do list.
+    medical=c.get('/search?q=first aid').json()[0]['id']
+    assert c.post(f'/admin/locations/{medical}/aliases',headers=admin,json={'alias':'gym'}).status_code==200
+    assert c.get('/search?q=gym').json()[0]['id']==medical
+    assert c.get('/admin/analytics',headers=admin).json()['not_found']==[]
+    c.post('/search/log',json={'query':'atm','source':'map','results':0})
+    assert c.post('/admin/analytics/dismiss',headers=admin,json={'query':'ATM'}).status_code==204
+    assert c.get('/admin/analytics',headers=admin).json()['not_found']==[]
+    assert c.post('/admin/analytics/dismiss',json={'query':'x'}).status_code in (401,403)
+    # Asking for a route is counted, once per request.
+    c.get('/routes',params={'start':library,'destination':medical})
+    routes=c.get('/admin/analytics',headers=admin).json()['top_routes']
+    assert routes[0]['count']==1 and routes[0]['destination']
 
 
 def test_assistant_recommendations_and_missing_facts(api_client):
@@ -315,4 +337,7 @@ def test_demo_data_fills_every_page_once_and_only_when_asked(api_client, monkeyp
     assert len(mine) == 3 and any(r['reporter_unread'] for r in mine)
     assert len(c.get('/students/me/timetable', headers=admin).json()) == 10
     assert len(c.get('/users/me/favorites', headers=admin).json()) == 4
-    assert c.get('/admin/analytics/popular-searches', headers=admin).json()[0]['query'] == 'library'
+    insight = c.get('/admin/analytics?days=7', headers=admin).json()
+    assert insight['top_places'][0]['name'] == 'Library' and insight['previous_total'] > 0
+    assert insight['not_found'][0]['query'] == 'gym' and insight['top_routes'][0]['count'] == 12
+    assert len(insight['summary']) >= 4 and insight['todo']
