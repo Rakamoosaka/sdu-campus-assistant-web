@@ -1423,7 +1423,7 @@ hr {
 }
 .assistant-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 245px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 .chat-panel {
@@ -6476,8 +6476,8 @@ kbd {
   }
   .assistant-toolbar {
     position: absolute;
-    top: 64px;
-    right: 16px;
+    top: 31px;
+    right: 20px;
   }
   .assistant-page .assistant-layout {
     flex: 1;
@@ -6556,6 +6556,27 @@ kbd {
   }
   .account-admin-link {
     display: inline-flex !important;
+  }
+}
+/* The chat sits centred, like My reports and Announcements. */
+.content-page.assistant-page {
+  max-width: 880px;
+}
+.content-page.assistant-page {
+  position: relative;
+}
+@media (min-width: 621px) {
+  /* New chat sits on the title row, not on a line of its own. */
+  .assistant-page .assistant-toolbar {
+    position: absolute;
+    top: 68px;
+    right: 55px;
+  }
+}
+@media (min-width: 621px) and (max-width: 1150px) {
+  .assistant-page .assistant-toolbar {
+    top: 57px;
+    right: 32px;
   }
 }
 

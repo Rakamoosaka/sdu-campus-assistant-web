@@ -9,6 +9,7 @@ import {
   Construction,
   Flag,
   MapPin,
+  Plus,
   Send,
   Sparkles,
   UserRound,
@@ -114,7 +115,7 @@ export function AssistantPage({ person, openPlace }: Props) {
       <PageIntro title="Assistant" />
       <div className="assistant-toolbar">
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           disabled={send.isPending}
           onClick={() => {
@@ -124,7 +125,7 @@ export function AssistantPage({ person, openPlace }: Props) {
             send.reset();
           }}
         >
-          New chat
+          <Plus size={15} aria-hidden /> New chat
         </Button>
       </div>
       <div className="assistant-layout">
@@ -273,20 +274,6 @@ export function AssistantPage({ person, openPlace }: Props) {
             </Button>
           </form>
         </section>
-        <aside className="context-card">
-          <span className="eyebrow">GOOD TO KNOW</span>
-          <h3>Grounded in campus data.</h3>
-          <p>
-            {status.data?.configured
-              ? `DeepSeek interprets your question using your stored profile, saved places, preferences, ${features.timetable ? "timetable, " : ""}reports and campus tools. Basic assistance remains available if AI is unavailable.`
-              : "This assistant finds catalogue matches and helps you choose when a request is ambiguous. No AI key is configured on this server."}
-          </p>
-          <hr />
-          <p>
-            Room layouts and routes are schematic. Hours, contacts and
-            accessibility may be unconfirmed.
-          </p>
-        </aside>
       </div>
     </div>
   );
