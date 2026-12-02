@@ -18,9 +18,11 @@ import { Dialog } from "./components/ui/dialog";
 import { StateBox } from "./MapWorkspace";
 import { features } from "./features";
 import { Field, useErrors } from "./lib/form";
+import { useToast } from "./components/Toaster";
+import { matches, NoMatches, SearchField } from "./components/SearchField";
 import { AdminReports } from "./components/AdminReports";
 import { Timetable } from "./components/Timetable";
-import { ReportProgress } from "./components/ReportProgress";
+import { MyReportCard, reportTitle } from "./components/MyReportCard";
 import { Link, useLocation } from "react-router-dom";
 import { Announcements } from "./components/Announcements";
 import { AdminAnnouncements } from "./components/AdminAnnouncements";
@@ -369,7 +371,9 @@ export function LoginPrompt({ onLogin }: { onLogin: () => void }) {
   );
 }
 export function AnnouncementsPage({ person, places, openPlace }: Props) {
-  return <Announcements person={person} places={places} openPlace={openPlace} />;
+  return (
+    <Announcements person={person} places={places} openPlace={openPlace} />
+  );
 }
 export function SchedulePage({ person, onLogin, openPlace, places }: Props) {
   return (
@@ -388,9 +392,9 @@ export function SchedulePage({ person, onLogin, openPlace, places }: Props) {
 export function MyReportsPage({ person }: Props) {
   const qc = useQueryClient();
   const [fresh, setFresh] = useState<number[] | null>(null),
-    [confirmWithdraw, setConfirmWithdraw] = useState<number | null>(null),
     [view, setView] = useState<"all" | "open" | "closed" | "withdrawn">("all"),
-    [withdrawnNote, setWithdrawnNote] = useState(false);
+    [reportQuery, setReportQuery] = useState("");
+  const toast = useToast();
   const myReports = useQuery({
     queryKey: ["my-reports"],
     queryFn: () => get<Report[]>("/reports/me"),
@@ -401,17 +405,21 @@ export function MyReportsPage({ person }: Props) {
     const unread = myReports.data.filter((r) => r.reporter_unread);
     setFresh(unread.map((r) => r.id));
     if (unread.length)
-      api.post("/reports/me/seen").then(() =>
-        qc.setQueryData<Report[]>(["my-reports"], (rows) =>
-          rows?.map((r) => ({ ...r, reporter_unread: false })),
-        ),
-      );
+      api
+        .post("/reports/me/seen")
+        .then(() =>
+          qc.setQueryData<Report[]>(["my-reports"], (rows) =>
+            rows?.map((r) => ({ ...r, reporter_unread: false })),
+          ),
+        );
   }, [myReports.data]);
   const withdraw = useMutation({
     mutationFn: (id: number) => api.post(`/reports/${id}/withdraw`),
     onSuccess: () => {
-      setConfirmWithdraw(null);
-      setWithdrawnNote(true);
+      toast({
+        message: "Report withdrawn. You'll find it under Withdrawn.",
+        action: { label: "Show", onClick: () => setView("withdrawn") },
+      });
       qc.invalidateQueries({ queryKey: ["my-reports"] });
       qc.invalidateQueries({ queryKey: ["path-states"] });
     },
@@ -421,16 +429,8 @@ export function MyReportsPage({ person }: Props) {
       <PageIntro title="My reports" />
       <section className="report-list" aria-label="Your reports">
         {withdraw.isError && <StateBox error={withdraw.error} />}
-        {withdrawnNote && (
-          <p role="status" className="success-text">
-            <Check size={16} /> Report withdrawn. You'll find it under Withdrawn.
-          </p>
-        )}
         {myReports.isError ? (
-          <StateBox
-            error={myReports.error}
-            retry={() => myReports.refetch()}
-          />
+          <StateBox error={myReports.error} retry={() => myReports.refetch()} />
         ) : myReports.isPending ? (
           <StateBox />
         ) : !myReports.data.length ? (
@@ -440,8 +440,8 @@ export function MyReportsPage({ person }: Props) {
             </span>
             <strong>No reports yet</strong>
             <span>
-              Spotted wrong details or a blocked corridor? Open the place on
-              the map and choose Report.
+              Spotted wrong details or a blocked corridor? Open the place on the
+              map and choose Report.
             </span>
             <Button asChild>
               <Link to="/map">
@@ -451,10 +451,24 @@ export function MyReportsPage({ person }: Props) {
           </div>
         ) : (
           (() => {
-            const rows = myReports.data;
+            const rows = myReports.data.filter(
+              (r) =>
+                !reportQuery.trim() ||
+                matches(
+                  reportQuery,
+                  reportTitle(r),
+                  r.location_name,
+                  r.connection_label,
+                  r.message,
+                  r.resolution_note,
+                  reportStatusLabel(r.status),
+                  `#${r.id}`,
+                ),
+            );
             const open = rows.filter((r) => OPEN_REPORT.includes(r.status));
             const closed = rows.filter(
-              (r) => !OPEN_REPORT.includes(r.status) && r.status !== "withdrawn",
+              (r) =>
+                !OPEN_REPORT.includes(r.status) && r.status !== "withdrawn",
             );
             const withdrawn = rows.filter((r) => r.status === "withdrawn");
             const views = [
@@ -465,7 +479,10 @@ export function MyReportsPage({ person }: Props) {
             ] as const;
             const sections = (
               view === "all"
-                ? [["Open", open], ["Closed", closed]]
+                ? [
+                    ["Open", open],
+                    ["Closed", closed],
+                  ]
                 : view === "open"
                   ? [["Open", open]]
                   : view === "closed"
@@ -474,123 +491,56 @@ export function MyReportsPage({ person }: Props) {
             ) as [string, Report[]][];
             return (
               <>
-                <div
-                  className="filter-chips"
-                  role="group"
-                  aria-label="Filter your reports"
-                >
-                  {views.map(([value, label, count]) => (
-                    <button
-                      key={value}
-                      aria-pressed={view === value}
-                      onClick={() => setView(value)}
-                    >
-                      {label} <span>{count}</span>
-                    </button>
-                  ))}
+                <div className="list-tools">
+                  <div
+                    className="filter-chips"
+                    role="group"
+                    aria-label="Filter your reports"
+                  >
+                    {views.map(([value, label, count]) => (
+                      <button
+                        key={value}
+                        aria-pressed={view === value}
+                        onClick={() => setView(value)}
+                      >
+                        {label} <span>{count}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <SearchField
+                    value={reportQuery}
+                    onChange={setReportQuery}
+                    label="Search your reports"
+                    placeholder="Search your reports"
+                  />
                 </div>
-                {sections.every(([, list]) => !list.length) && (
-                  <p className="report-guest-note">Nothing here.</p>
-                )}
+                {sections.every(([, list]) => !list.length) &&
+                  (reportQuery.trim() ? (
+                    <NoMatches
+                      query={reportQuery}
+                      onClear={() => setReportQuery("")}
+                    />
+                  ) : (
+                    <p className="report-guest-note">Nothing here.</p>
+                  ))}
                 {sections
-            .filter(([, rows]) => rows.length)
-            .map(([heading, rows]) => (
-              <div className="report-section" key={heading}>
-                <h2>
-                  {heading} <span>{rows.length}</span>
-                </h2>
-                {rows.map((r) => {
-                  const isPath = r.kind === "path";
-                  const isFresh = fresh?.includes(r.id);
-                  return (
-                    <article
-                      className={"report-card" + (isFresh ? " fresh" : "")}
-                      key={r.id}
-                    >
-                      <header>
-                        <span className={"report-card-icon " + r.kind}>
-                          {isPath ? <Construction size={17} /> : <MapPin size={17} />}
-                        </span>
-                        <div className="report-card-title">
-                          <h3>
-                            {(isPath ? r.connection_label : r.location_name) ||
-                              "Campus"}
-                          </h3>
-                          <small>
-                            {isPath ? "Blocked path" : "Place information"} · #
-                            {r.id} · Sent {localTime(r.created_at)}
-                          </small>
-                        </div>
-                        {isFresh && <span className="new-tag">New update</span>}
-                        <span className={"report-status " + r.status}>
-                          {reportStatusLabel(r.status)}
-                        </span>
-                      </header>
-                      <blockquote className="report-card-message">
-                        <span>You wrote</span>
-                        {r.message}
-                      </blockquote>
-                      <ReportProgress status={r.status} />
-                      {r.resolution_note && (
-                        <div className="report-reply">
-                          <span>
-                            Campus team
-                            {r.updated_at && ` · ${localTime(r.updated_at)}`}
-                          </span>
-                          <p>{r.resolution_note}</p>
-                        </div>
-                      )}
-                      {r.path_status && (
-                        <p className="report-path-state">
-                          <Construction size={14} />
-                          {r.path_status.state === "closed"
-                            ? "Routes currently go around this path"
-                            : "Step-free routes currently avoid this path"}
-                          {r.path_status.reopens_at
-                            ? ` until ${localTime(r.path_status.reopens_at)}.`
-                            : "."}
-                        </p>
-                      )}
-                      {r.status === "withdrawn" && (
-                        <p className="report-path-state">You withdrew this report.</p>
-                      )}
-                      {OPEN_REPORT.includes(r.status) && (
-                        <footer>
-                          {confirmWithdraw === r.id ? (
-                            <>
-                              <span>Withdraw this report?</span>
-                              <Button
-                                size="sm"
-                                variant="destructive"
-                                disabled={withdraw.isPending}
-                                onClick={() => withdraw.mutate(r.id)}
-                              >
-                                Withdraw report
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setConfirmWithdraw(null)}
-                              >
-                                Keep it
-                              </Button>
-                            </>
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setConfirmWithdraw(r.id)}
-                            >
-                              Withdraw
-                            </Button>
-                          )}
-                        </footer>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
-            ))}
+                  .filter(([, rows]) => rows.length)
+                  .map(([heading, rows]) => (
+                    <div className="report-section" key={heading}>
+                      <h2>
+                        {heading} <span>{rows.length}</span>
+                      </h2>
+                      {rows.map((r) => (
+                        <MyReportCard
+                          key={r.id}
+                          report={r}
+                          fresh={!!fresh?.includes(r.id)}
+                          withdrawing={withdraw.isPending}
+                          onWithdraw={() => withdraw.mutate(r.id)}
+                        />
+                      ))}
+                    </div>
+                  ))}
               </>
             );
           })()
@@ -628,12 +578,18 @@ export function roleLabel(role: string) {
 
 export function AdminPage({ places }: Props) {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<string>(useLocation().state?.tab ?? "Locations"),
+  const [tab, setTab] = useState<string>(
+      useLocation().state?.tab ?? "Locations",
+    ),
     [editing, setEditing] = useState<Place | null>(null),
-    [message, setMessage] = useState(""),
     [filter, setFilter] = useState(""),
     [fixing, setFixing] = useState<Report | null>(null);
   const details = useErrors();
+  const [people, setPeople] = useState("");
+  const adminToast = useToast();
+  const setMessage = (message: string) => {
+    if (message) adminToast(message);
+  };
   useEffect(() => details.reset(), [editing?.id]);
   const analytics = useQuery({
     queryKey: ["analytics"],
@@ -663,28 +619,36 @@ export function AdminPage({ places }: Props) {
       url: string;
       data?: unknown;
       method?: "put" | "post" | "delete";
+      quiet?: boolean;
     }) => (method === "delete" ? api.delete(url) : api[method](url, data)),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       setEditing(null);
       setFixing(null);
-      setMessage(
-        fixing
-          ? "Details saved. The report is resolved and the reporter was told."
-          : "Changes saved to the database.",
-      );
+      if (!variables.quiet)
+        setMessage(
+          fixing
+            ? "Details saved. The report is resolved and the reporter was told."
+            : editing
+              ? `${editing.name} saved.`
+              : "Changes saved.",
+        );
       qc.invalidateQueries();
     },
-    onError: () => setMessage(""),
+    onError: (e) => adminToast({ message: errorMessage(e), kind: "error" }),
   });
   function saveLocation(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!editing) return;
-    const values = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const values = Object.fromEntries(new FormData(e.currentTarget)) as Record<
+      string,
+      string
+    >;
     const ok = details.check({
       name: !values.name.trim() && "Enter the name.",
       block: !values.block.trim() && "Enter the block.",
       floor: !values.floor.trim() && "Enter the floor.",
-      opening_hours: !values.opening_hours.trim() && "Enter the hours, or “Not confirmed”.",
+      opening_hours:
+        !values.opening_hours.trim() && "Enter the hours, or “Not confirmed”.",
       contact: !values.contact.trim() && "Enter a contact, or “Not confirmed”.",
     });
     if (!ok) return;
@@ -726,29 +690,20 @@ export function AdminPage({ places }: Props) {
           "Reports",
           "Search analytics",
           "Roles",
-        ].map(
-          (t) => (
-            <button
-              className={tab === t ? "selected" : ""}
-              key={t}
-              onClick={() => {
-                setTab(t);
-                setMessage("");
-                update.reset();
-              }}
-            >
-              {t}
-            </button>
-          ),
-        )}
+        ].map((t) => (
+          <button
+            className={tab === t ? "selected" : ""}
+            key={t}
+            onClick={() => {
+              setTab(t);
+              setMessage("");
+              update.reset();
+            }}
+          >
+            {t}
+          </button>
+        ))}
       </div>
-      {message && (
-        <p role="status" className="success-text">
-          <Check size={16} />
-          {message}
-        </p>
-      )}
-      {update.isError && <StateBox error={update.error} />}
       {tab === "Locations" && (
         <section className="admin-section">
           <div className="admin-toolbar">
@@ -878,31 +833,79 @@ export function AdminPage({ places }: Props) {
           ) : users.isPending ? (
             <StateBox />
           ) : (
-            users.data.map((u) => (
-              <div className="admin-list-row" key={u.id}>
-                <div>
-                  <h3>{u.full_name}</h3>
-                  <small>Account #{u.id}</small>
-                </div>
-                <select
-                  aria-label={`${u.full_name} role`}
-                  value={u.role}
-                  disabled={update.isPending}
-                  onChange={(e) =>
-                    update.mutate({
-                      url: `/admin/users/${u.id}/roles`,
-                      data: { role: e.target.value },
-                    })
-                  }
-                >
-                  {["student", "teacher", "admin"].map((r) => (
-                    <option value={r} key={r}>
-                      {roleLabel(r)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))
+            <>
+              <SearchField
+                value={people}
+                onChange={setPeople}
+                label="Search accounts"
+                placeholder="Name or SDU ID"
+              />
+              {(() => {
+                const shown = users.data.filter((u) =>
+                  matches(
+                    people,
+                    u.full_name,
+                    u.email?.split("@")[0],
+                    roleLabel(u.role),
+                  ),
+                );
+                if (!shown.length)
+                  return (
+                    <NoMatches query={people} onClear={() => setPeople("")} />
+                  );
+                return shown.map((u) => (
+                  <div className="admin-list-row" key={u.id}>
+                    <div>
+                      <h3>{u.full_name}</h3>
+                      <small>SDU ID {u.email?.split("@")[0] ?? "—"}</small>
+                    </div>
+                    <select
+                      aria-label={`${u.full_name} role`}
+                      value={u.role}
+                      disabled={update.isPending}
+                      onChange={(e) => {
+                        const role = e.target.value,
+                          before = u.role;
+                        update.mutate(
+                          {
+                            url: `/admin/users/${u.id}/roles`,
+                            data: { role },
+                            quiet: true,
+                          },
+                          {
+                            onSuccess: () =>
+                              adminToast({
+                                message: `${u.full_name} is now ${role === "admin" ? "an administrator" : `a ${role}`}.`,
+                                action: {
+                                  label: "Undo",
+                                  onClick: () =>
+                                    update.mutate(
+                                      {
+                                        url: `/admin/users/${u.id}/roles`,
+                                        data: { role: before },
+                                        quiet: true,
+                                      },
+                                      {
+                                        onSuccess: () =>
+                                          adminToast(`${u.full_name} is ${before === "admin" ? "an administrator" : `a ${before}`} again.`),
+                                      },
+                                    ),
+                                },
+                              }),
+                          },
+                        );
+                      }}
+                    >
+                      {["student", "teacher", "admin"].map((r) => (
+                        <option value={r} key={r}>
+                          {roleLabel(r)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ));
+              })()}
+            </>
           )}
         </section>
       )}
@@ -914,7 +917,11 @@ export function AdminPage({ places }: Props) {
             setFixing(null);
           }
         }}
-        title={fixing ? `Fix the details of ${editing?.name}` : "Edit location details"}
+        title={
+          fixing
+            ? `Fix the details of ${editing?.name}`
+            : "Edit location details"
+        }
         description={
           editing
             ? `${editing.category} · ${editing.floor}. Category, map position and route connections come from the campus map file.`
@@ -927,7 +934,9 @@ export function AdminPage({ places }: Props) {
             ref={details.form}
             noValidate
             onSubmit={saveLocation}
-            onChange={(e) => details.clear((e.target as unknown as HTMLInputElement).name)}
+            onChange={(e) =>
+              details.clear((e.target as unknown as HTMLInputElement).name)
+            }
             className="admin-form"
           >
             {fixing && (
@@ -937,18 +946,33 @@ export function AdminPage({ places }: Props) {
             )}
             <Field label="Name" error={details.errors.name}>
               {(props) => (
-                <input {...props} name="name" maxLength={120} defaultValue={editing.name} />
+                <input
+                  {...props}
+                  name="name"
+                  maxLength={120}
+                  defaultValue={editing.name}
+                />
               )}
             </Field>
             <div className="form-grid">
               <Field label="Block" error={details.errors.block}>
                 {(props) => (
-                  <input {...props} name="block" maxLength={60} defaultValue={editing.block} />
+                  <input
+                    {...props}
+                    name="block"
+                    maxLength={60}
+                    defaultValue={editing.block}
+                  />
                 )}
               </Field>
               <Field label="Floor label" error={details.errors.floor}>
                 {(props) => (
-                  <input {...props} name="floor" maxLength={40} defaultValue={editing.floor} />
+                  <input
+                    {...props}
+                    name="floor"
+                    maxLength={40}
+                    defaultValue={editing.floor}
+                  />
                 )}
               </Field>
               <Field label="Step-free access">
@@ -991,7 +1015,12 @@ export function AdminPage({ places }: Props) {
             </Field>
             <Field label="Contact" error={details.errors.contact}>
               {(props) => (
-                <input {...props} name="contact" maxLength={200} defaultValue={editing.contact} />
+                <input
+                  {...props}
+                  name="contact"
+                  maxLength={200}
+                  defaultValue={editing.contact}
+                />
               )}
             </Field>
             {fixing && (

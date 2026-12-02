@@ -4,6 +4,7 @@ import { Accessibility, LogIn, LogOut, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { api, get, errorMessage, type Person } from "../lib/api";
 import { features } from "../features";
+import { useToast } from "./Toaster";
 
 export function AccountMenu({
   person,
@@ -23,6 +24,7 @@ export function AccountMenu({
   onLogout: () => void;
 }) {
   const qc = useQueryClient();
+  const toast = useToast();
   const guest = person.role === "guest";
   const [draft, setDraft] = useState<boolean | null>(null);
   const pref = useQuery({
@@ -32,6 +34,9 @@ export function AccountMenu({
   const save = useMutation({
     mutationFn: (value: boolean) =>
       api.put("/users/me/preferences", { accessible_routes: value }),
+    onSuccess: (_, avoid) =>
+      toast(avoid ? "Routes now avoid stairs and use lifts." : "Routes can use stairs again."),
+    onError: (e) => toast({ message: errorMessage(e), kind: "error" }),
     onSettled: async () => {
       await qc.invalidateQueries({ queryKey: ["preferences"] });
       setDraft(null);

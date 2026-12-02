@@ -35,8 +35,14 @@ import { Field, useErrors } from "../lib/form";
 import { imageUrl, uploadImage } from "../lib/image";
 import { DateTimePicker } from "./ui/datetime";
 import { ImageField } from "./ImageField";
+import { useToast } from "./Toaster";
+import { matches, NoMatches, SearchField } from "./SearchField";
 
-const STATES = { showing: "Showing", scheduled: "Scheduled", expired: "Ended" } as const;
+const STATES = {
+  showing: "Showing",
+  scheduled: "Scheduled",
+  expired: "Ended",
+} as const;
 type State = keyof typeof STATES;
 
 export function AdminAnnouncements({
@@ -47,50 +53,88 @@ export function AdminAnnouncements({
   onSaved: (message: string) => void;
 }) {
   const qc = useQueryClient();
+  const toast = useToast();
   const news = useQuery({
     queryKey: ["admin-news"],
     queryFn: () => get<News[]>("/admin/announcements"),
   });
   const [view, setView] = useState<State>("showing"),
     [editing, setEditing] = useState<News | "new" | null>(null),
-    [deleting, setDeleting] = useState<number | null>(null);
+    [deleting, setDeleting] = useState<number | null>(null),
+    [leaving, setLeaving] = useState<number | null>(null);
   function saved(message: string, state?: State) {
     setDeleting(null);
     if (state) setView(state);
-    onSaved(message);
+    if (message) toast(message);
     qc.invalidateQueries({ queryKey: ["admin-news"] });
     qc.invalidateQueries({ queryKey: ["news"] });
   }
   const act = useMutation({
-    mutationFn: ({ id, action }: { id: number; action: "end" | "show" | "delete" }) =>
+    mutationFn: ({
+      id,
+      action,
+    }: {
+      id: number;
+      action: "end" | "show" | "delete";
+    }) =>
       action === "delete"
         ? api.delete(`/admin/announcements/${id}`)
         : api.post(`/admin/announcements/${id}/${action}`),
-    onMutate: () => onSaved(""),
-    onSuccess: (_, { action }) =>
-      action === "delete"
-        ? saved("Announcement deleted.")
-        : action === "end"
-          ? saved("Ended. You can show it again from Ended.")
-          : saved("Announcement is showing now.", "showing"),
+    onSuccess: (_, { id, action }) => {
+      if (action === "end") {
+        saved("");
+        toast({
+          message: "Announcement ended. It's under Ended now.",
+          action: { label: "Undo", onClick: () => act.mutate({ id, action: "show" }) },
+        });
+      } else
+        saved(action === "delete" ? "Announcement deleted." : "Announcement is showing now.", action === "show" ? "showing" : undefined);
+    },
+    onError: (e) => toast({ message: errorMessage(e), kind: "error" }),
   });
   const create = (
     <Button onClick={() => setEditing("new")}>
       <Plus size={16} aria-hidden /> New announcement
     </Button>
   );
-  const rows = news.data || [];
+  const [query, setQuery] = useState("");
+  const rows = (news.data || []).filter(
+    (n) =>
+      !query.trim() ||
+      matches(
+        query,
+        n.title,
+        n.body,
+        NEWS_KINDS[n.kind].label,
+        places.find((p) => p.id === n.location_id)?.name,
+      ),
+  );
   const shown = rows.filter((n) => n.state === view);
   return (
     <section className="admin-section announcements-admin">
       <div className="announcements-bar">
-        <div className="filter-chips" role="group" aria-label="Filter announcements">
+        <div
+          className="filter-chips"
+          role="group"
+          aria-label="Filter announcements"
+        >
           {(Object.keys(STATES) as State[]).map((state) => (
-            <button key={state} aria-pressed={view === state} onClick={() => setView(state)}>
-              {STATES[state]} <span>{rows.filter((n) => n.state === state).length}</span>
+            <button
+              key={state}
+              aria-pressed={view === state}
+              onClick={() => setView(state)}
+            >
+              {STATES[state]}{" "}
+              <span>{rows.filter((n) => n.state === state).length}</span>
             </button>
           ))}
         </div>
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          label="Search announcements"
+          placeholder="Title, words or place"
+        />
         {create}
       </div>
       {act.isError && <StateBox error={act.error} />}
@@ -98,6 +142,8 @@ export function AdminAnnouncements({
         <StateBox error={news.error} retry={() => news.refetch()} />
       ) : news.isPending ? (
         <StateBox />
+      ) : !shown.length && query.trim() ? (
+        <NoMatches query={query} onClear={() => setQuery("")} />
       ) : !shown.length ? (
         <div className="reports-empty">
           <Megaphone size={26} aria-hidden />
@@ -108,14 +154,19 @@ export function AdminAnnouncements({
                 ? "Nothing is scheduled"
                 : "No ended announcements"}
           </strong>
-          {view === "showing" && <span>New announcements appear to everyone straight away.</span>}
+          {view === "showing" && (
+            <span>New announcements appear to everyone straight away.</span>
+          )}
         </div>
       ) : (
         shown.map((n) => {
           const kind = NEWS_KINDS[n.kind];
           const place = places.find((p) => p.id === n.location_id)?.name;
           return (
-            <article className="admin-report" key={n.id}>
+            <article
+              className={"admin-report" + (leaving === n.id && !act.isError ? " leaving" : "")}
+              key={n.id}
+            >
               <header>
                 <span className={"kind-badge " + n.kind}>
                   <kind.icon size={14} aria-hidden /> {kind.label}
@@ -126,11 +177,15 @@ export function AdminAnnouncements({
                       <Pin size={12} aria-hidden /> Pinned
                     </span>
                   )}
-                  <span className={"window-state " + n.state}>{STATES[n.state as State]}</span>
+                  <span className={"window-state " + n.state}>
+                    {STATES[n.state as State]}
+                  </span>
                 </span>
               </header>
               <div className="announcement-main">
-                {n.image_id && <img src={imageUrl(n.image_id)} alt="" loading="lazy" />}
+                {n.image_id && (
+                  <img src={imageUrl(n.image_id)} alt="" loading="lazy" />
+                )}
                 <div>
                   <h3>{n.title}</h3>
                   <EventTime item={n} />
@@ -166,17 +221,28 @@ export function AdminAnnouncements({
                       variant="destructive"
                       autoFocus
                       disabled={act.isPending}
-                      onClick={() => act.mutate({ id: n.id, action: "delete" })}
+                      onClick={() => {
+                        setLeaving(n.id);
+                        setTimeout(() => act.mutate({ id: n.id, action: "delete" }), 180);
+                      }}
                     >
                       Delete permanently
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setDeleting(null)}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setDeleting(null)}
+                    >
                       Keep it
                     </Button>
                   </>
                 ) : (
                   <>
-                    <Button size="sm" variant="outline" onClick={() => setEditing(n)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setEditing(n)}
+                    >
                       <Pencil size={14} aria-hidden /> Edit
                     </Button>
                     {n.state === "showing" ? (
@@ -276,12 +342,16 @@ function AnnouncementForm({
     [asking, setAsking] = useState(false);
   const { errors, form, check, clear } = useErrors();
   const opened = useRef(JSON.stringify([first, later, untilSet]));
-  const dirty = !!picked || JSON.stringify([v, later, untilSet]) !== opened.current;
+  const dirty =
+    !!picked || JSON.stringify([v, later, untilSet]) !== opened.current;
   const set = (change: Partial<typeof v>) => {
     setV((old) => ({ ...old, ...change }));
     clear(...Object.keys(change));
   };
-  useEffect(() => () => void (picked && URL.revokeObjectURL(picked.url)), [picked]);
+  useEffect(
+    () => () => void (picked && URL.revokeObjectURL(picked.url)),
+    [picked],
+  );
   useEffect(() => {
     // Closing the tab mid-way asks first, like closing the form does.
     if (!dirty) return;
@@ -309,7 +379,10 @@ function AnnouncementForm({
       if (picked) {
         // If saving fails after the upload, trying again does not upload twice.
         if (uploaded.current?.blob !== picked.blob)
-          uploaded.current = { blob: picked.blob, id: await uploadImage(picked.blob) };
+          uploaded.current = {
+            blob: picked.blob,
+            id: await uploadImage(picked.blob),
+          };
         image_id = uploaded.current.id;
       }
       const data = { ...body, image_id };
@@ -325,7 +398,9 @@ function AnnouncementForm({
     e.preventDefault();
     const now = campusTime();
     const event = v.kind === "event";
-    const over = v.event_ends || (v.event_starts && v.event_starts.slice(0, 10) + "T23:59");
+    const over =
+      v.event_ends ||
+      (v.event_starts && v.event_starts.slice(0, 10) + "T23:59");
     const ok = check({
       title: !body.title && "Add a title.",
       body: !body.body && "Add a message.",
@@ -335,19 +410,26 @@ function AnnouncementForm({
           ? "Choose when the event starts."
           : !item && over < now && "This event is already over."),
       event_ends:
-        event && v.event_ends && v.event_ends <= v.event_starts && "The event must end after it starts.",
+        event &&
+        v.event_ends &&
+        v.event_ends <= v.event_starts &&
+        "The event must end after it starts.",
       starts_at:
         later &&
         (!v.starts_at
           ? "Choose when to start showing it."
-          : v.starts_at <= now && v.starts_at !== first.starts_at && "Choose a time in the future."),
+          : v.starts_at <= now &&
+            v.starts_at !== first.starts_at &&
+            "Choose a time in the future."),
       ends_at:
         untilSet &&
         (!v.ends_at
           ? "Choose when to stop showing it."
           : later && v.ends_at <= v.starts_at
             ? "This must be after it starts showing."
-            : v.ends_at <= now && v.ends_at !== first.ends_at && "Choose a time in the future."),
+            : v.ends_at <= now &&
+              v.ends_at !== first.ends_at &&
+              "Choose a time in the future."),
     });
     if (ok) save.mutate();
     else setPreview(false);
@@ -408,7 +490,11 @@ function AnnouncementForm({
                 );
               })}
             </fieldset>
-            <Field label="Title" error={errors.title} count={[v.title.length, 120]}>
+            <Field
+              label="Title"
+              error={errors.title}
+              count={[v.title.length, 120]}
+            >
               {(props) => (
                 <input
                   {...props}
@@ -426,7 +512,11 @@ function AnnouncementForm({
                 />
               )}
             </Field>
-            <Field label="Message" error={errors.body} count={[v.body.length, 4000]}>
+            <Field
+              label="Message"
+              error={errors.body}
+              count={[v.body.length, 4000]}
+            >
               {(props) => (
                 <textarea
                   {...props}
@@ -439,7 +529,9 @@ function AnnouncementForm({
             </Field>
             <ImageField
               src={src}
-              onPick={(blob) => setPicked({ blob, url: URL.createObjectURL(blob) })}
+              onPick={(blob) =>
+                setPicked({ blob, url: URL.createObjectURL(blob) })
+              }
               onRemove={() => {
                 setPicked(null);
                 set({ image_id: null, image_alt: "" });
@@ -498,7 +590,11 @@ function AnnouncementForm({
                     <optgroup key={floor} label={floor}>
                       {places
                         .filter((p) => p.floor === floor)
-                        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+                        .sort((a, b) =>
+                          a.name.localeCompare(b.name, undefined, {
+                            numeric: true,
+                          }),
+                        )
                         .map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.name}
@@ -511,8 +607,8 @@ function AnnouncementForm({
             </Field>
             {v.kind === "service" && (
               <p className="news-hint">
-                <AlertTriangle size={15} aria-hidden /> This tells people but doesn't change routes.
-                Paths are closed in Reports.
+                <AlertTriangle size={15} aria-hidden /> This tells people but
+                doesn't change routes. Paths are closed in Reports.
               </p>
             )}
             <div className="news-timing">
@@ -563,7 +659,9 @@ function AnnouncementForm({
                 </Field>
               ) : (
                 v.kind === "event" && (
-                  <small>Events stop showing by themselves once they're over.</small>
+                  <small>
+                    Events stop showing by themselves once they're over.
+                  </small>
                 )
               )}
               <label className="check">
@@ -587,16 +685,32 @@ function AnnouncementForm({
             <>
               <span role="alert">Discard your changes?</span>
               {/* Keys stop React turning this button into the submit button mid-click. */}
-              <Button key="keep" type="button" variant="ghost" autoFocus onClick={() => setAsking(false)}>
+              <Button
+                key="keep"
+                type="button"
+                variant="ghost"
+                autoFocus
+                onClick={() => setAsking(false)}
+              >
                 Keep editing
               </Button>
-              <Button key="discard" type="button" variant="destructive" onClick={onClose}>
+              <Button
+                key="discard"
+                type="button"
+                variant="destructive"
+                onClick={onClose}
+              >
                 Discard
               </Button>
             </>
           ) : (
             <>
-              <Button key="preview" type="button" variant="outline" onClick={() => setPreview(!preview)}>
+              <Button
+                key="preview"
+                type="button"
+                variant="outline"
+                onClick={() => setPreview(!preview)}
+              >
                 {preview ? (
                   <>
                     <Pencil size={15} aria-hidden /> Back to editing

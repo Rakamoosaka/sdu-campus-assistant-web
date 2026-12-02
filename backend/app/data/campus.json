@@ -10,28 +10,6 @@
   ],
   "labels": [
     {
-      "text": "Bridge on floor 2",
-      "x": 535,
-      "y": 378,
-      "floors": [
-        1
-      ],
-      "size": 9,
-      "color": "#5d6a80",
-      "align": "middle"
-    },
-    {
-      "text": "Bridge",
-      "x": 558,
-      "y": 378,
-      "floors": [
-        2
-      ],
-      "size": 9,
-      "color": "#5d6a80",
-      "align": "middle"
-    },
-    {
       "text": "Block D",
       "x": 250,
       "y": 1400.2,

@@ -20,7 +20,6 @@ import {
   ChevronLeft,
   ArrowUp,
   ArrowDown,
-  Layers,
   Flag,
   ArrowLeft,
   SlidersHorizontal,
@@ -50,6 +49,7 @@ import {
 } from "./lib/api";
 import { useNews } from "./lib/news";
 import { Field, useErrors } from "./lib/form";
+import { useToast } from "./components/Toaster";
 import { NewsCard } from "./components/NewsCard";
 import floor0 from "../../assets/maps/floor-0-background.svg?url";
 import floor1 from "../../assets/maps/floor-1-background.svg?url";
@@ -80,10 +80,23 @@ export function StateBox({
 }) {
   return (
     <div
-      className={error ? "state-box error-box" : "state-box"}
+      className={error ? "state-box error-box" : "state-box" + (empty ? "" : " loading")}
       role={error ? "alert" : "status"}
     >
-      {error ? errorMessage(error) : empty || "Loading campus…"}
+      {error ? (
+        errorMessage(error)
+      ) : empty ? (
+        empty
+      ) : (
+        <>
+          <span className="sr-only">Loading campus…</span>
+          <span className="skeleton-lines" aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
+        </>
+      )}
       {retry && (
         <Button size="sm" variant="outline" onClick={retry}>
           Try again
@@ -253,6 +266,7 @@ export function MapWorkspace({
     queryFn: () => get<{ accessible_routes: boolean }>("/users/me/preferences"),
     enabled: !offline,
   });
+  const toast = useToast();
   const savePref = useMutation({
     mutationFn: (value: boolean) =>
       api.put("/users/me/preferences", { accessible_routes: value }),
@@ -260,10 +274,16 @@ export function MapWorkspace({
       await qc.invalidateQueries({ queryKey: ["preferences"] });
       setDraftAvoid(null);
     },
-    onSuccess: () => {
+    onSuccess: (_, avoid) => {
+      toast(
+        avoid
+          ? "Routes now avoid stairs and use lifts."
+          : "Routes can use stairs again.",
+      );
       if (route && selected !== null)
         planning.mutate({ start, destination: selected });
     },
+    onError: (e) => toast({ message: errorMessage(e), kind: "error" }),
   });
   const reportForm = useErrors();
   const reporting = useMutation({
@@ -349,6 +369,17 @@ export function MapWorkspace({
     () => (!offline && route?.segments.filter((s) => s.floor === floor)) || [],
     [route, floor, offline],
   );
+  // The route line draws itself from start to end, about 0.6 s per floor.
+  const drawTiming = useMemo(() => {
+    const lengths = floorSegments.map((s) => Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]));
+    const total = lengths.reduce((a, b) => a + b, 0) || 1;
+    let before = 0;
+    return lengths.map((length) => {
+      const timing = { delay: (before / total) * 0.6, duration: Math.max(0.05, (length / total) * 0.6) };
+      before += length;
+      return timing;
+    });
+  }, [floorSegments]);
   useEffect(() => {
     if ((!route || offline) && mapPlace?.has_position) {
       const timer = setTimeout(
@@ -407,6 +438,19 @@ export function MapWorkspace({
     setRouteError("");
     onSelect(id);
   }
+  // Fade the list's top and bottom edges only where more places are hidden.
+  function markEdges(el: HTMLElement) {
+    el.classList.toggle("more-above", el.scrollTop > 4);
+    el.classList.toggle("more-below", el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+  }
+  const listEdges = (el: HTMLDivElement | null) => {
+    if (!el) return;
+    markEdges(el);
+    const observer = new ResizeObserver(() => markEdges(el));
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  };
   function renderPlace(p: MapPlace) {
     const live = all.find((item) => item.id === p.id);
     if (!live) return null;
@@ -564,6 +608,18 @@ export function MapWorkspace({
             )}
           </>
         )}
+        {active && (
+          <circle
+            className="place-pulse"
+            cx={x}
+            cy={y}
+            r={geometry && "r" in geometry ? geometry.r : 14}
+            fill="none"
+            stroke="#2662df"
+            strokeWidth={3}
+            aria-hidden
+          />
+        )}
         {!!here.length && (
           <g className="news-marker" aria-hidden transform={`translate(${badgeX} ${badgeY})`}>
             <circle r={7.5} fill={service ? "#b45309" : "#172c59"} stroke="#fff" strokeWidth={2} />
@@ -641,7 +697,11 @@ export function MapWorkspace({
               <span>{debounced ? "SEARCH RESULTS" : "CAMPUS DIRECTORY"}</span>
               <span>{results.length} places</span>
             </div>
-            <div className="location-list">
+            <div
+              className="location-list"
+              ref={listEdges}
+              onScroll={(e) => markEdges(e.currentTarget)}
+            >
               {!offline && search.isFetching && debounced ? (
                 <StateBox />
               ) : !offline && search.isError && debounced ? (
@@ -672,20 +732,6 @@ export function MapWorkspace({
                   </button>
                 ))
               )}
-            </div>
-            <div className="panel-help">
-              <span className="help-symbol">✧</span>
-              <div>
-                <strong>A question about campus?</strong>
-                <p>Ask the assistant to point you in the right direction.</p>
-                {offline ? (
-                  <p>The assistant needs a connection.</p>
-                ) : (
-                  <Link to="/assistant">
-                    Meet your assistant <ArrowUpRight size={14} />
-                  </Link>
-                )}
-              </div>
             </div>
           </>
         )}
@@ -730,6 +776,8 @@ export function MapWorkspace({
                     onClick={() => onSave(selectedPlace)}
                   >
                     <Bookmark
+                      key={String(saved)}
+                      className={saved ? "bookmark-pop" : undefined}
                       size={16}
                       fill={saved ? "currentColor" : "none"}
                     />
@@ -946,11 +994,7 @@ export function MapWorkspace({
         aria-label="Interactive campus map"
       >
         <div className="map-topbar">
-          <div>
-            <h2>
-              Campus map <span className="map-status">SCHEMATIC</span>
-            </h2>
-          </div>
+          <h2 className="sr-only">Campus map</h2>
           <Button
             variant="outline"
             className="mobile-explore"
@@ -958,8 +1002,10 @@ export function MapWorkspace({
           >
             <Search size={16} /> {selectedPlace ? "Place details" : "Explore"}
           </Button>
-          <div className="floor-switch" aria-label="Select map floor">
-            <Layers size={17} />
+          <div className="floor-switch" role="group" aria-label="Select map floor">
+            <span className="floor-label" aria-hidden>
+              Floor
+            </span>
             {map.mapped_floors.map((f) => {
               const onRoute = routeLegs.some((leg) => leg.floor === f);
               return (
@@ -978,13 +1024,13 @@ export function MapWorkspace({
                   }
                   onClick={() => setFloor(f)}
                 >
-                  {`Floor ${f}`}
+                  <span className="sr-only">Floor </span>
+                  {f}
                   {onRoute && <span className="route-dot" aria-hidden />}
                 </button>
               );
             })}
           </div>
-          <div className="offline-map-control">{offlineControl}</div>
           {(offline || (sharedDestination && !selectedPlace)) && (
             <div className="map-notices">
               {offline && (
@@ -1136,6 +1182,8 @@ export function MapWorkspace({
                 aria-label={`Schematic floor ${floor}`}
               >
                 <image
+                  key={floor}
+                  className="floor-image"
                   href={FLOOR_BACKGROUNDS[floor] ?? floor1}
                   width={map.width}
                   height={map.height}
@@ -1198,13 +1246,22 @@ export function MapWorkspace({
                   />
                 )}
                 {floorSegments.map((segment, i) => (
-                  <g key={i} pointerEvents="none">
+                  <g
+                    key={`${route?.destination_location_id}-${route?.start_location_id}-${floor}-${i}`}
+                    pointerEvents="none"
+                    className="route-draw"
+                    style={{
+                      ["--draw-delay" as string]: `${drawTiming[i]?.delay ?? 0}s`,
+                      ["--draw-time" as string]: `${drawTiming[i]?.duration ?? 0.2}s`,
+                    }}
+                  >
                     <line
                       className="route-line"
                       x1={segment.from[0]}
                       y1={segment.from[1]}
                       x2={segment.to[0]}
                       y2={segment.to[1]}
+                      pathLength={1}
                       stroke="white"
                       strokeWidth={9}
                       strokeLinecap="round"
@@ -1214,6 +1271,8 @@ export function MapWorkspace({
                       y1={segment.from[1]}
                       x2={segment.to[0]}
                       y2={segment.to[1]}
+                      pathLength={segment.approximate_door ? undefined : 1}
+                      className={segment.approximate_door ? "route-door" : "route-main"}
                       stroke={segment.approximate_door ? "#af8330" : "#2563eb"}
                       strokeWidth={5}
                       strokeLinecap="round"
@@ -1349,8 +1408,9 @@ export function MapWorkspace({
               <Accessibility size={18} />
             </Button>
           )}
+          {offlineControl}
         </div>
-        <div className="map-legend">
+        <div className="map-legend" aria-label="Map key">
           <span>
             <i className="legend-room" />
             Classroom
@@ -1359,6 +1419,44 @@ export function MapWorkspace({
             <i className="legend-service" />
             Campus service
           </span>
+          <span>
+            <svg className="legend-icon" viewBox="-12 -12 24 24" aria-hidden>
+              <circle r={10.5} fill="#fff" stroke="#364e75" strokeWidth={1.7} />
+              <path d="M-6 4h4V0h4v-4h4.5" fill="none" stroke="#30476c" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Stairs
+          </span>
+          <span>
+            <svg className="legend-icon" viewBox="-12 -12 24 24" aria-hidden>
+              <circle r={10.5} fill="#fff" stroke="#364e75" strokeWidth={1.7} />
+              <text y={3.5} textAnchor="middle" fontSize={10} fontWeight={700} fill="#30476c">L</text>
+            </svg>
+            Lift
+          </span>
+          <span>
+            <svg className="legend-icon" viewBox="-12 -12 24 24" aria-hidden>
+              <circle r={10.5} fill="#fff" stroke="#364e75" strokeWidth={1.7} />
+              <text y={3.5} textAnchor="middle" fontSize={10} fontWeight={700} fill="#30476c">↗</text>
+            </svg>
+            Entrance
+          </span>
+          <span>
+            <i className="legend-exit" />
+            Exit
+          </span>
+          <span>
+            <i className="legend-bochka" />
+            Lecture hall (Bochka)
+          </span>
+          {features.announcements && !offline && !!news.data?.some((n) => n.location_id) && (
+            <span>
+              <svg className="legend-icon" viewBox="-9 -9 18 18" aria-hidden>
+                <circle r={7.5} fill="#172c59" stroke="#fff" strokeWidth={2} />
+                <text y={3.8} textAnchor="middle" fontSize={11} fontWeight={800} fill="#fff">i</text>
+              </svg>
+              Announcement
+            </span>
+          )}
           {showAccess && (
             <>
               <span>

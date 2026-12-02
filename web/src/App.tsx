@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   NavLink,
@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Flag,
   ChevronUp,
+  Search,
 } from "lucide-react";
 import { Auth } from "./Auth";
 import { MapWorkspace, StateBox } from "./MapWorkspace";
@@ -35,7 +36,9 @@ import { Button } from "./components/ui/button";
 import { OfflineMapControl } from "./components/MapActions";
 import { AccountMenu } from "./components/AccountMenu";
 import { features } from "./features";
+import { PlaceFinder, shortcutLabel, useFinderShortcut } from "./components/PlaceFinder";
 import { useNews } from "./lib/news";
+import { useToast } from "./components/Toaster";
 import {
   prepareOfflineShell,
   readSavedMap,
@@ -111,9 +114,12 @@ export default function App() {
     };
   }, [qc]);
   const [selected, setSelected] = useState<number | null>(null),
-    [toast, setToast] = useState(""),
     [authOverride, setAuthOverride] = useState(false),
-    [accountOpen, setAccountOpen] = useState(false);
+    [accountOpen, setAccountOpen] = useState(false),
+    [finding, setFinding] = useState(false);
+  const toast = useToast();
+  const openFinder = useCallback(() => setFinding(true), []);
+  useFinderShortcut(openFinder, true);
   const identity = useQuery({
     queryKey: ["identity"],
     queryFn: ({ signal }) =>
@@ -198,19 +204,33 @@ export default function App() {
       setPublicVisitor(false);
       navigate("/");
       setAuthOverride(false);
+      toast({ message: "You've signed out.", kind: "info" });
     },
-    onError: (e) => setToast(errorMessage(e)),
+    onError: (e) => toast({ message: errorMessage(e), kind: "error" }),
   });
   const saving = useMutation({
-    mutationFn: (p: Place) =>
-      favorites.data?.some((f) => f.id === p.id)
+    mutationFn: async (p: Place) => {
+      const removing = !!favorites.data?.some((f) => f.id === p.id);
+      await (removing
         ? api.delete(`/users/me/favorites/${p.id}`)
-        : api.post(`/users/me/favorites/${p.id}`),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["favorites"] });
-      setToast("Saved places updated.");
+        : api.post(`/users/me/favorites/${p.id}`));
+      return removing;
     },
-    onError: (e) => setToast(errorMessage(e)),
+    onSuccess: (removed, p) => {
+      qc.invalidateQueries({ queryKey: ["favorites"] });
+      toast(
+        removed
+          ? {
+              message: `${p.name} removed from saved places.`,
+              action: { label: "Undo", onClick: () => saving.mutate(p) },
+            }
+          : {
+              message: `${p.name} saved.`,
+              action: { label: "View saved", onClick: () => navigate("/saved") },
+            },
+      );
+    },
+    onError: (e) => toast({ message: errorMessage(e), kind: "error" }),
   });
   function openPlace(id: number, route?: PathResult) {
     setSelected(id);
@@ -287,6 +307,17 @@ export default function App() {
             <strong>ASSISTANT</strong>
           </span>
         </NavLink>
+        <button
+          type="button"
+          className="finder-trigger"
+          aria-label="Find a place"
+          aria-keyshortcuts={shortcutLabel.startsWith("⌘") ? "Meta+K" : "Control+K"}
+          onClick={() => setFinding(true)}
+        >
+          <Search size={16} aria-hidden />
+          <span>Find a place</span>
+          <kbd aria-hidden>{shortcutLabel}</kbd>
+        </button>
         <div className="nav-label">YOUR CAMPUS</div>
         <nav aria-label="Main navigation">
           {(offline ? links.slice(0, 2) : links).map(
@@ -297,7 +328,7 @@ export default function App() {
                 onClick={(event) => {
                   if (offline && to === "/assistant") {
                     event.preventDefault();
-                    setToast("The assistant needs a connection.");
+                    toast({ message: "The assistant needs a connection.", kind: "info" });
                   }
                 }}
               >
@@ -366,27 +397,45 @@ export default function App() {
       </aside>
       <main className="app-main">
         {!offline && (
-          <button
-            className="compact-identity"
-            aria-haspopup="dialog"
-            aria-expanded={accountOpen}
-            aria-label="Your account"
-            onClick={() => setAccountOpen(!accountOpen)}
-          >
+          <div className="compact-identity">
             <span>
               SDU <b>Campus Assistant</b>
             </span>
             <span>
-              <span>
-                <strong>
-                  {person.full_name || person.name || "Campus Visitor"}
-                </strong>
-                <small>{roleLabel(person.role)}</small>
-              </span>
-              <i className="avatar">{initials(person)}</i>
+              <button
+                type="button"
+                className="compact-search"
+                aria-label="Find a place"
+                onClick={() => setFinding(true)}
+              >
+                <Search size={19} aria-hidden />
+              </button>
+              <button
+                type="button"
+                className="compact-account"
+                aria-haspopup="dialog"
+                aria-expanded={accountOpen}
+                aria-label="Your account"
+                onClick={() => setAccountOpen(!accountOpen)}
+              >
+                <span>
+                  <strong>
+                    {person.full_name || person.name || "Campus Visitor"}
+                  </strong>
+                  <small>{roleLabel(person.role)}</small>
+                </span>
+                <i className="avatar">{initials(person)}</i>
+              </button>
             </span>
-          </button>
+          </div>
         )}
+        <PlaceFinder
+          open={finding}
+          onOpenChange={setFinding}
+          places={currentPlaces || []}
+          favorites={offline ? [] : favorites.data || []}
+          onPick={(id) => openPlace(id)}
+        />
         {!offline && accountOpen && (
           <AccountMenu
             person={person}
@@ -528,17 +577,6 @@ export default function App() {
           </Routes>
         )}
       </main>
-      {toast && (
-        <div className="toast" role="status">
-          <span>{toast}</span>
-          <button
-            aria-label="Dismiss notification"
-            onClick={() => setToast("")}
-          >
-            ×
-          </button>
-        </div>
-      )}
     </div>
   );
 }

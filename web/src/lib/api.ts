@@ -77,6 +77,7 @@ export interface Person {
   full_name?: string;
   name?: string;
   sdu_id?: string;
+  email?: string;
   role: "guest" | "student" | "teacher" | "admin";
 }
 export interface Place {

@@ -295,3 +295,24 @@ def test_auto_login_opens_the_demo_admin_only_when_switched_on(api_client, monke
     assert c.get('/users/me',headers={'Authorization':'Bearer wrong'}).status_code==401
     monkeypatch.setattr(m,'AUTO_LOGIN','999999999')
     assert c.get('/users/me').status_code==401
+
+
+def test_demo_data_fills_every_page_once_and_only_when_asked(api_client, monkeypatch):
+    c = api_client
+    assert c.get('/announcements').json() == []
+    monkeypatch.setattr(m, 'DEMO_DATA', True)
+    m.seed_database(); m.seed_database()
+    news = c.get('/announcements').json()
+    assert len(news) == 6 and news[0]['pinned'] and sum(1 for n in news if n['image_id']) == 3
+    assert all(c.get(f"/announcement-images/{n['image_id']}").status_code == 200 for n in news if n['image_id'])
+    admin = login(c, '240000002')
+    states = [n['state'] for n in c.get('/admin/announcements', headers=admin).json()]
+    assert states.count('scheduled') == 1 and states.count('expired') == 1
+    reports = c.get('/admin/reports', headers=admin).json()
+    assert len(reports) == 11 and {r['status'] for r in reports} == {'new', 'reviewing', 'resolved', 'rejected', 'withdrawn'}
+    assert len(c.get('/admin/path-status', headers=admin).json()) == 2
+    mine = c.get('/reports/me', headers=admin).json()
+    assert len(mine) == 3 and any(r['reporter_unread'] for r in mine)
+    assert len(c.get('/students/me/timetable', headers=admin).json()) == 10
+    assert len(c.get('/users/me/favorites', headers=admin).json()) == 4
+    assert c.get('/admin/analytics/popular-searches', headers=admin).json()[0]['query'] == 'library'

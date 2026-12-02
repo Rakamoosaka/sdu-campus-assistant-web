@@ -526,10 +526,8 @@ def build_h_wing(L):
     sx, sy = centroid(H_WING_STAIRS)
     for f in served:
         L.shape(f, 'plate', H_WING)
-        if f == 1:  # keep the wing distinct from the hall, and show the bridge overhead
+        if f == 1:  # keep the wing distinct from the hall
             L.shape(1, 'room', H_WING)
-            L.shape(1, 'void', H_BRIDGE, outline_only=True)
-            L.label('Bridge on floor 2', 535, 98, (1,), size=9, color='#5d6a80', align='middle')
         L.shape(f, 'stairs', H_WING_STAIRS)
         if f < 3:
             L.shape(f, 'circle_room', [(640, 42)], r=13)
@@ -567,7 +565,6 @@ def build_h_wing(L):
     L.shape(2, 'plate', rect(526, 41, 552, 72))
     bridge = [L.spine2[77], L.node('f2_stair_h_hall', 539, 77, 2), L.node('f2_h_bridge', 580, 77, 2), 'f2_h_wing_stair']
     L.chain(bridge)
-    L.label('Bridge', 558, 98, (2,), size=9, color='#5d6a80', align='middle')
     lower = L.node('f1_stair_h_hall', 539, 73, 1)
     L.edge(L.spine1[72], lower)
     L.edge(lower, 'f2_stair_h_hall', 'stairs', 'Block H hall staircase')

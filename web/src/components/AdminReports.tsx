@@ -7,10 +7,15 @@ import {
   Construction,
   Link2,
   MapPin,
-  MessageSquareText,
+  MoreHorizontal,
+  Pencil,
   RotateCcw,
 } from "lucide-react";
+import * as Popover from "@radix-ui/react-popover";
 import { Button } from "./ui/button";
+import { reportTitle } from "./MyReportCard";
+import { useToast } from "./Toaster";
+import { matches, NoMatches, SearchField } from "./SearchField";
 import { DateTimePicker } from "./ui/datetime";
 import { Field } from "../lib/form";
 import { campusTime, toCampusIso } from "../lib/dates";
@@ -39,7 +44,7 @@ const problemKey = (r: Report) =>
     : `place:${r.location_id}`;
 
 export function AdminReports({
-  reports,
+  reports: allReports,
   closures,
   places,
   onFix,
@@ -52,6 +57,7 @@ export function AdminReports({
   onSaved: (message: string) => void;
 }) {
   const qc = useQueryClient();
+  const toast = useToast();
   const [view, setView] = useState("todo"),
     [replying, setReplying] = useState<number | null>(null),
     [reply, setReply] = useState(""),
@@ -71,11 +77,32 @@ export function AdminReports({
   });
   // Problems are shown on the card that was acted on.
   const [acting, setActing] = useState<number | null>(null);
-  function run(message: string, calls: (() => Promise<unknown>)[], report: number | null = null) {
+  function run(
+    message: string,
+    calls: (() => Promise<unknown>)[],
+    report: number | null = null,
+  ) {
     setActing(report);
     act.mutate(calls, { onSuccess: () => onSaved(message) });
   }
 
+  const [query, setQuery] = useState("");
+  // Everything below works on the reports that match the search.
+  const reports = query.trim()
+    ? allReports.filter((r) =>
+        matches(
+          query,
+          reportTitle(r),
+          r.location_name,
+          r.connection_label,
+          r.message,
+          r.resolution_note,
+          reporter(r.author),
+          `#${r.id}`,
+          r.kind === "path" ? "blocked path" : "wrong details",
+        ),
+      )
+    : allReports;
   const open = reports.filter((r) => OPEN.includes(r.status));
   const groups: Report[][] = [];
   for (const r of [...open].reverse()) {
@@ -142,11 +169,32 @@ export function AdminReports({
                 size="sm"
                 variant="outline"
                 disabled={act.isPending}
-                onClick={() =>
-                  run("Path reopened. Routes can use it again.", [
-                    () => api.delete(`/admin/path-status/${c.id}`),
-                  ])
-                }
+                onClick={() => {
+                  setActing(null);
+                  act.mutate([() => api.delete(`/admin/path-status/${c.id}`)], {
+                    onSuccess: () =>
+                      toast({
+                        message: "Path reopened. Routes can use it again.",
+                        action: {
+                          label: "Undo",
+                          onClick: () =>
+                            act.mutate(
+                              [
+                                () =>
+                                  api.post("/admin/path-status", {
+                                    edge_a: c.edge_a,
+                                    edge_b: c.edge_b,
+                                    state: c.state,
+                                    note: c.note,
+                                    reopens_at: c.reopens_at,
+                                  }),
+                              ],
+                              { onSuccess: () => toast("Path closed again.") },
+                            ),
+                        },
+                      }),
+                  });
+                }}
               >
                 <RotateCcw size={14} /> Reopen now
               </Button>
@@ -155,36 +203,44 @@ export function AdminReports({
         </div>
       )}
 
-      <div className="filter-chips" role="group" aria-label="Filter reports">
-        {views.map(([value, label]) => (
-          <button
-            key={value}
-            aria-pressed={view === value}
-            onClick={() => setView(value)}
-          >
-            {label} <span>{counts[value]}</span>
-          </button>
-        ))}
+      <div className="list-tools">
+        <div className="filter-chips" role="group" aria-label="Filter reports">
+          {views.map(([value, label]) => (
+            <button
+              key={value}
+              aria-pressed={view === value}
+              onClick={() => setView(value)}
+            >
+              {label} <span>{counts[value]}</span>
+            </button>
+          ))}
+        </div>
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          label="Search reports"
+          placeholder="Place, words, SDU ID or #number"
+        />
       </div>
       {act.isError && acting === null && <StateBox error={act.error} />}
 
       {view === "todo" ? (
-        !open.length ? (
+        !open.length && query.trim() ? (
+          <NoMatches query={query} onClear={() => setQuery("")} />
+        ) : !open.length ? (
           <div className="reports-empty">
             <CheckCircle2 size={28} />
             <strong>Nothing to do</strong>
-            <span>New reports from students and visitors will appear here.</span>
+            <span>
+              New reports from students and visitors will appear here.
+            </span>
           </div>
         ) : (
           groups.flatMap((group) =>
             group.map((r) => {
-              const key = problemKey(r);
               const isPath = r.kind === "path";
               const place = places.find((p) => p.id === r.location_id);
               const others = group.filter((o) => o.id !== r.id);
-              const alsoResolves = others.length
-                ? ` Also resolves the ${others.length === 1 ? "other report" : `${others.length} other reports`} about this ${isPath ? "path" : "place"}.`
-                : "";
               const answer = (status: string, note: string) => [
                 () =>
                   api.put(`/admin/reports/${r.id}`, {
@@ -192,14 +248,15 @@ export function AdminReports({
                     resolution_note: note,
                   }),
               ];
+              const told =
+                group.length === 1
+                  ? "the reporter was told."
+                  : `all ${group.length} reporters were told.`;
               const closePath = (state: string) =>
                 run(
                   (state === "closed"
                     ? "Path closed. Routes now go around it, and "
-                    : "Path marked not step-free, and ") +
-                    (group.length === 1
-                      ? "the reporter was told."
-                      : `all ${group.length} reporters were told.`),
+                    : "Path marked not step-free, and ") + told,
                   [
                     () =>
                       api.post("/admin/path-status", {
@@ -216,119 +273,93 @@ export function AdminReports({
               const reviewing = r.status === "reviewing";
               return (
                 <article
-                  className={"admin-report" + (others.length ? " related" : "")}
+                  className={
+                    "admin-report compact-admin" +
+                    (others.length ? " related" : "")
+                  }
                   key={r.id}
-                  data-problem={key}
+                  data-problem={problemKey(r)}
                 >
                   <header>
-                    <span className={"kind-badge " + r.kind}>
-                      {isPath ? <Construction size={14} /> : <MapPin size={14} />}
-                      {isPath ? "Blocked path" : "Wrong place information"}
+                    <span className={"report-card-icon " + r.kind} aria-hidden>
+                      {isPath ? (
+                        <Construction size={17} />
+                      ) : (
+                        <MapPin size={17} />
+                      )}
                     </span>
-                    <span className={"report-status " + (reviewing ? "reviewing" : "new")}>
+                    <div className="report-card-title">
+                      <h3>{reportTitle(r)}</h3>
+                      <small>
+                        {isPath &&
+                          r.connection_label &&
+                          `${r.connection_label} · `}
+                        {reporter(r.author)} · {ago(r.created_at)} · #{r.id}
+                      </small>
+                    </div>
+                    <span
+                      className={
+                        "report-status " + (reviewing ? "reviewing" : "new")
+                      }
+                    >
                       {reviewing ? "Under review" : "New"}
                     </span>
+                    <ReportMenu
+                      items={[
+                        ...(!reviewing
+                          ? [
+                              {
+                                label: "Mark as under review",
+                                onSelect: () =>
+                                  run(
+                                    "Marked as under review. The reporter can see it.",
+                                    answer("reviewing", r.resolution_note),
+                                    r.id,
+                                  ),
+                              },
+                            ]
+                          : []),
+                        {
+                          label: "Reply or decline…",
+                          onSelect: () => {
+                            setReplying(r.id);
+                            setReply("");
+                          },
+                        },
+                      ]}
+                    />
                   </header>
-                  <h3>
-                    {(isPath ? r.connection_label : r.location_name) || "Campus"}
-                  </h3>
-                  <p className="group-meta">
-                    <Clock size={13} /> {reporter(r.author)} · {ago(r.created_at)}{" "}
-                    · #{r.id}
-                    {r.route && ` · on the route ${r.route}`}
-                  </p>
-                  <blockquote className="report-message">
-                    <MessageSquareText size={15} />
-                    <q>{r.message}</q>
-                  </blockquote>
-                  {!!others.length && (
-                    <p className="report-related">
-                      <Link2 size={13} /> Same {isPath ? "path" : "place"} also
-                      reported in {others.map((o) => `#${o.id}`).join(", ")}
-                    </p>
-                  )}
-                  {act.isError && acting === r.id && (
-                    <div role="alert" className="error-box">
-                      {errorMessage(act.error)}
-                    </div>
-                  )}
-                  <div className="report-decide">
-                    <span className="decide-label">What do you want to do?</span>
-                    {isPath ? (
-                      <div className="decide-options">
-                        <button
-                          className="decide-option primary"
-                          disabled={act.isPending}
-                          onClick={() => closePath("closed")}
-                        >
-                          <strong>Close this path</strong>
-                          <span>Every route goes around it.{alsoResolves}</span>
-                        </button>
-                        <button
-                          className="decide-option"
-                          disabled={act.isPending}
-                          onClick={() => closePath("not_step_free")}
-                        >
-                          <strong>Mark not step-free</strong>
-                          <span>
-                            Only routes that avoid stairs go around it.
-                            {alsoResolves}
-                          </span>
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="decide-options">
-                        <button
-                          className="decide-option primary"
-                          disabled={act.isPending || !place}
-                          onClick={() => place && onFix(r, place)}
-                        >
-                          <strong>Fix the details</strong>
-                          <span>
-                            Opens {r.location_name}. Saving resolves this
-                            report.{alsoResolves}
-                          </span>
-                        </button>
+                  <div className="admin-report-body">
+                    <p className="report-said">“{r.message}”</p>
+                    {r.route && (
+                      <small className="muted">On the route {r.route}</small>
+                    )}
+                    {!!others.length && (
+                      <p className="report-related">
+                        <Link2 size={13} aria-hidden /> Also reported in{" "}
+                        {others.map((o) => `#${o.id}`).join(", ")}. Acting here
+                        answers all of them.
+                      </p>
+                    )}
+                    {act.isError && acting === r.id && (
+                      <div role="alert" className="error-box">
+                        {errorMessage(act.error)}
                       </div>
                     )}
-                    {isPath &&
-                      (timing === r.id ? (
-                        <Field
-                          className="reopen-field"
-                          label="Reopen automatically on"
-                          hint="Almaty time. Leave it empty to reopen it yourself."
-                        >
+                    {replying === r.id ? (
+                      <div className="reply-box">
+                        <Field label="Message to the reporter">
                           {(props) => (
-                            <DateTimePicker
+                            <textarea
                               {...props}
-                              value={reopenAt}
-                              min={campusTime()}
-                              onChange={setReopenAt}
+                              autoFocus
+                              maxLength={1000}
+                              value={reply}
+                              placeholder="e.g. We checked, and the hours shown are correct."
+                              onChange={(e) => setReply(e.target.value)}
                             />
                           )}
                         </Field>
-                      ) : (
-                        <button
-                          className="link-button"
-                          onClick={() => {
-                            setTiming(r.id);
-                            setReopenAt("");
-                          }}
-                        >
-                          + Reopen it automatically at a set time
-                        </button>
-                      ))}
-                    {replying === r.id ? (
-                      <div className="reply-box">
-                        <label>
-                          Message to the reporter
-                          <textarea
-                            maxLength={1000}
-                            value={reply}
-                            placeholder="e.g. We checked, and the hours shown are correct."
-                            onChange={(e) => setReply(e.target.value)}
-                          />
-                        </label>
                         <div className="row-actions start">
                           <Button
                             size="sm"
@@ -368,32 +399,64 @@ export function AdminReports({
                         </div>
                       </div>
                     ) : (
-                      <div className="secondary-actions">
-                        {!reviewing && (
-                          <button
-                            className="link-button"
-                            disabled={act.isPending}
-                            onClick={() =>
-                              run(
-                                "Marked as under review. The reporter can see it.",
-                                answer("reviewing", r.resolution_note),
-                                r.id,
-                              )
-                            }
+                      <div className="admin-report-actions">
+                        {isPath ? (
+                          <>
+                            <Button
+                              size="sm"
+                              disabled={act.isPending}
+                              title="Every route goes around it"
+                              onClick={() => closePath("closed")}
+                            >
+                              <Ban size={14} aria-hidden /> Close path
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={act.isPending}
+                              title="Only routes that avoid stairs go around it"
+                              onClick={() => closePath("not_step_free")}
+                            >
+                              Mark not step-free
+                            </Button>
+                            {timing !== r.id && (
+                              <button
+                                className="link-button"
+                                onClick={() => {
+                                  setTiming(r.id);
+                                  setReopenAt("");
+                                }}
+                              >
+                                Reopen automatically…
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <Button
+                            size="sm"
+                            disabled={act.isPending || !place}
+                            onClick={() => place && onFix(r, place)}
                           >
-                            Mark as under review
-                          </button>
+                            <Pencil size={14} aria-hidden /> Fix the details
+                          </Button>
                         )}
-                        <button
-                          className="link-button"
-                          onClick={() => {
-                            setReplying(r.id);
-                            setReply("");
-                          }}
-                        >
-                          Reply or decline…
-                        </button>
                       </div>
+                    )}
+                    {isPath && timing === r.id && replying !== r.id && (
+                      <Field
+                        className="reopen-field"
+                        label="Reopen automatically on"
+                        hint="Almaty time. Then choose Close path or Mark not step-free."
+                      >
+                        {(props) => (
+                          <DateTimePicker
+                            {...props}
+                            value={reopenAt}
+                            min={campusTime()}
+                            onChange={setReopenAt}
+                          />
+                        )}
+                      </Field>
                     )}
                   </div>
                 </article>
@@ -406,6 +469,8 @@ export function AdminReports({
           const shown = reports.filter(
             (r) => view === "all" || r.status === view,
           );
+          if (!shown.length && query.trim())
+            return <NoMatches query={query} onClear={() => setQuery("")} />;
           if (!shown.length)
             return (
               <div className="reports-empty">
@@ -413,50 +478,100 @@ export function AdminReports({
               </div>
             );
           return shown.map((r) => (
-            <article className="admin-report done" key={r.id}>
+            <article className="admin-report compact-admin done" key={r.id}>
               <header>
-                <span className={"kind-badge " + r.kind}>
-                  {r.kind === "path" ? <Construction size={14} /> : <MapPin size={14} />}
-                  {r.kind === "path" ? "Blocked path" : "Wrong place information"}
+                <span className={"report-card-icon " + r.kind} aria-hidden>
+                  {r.kind === "path" ? (
+                    <Construction size={17} />
+                  ) : (
+                    <MapPin size={17} />
+                  )}
                 </span>
+                <div className="report-card-title">
+                  <h3>{reportTitle(r)}</h3>
+                  <small>
+                    {r.kind === "path" &&
+                      r.connection_label &&
+                      `${r.connection_label} · `}
+                    {reporter(r.author)} · {localTime(r.created_at)} · #{r.id}
+                  </small>
+                </div>
                 <span className={"report-status " + r.status}>
-                  {r.status === "rejected" ? "Declined" : reportStatusLabel(r.status)}
+                  {r.status === "rejected"
+                    ? "Declined"
+                    : reportStatusLabel(r.status)}
                 </span>
               </header>
-              <h3>
-                {(r.kind === "path" ? r.connection_label : r.location_name) || "Campus"}
-              </h3>
-              <ul className="report-quotes">
-                <li>
-                  <MessageSquareText size={14} />
-                  <div>
-                    <q>{r.message}</q>
-                    <small>
-                      {reporter(r.author)} · {localTime(r.created_at)} · #{r.id}
-                    </small>
-                  </div>
-                </li>
-              </ul>
-              {r.resolution_note && (
-                <p className="report-note">
-                  <strong>Your answer:</strong> {r.resolution_note}
-                </p>
-              )}
-              {r.status === "withdrawn" && (
-                <p className="muted text-xs">The reporter withdrew this report.</p>
-              )}
-              {r.path_status && (
-                <p className="muted text-xs">
-                  {r.path_status.state === "closed"
-                    ? "This path is closed right now."
-                    : "This path is marked not step-free right now."}{" "}
-                  Reopen it from “Closed paths right now” above.
-                </p>
-              )}
+              <div className="admin-report-body">
+                {r.resolution_note && (
+                  <p className="report-reply-line">
+                    <span>Your answer:</span> {r.resolution_note}
+                  </p>
+                )}
+                <p className="report-said">“{r.message}”</p>
+                {r.status === "withdrawn" && (
+                  <small className="muted">
+                    The reporter withdrew this report.
+                  </small>
+                )}
+                {r.path_status && (
+                  <small className="muted">
+                    {r.path_status.state === "closed"
+                      ? "Closed right now."
+                      : "Not step-free right now."}{" "}
+                    Reopen it under “Closed paths right now”.
+                  </small>
+                )}
+              </div>
             </article>
           ));
         })()
       )}
     </section>
+  );
+}
+
+/** The less common actions on a report, kept out of the way. */
+function ReportMenu({
+  items,
+}: {
+  items: { label: string; onSelect: () => void }[];
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger asChild>
+        <button
+          type="button"
+          className="icon-button report-more-button"
+          aria-label="More actions"
+        >
+          <MoreHorizontal size={18} aria-hidden />
+        </button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          className="menu-popover neutral"
+          align="end"
+          sideOffset={4}
+          role="menu"
+        >
+          {items.map((item, i) => (
+            <button
+              type="button"
+              role="menuitem"
+              key={item.label}
+              autoFocus={i === 0}
+              onClick={() => {
+                setOpen(false);
+                item.onSelect();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

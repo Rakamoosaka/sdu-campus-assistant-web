@@ -199,7 +199,7 @@ test("administrator edits persist and public details reflect the database", asyn
   await page.getByLabel("Opening hours").fill("Sample: 09:00–17:00");
   await expect(page.getByLabel("X")).toHaveCount(0);
   await page.getByRole("button", { name: "Save details" }).click();
-  await expect(page.getByText("Changes saved to the database.")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Library saved." })).toBeVisible();
   await page.reload();
   await page
     .getByRole("textbox", { name: "Filter admin locations" })
@@ -329,11 +329,11 @@ test("a portal PDF becomes a weekly timetable with directions", async ({ page, c
   await expect(page.locator(".week-class")).toHaveCount(5);
   await expect(page.getByText("2026-2027 1 term")).toBeVisible();
 
-  await page.getByRole("button", { name: /^CSS 280, Saturday/ }).click();
+  await page.getByRole("button", { name: /^CSS 280, (lecture, |practice, )?Saturday/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Online · VR 74");
   await expect(page.getByRole("dialog").getByRole("button", { name: "Get directions" })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: /^INF 321, Friday/ }).click();
+  await page.getByRole("button", { name: /^INF 321, (lecture, |practice, )?Friday/ }).click();
   await expect(page.getByRole("dialog")).toContainText("not on the map yet");
   page.on("dialog", (dialog) => dialog.accept());
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
@@ -350,7 +350,7 @@ test("a portal PDF becomes a weekly timetable with directions", async ({ page, c
   await page.getByLabel("Room").fill("I 301");
   await page.getByRole("button", { name: "Save class" }).click();
   // Directions start from the class before it that day.
-  await page.getByRole("button", { name: /^ENG 101, Thursday/ }).click();
+  await page.getByRole("button", { name: /^ENG 101, (lecture, |practice, )?Thursday/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Get directions" }).click();
   const bar = page.getByRole("navigation", { name: "Route floors" });
   await expect(bar).toContainText("From G103");
@@ -545,7 +545,7 @@ test("a shared room opens for a new mobile visitor and an invalid link offers se
   const url = await page.getByLabel("Destination link").inputValue();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copy link" }).click();
-  await expect(page.getByRole("status")).toHaveText("Link copied");
+  await expect(page.getByRole("status").filter({ hasText: "Link copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
 
   const visitor = await browser.newPage({
@@ -739,7 +739,7 @@ test("blocked path report is tracked and resolved by an administrator", async ({
   const row = page
     .locator(".admin-report")
     .filter({ hasText: "corridor closed for repairs" });
-  await row.getByRole("button", { name: /Close this path/ }).click();
+  await row.getByRole("button", { name: "Close path" }).click();
   await expect(page.getByText(/Path closed\. Routes now go around it/)).toBeVisible();
   await expect(row).toHaveCount(0);
   await expect(page.locator(".closed-path")).toHaveCount(1);
@@ -942,8 +942,9 @@ test("administrator fixes a reported location in one step; reporter can withdraw
   const mistake = page
     .locator(".report-card")
     .filter({ hasText: "sent by mistake" });
+  await mistake.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Withdraw report" }).click();
   await mistake.getByRole("button", { name: "Withdraw", exact: true }).click();
-  await mistake.getByRole("button", { name: "Withdraw report" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Report withdrawn" })).toBeVisible();
   // Withdrawn reports leave the default view and sit under their own filter.
   await expect(mistake).toHaveCount(0);
@@ -1017,10 +1018,11 @@ test("same-place reports get their own cards and are declined one by one", async
     .locator(".admin-report")
     .filter({ hasText: "moved upstairs" });
   await expect(cards).toHaveCount(2);
-  await expect(cards.first()).toContainText("also reported in #");
+  await expect(cards.first()).toContainText("Also reported in #");
   for (const who of ["240103051", "240103052"]) {
     const card = cards.filter({ hasText: who }).first();
-    await card.getByRole("button", { name: "Reply or decline…" }).click();
+    await card.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: "Reply or decline…" }).click();
     await card
       .getByLabel("Message to the reporter")
       .fill("We checked: it is still on the first floor.");
@@ -1140,4 +1142,129 @@ test("forms explain what is missing and server problems are readable", async ({ 
   await dialog.getByLabel("Ends").click();
   await page.keyboard.press("Escape");
   await expect(dialog.getByLabel("Course")).toBeVisible();
+});
+test("admins can search reports, announcements and accounts", async ({ page }) => {
+  await login(page, "240000002");
+  await page.getByRole("link", { name: "Administration", exact: true }).click();
+  await page.getByRole("button", { name: "Roles", exact: true }).click();
+  const accounts = page.getByRole("searchbox", { name: "Search accounts" });
+  await accounts.fill("2401030");
+  await expect(page.locator(".admin-list-row")).toHaveCount(5);
+  await accounts.fill("campus admin");
+  await expect(page.locator(".admin-list-row")).toHaveCount(1);
+  await accounts.fill("nobody here");
+  await expect(page.getByText("Nothing matches “nobody here”")).toBeVisible();
+  await page.getByRole("button", { name: "Clear the search" }).click();
+  await expect(accounts).toHaveValue("");
+  // Other tests register accounts too, so count at least the seven seeded ones.
+  expect(await page.locator(".admin-list-row").count()).toBeGreaterThanOrEqual(7);
+
+  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  for (const title of ["Browser test: search one", "Browser test: search two"]) {
+    await page.getByRole("button", { name: "New announcement" }).click();
+    await page.getByRole("dialog").getByLabel("Title").fill(title);
+    await page.getByRole("dialog").getByLabel("Message").fill(`About ${title.endsWith("one") ? "the canteen" : "printing"}.`);
+    await page.getByRole("dialog").getByRole("button", { name: "Publish" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  const posts = page.getByRole("searchbox", { name: "Search announcements" });
+  await posts.fill("printing");
+  await expect(page.locator(".admin-report")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /^Showing/ })).toContainText("1");
+  await posts.press("Escape");
+  await expect(posts).toHaveValue("");
+
+  await page.getByRole("button", { name: "Reports", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search reports" }).fill("#999");
+  await expect(page.getByText("Nothing matches “#999”")).toBeVisible();
+});
+test("a place can be found from any page with the side menu or Ctrl+K", async ({ page }) => {
+  await login(page, "240103049");
+  await page.getByRole("link", { name: /My reports/ }).click();
+  await page.keyboard.press("ControlOrMeta+k");
+  const finder = page.getByRole("dialog", { name: "Find a place" });
+  await expect(finder.getByRole("group", { name: "Popular" })).toContainText("Library");
+  const input = finder.getByRole("combobox", { name: "Find a place" });
+  await input.fill("d20");
+  await expect(finder.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+  await input.fill("D201");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/map$/);
+  await expect(page.locator(".location-details h3")).toHaveText("D201");
+  // From the side menu, the place just opened comes first.
+  await page.getByRole("link", { name: "Timetable" }).click();
+  await page.locator(".finder-trigger").click();
+  await expect(finder.getByRole("group", { name: "Recent" })).toContainText("D201");
+  await input.fill("nothing like this");
+  await expect(finder).toContainText("No places match");
+  await page.keyboard.press("Escape");
+  await expect(finder).toHaveCount(0);
+  // On a phone the search sits in the top bar.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.locator(".compact-search").click();
+  await input.fill("library");
+  await finder.getByRole("option", { name: /Library/ }).first().click();
+  await expect(page.locator(".location-details h3")).toHaveText(/Library/);
+});
+test("readers can search announcements and their own reports", async ({ page }) => {
+  await login(page, "240000002");
+  await page.getByRole("link", { name: "Administration", exact: true }).click();
+  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  for (const title of ["Browser test: lift repair", "Browser test: quiz night"]) {
+    await page.getByRole("button", { name: "New announcement" }).click();
+    await page.getByRole("dialog").getByLabel("Title").fill(title);
+    await page.getByRole("dialog").getByLabel("Message").fill("Details follow.");
+    await page.getByRole("dialog").getByRole("button", { name: "Publish" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  await page.getByRole("link", { name: /^Announcements/ }).click();
+  await expect(page.getByRole("heading", { name: "Announcements" })).toBeVisible();
+  const news = page.getByRole("searchbox", { name: "Search announcements" });
+  await news.fill("quiz");
+  await expect(page.locator(".news-card")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /^All/ })).toContainText("1");
+  await news.fill("no such thing");
+  await expect(page.getByText("Nothing matches “no such thing”")).toBeVisible();
+
+  await page.goto("/map");
+  await search(page, "Canteen");
+  await page.getByRole("button", { name: "Report a problem" }).click();
+  await page.getByRole("dialog").getByLabel("What's wrong?").fill("Browser test: search my reports");
+  await page.getByRole("dialog").getByRole("button", { name: "Submit report" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "My reports" }).click();
+  const mine = page.getByRole("searchbox", { name: "Search your reports" });
+  await mine.fill("search my reports");
+  await expect(page.locator(".report-card")).toHaveCount(1);
+  await mine.fill("zzz");
+  await expect(page.getByText("Nothing matches “zzz”")).toBeVisible();
+  await page.getByRole("button", { name: "Clear the search" }).click();
+  await expect(mine).toHaveValue("");
+});
+test("actions confirm themselves with a toast, and some can be undone", async ({ page }) => {
+  await login(page, "240000002");
+  // Saving a place, then undoing the removal.
+  await search(page, "Library");
+  await page.getByRole("button", { name: /^Save place/ }).click();
+  const toasts = page.getByRole("list", { name: "Notifications" });
+  await expect(toasts).toContainText("Library saved.");
+  await page.getByRole("button", { name: /^Remove saved/ }).click();
+  await expect(toasts).toContainText("Library removed from saved places.");
+  await toasts.getByRole("button", { name: "Undo" }).click();
+  await expect(toasts).toContainText("Library saved.");
+  await expect(page.getByRole("button", { name: /^Remove saved/ })).toBeVisible();
+  // A role change says what happened and can be undone.
+  await page.getByRole("link", { name: "Administration", exact: true }).click();
+  await page.getByRole("button", { name: "Roles", exact: true }).click();
+  await page.getByRole("combobox", { name: "Omar role" }).selectOption("teacher");
+  await expect(toasts).toContainText("Omar is now a teacher.");
+  await toasts.getByRole("button", { name: "Undo" }).click();
+  await expect(toasts).toContainText("Omar is a student again.");
+  await expect(page.getByRole("combobox", { name: "Omar role" })).toHaveValue("student");
+  // Failures stay until closed.
+  await page.route("**/api/admin/users/*/roles", (route) => route.fulfill({ status: 500, body: "{}" }));
+  await page.getByRole("combobox", { name: "Omar role" }).selectOption("admin");
+  const failure = toasts.getByRole("alert");
+  await expect(failure).toContainText("The campus server had a problem.");
+  await failure.getByRole("button", { name: "Dismiss" }).click();
+  await expect(failure).toHaveCount(0);
 });

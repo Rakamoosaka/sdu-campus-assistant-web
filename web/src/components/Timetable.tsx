@@ -15,6 +15,7 @@ import { Button } from "./ui/button";
 import { TimeField } from "./ui/datetime";
 import { Field, useErrors } from "../lib/form";
 import { parseTime } from "../lib/dates";
+import { useToast } from "./Toaster";
 import { Dialog } from "./ui/dialog";
 import { StateBox } from "../MapWorkspace";
 import {
@@ -35,6 +36,27 @@ const MAIN_ENTRANCE = 1;
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 const kindLabel = (kind: string) =>
   kind === "lecture" ? "Lecture" : kind === "practice" ? "Practice" : "";
+// Calm tints with dark text: [bar and text accent, fill].
+const COURSE_COLOURS = [
+  ["#0f766e", "#dcf2ee"],
+  ["#6d28d9", "#ece6fb"],
+  ["#b45309", "#fcefd9"],
+  ["#be185d", "#fbe3ed"],
+  ["#1d4ed8", "#e2eafd"],
+  ["#15803d", "#e1f2e6"],
+  ["#0e7490", "#dbf0f5"],
+  ["#c2410c", "#fde6da"],
+];
+const courseKey = (course: string) => course.trim().toUpperCase().replace(/\s+/g, " ");
+/** One colour per course, given in alphabetical order so it stays the same between visits. */
+export function courseColours(classes: { course: string }[]) {
+  const courses = [...new Set(classes.map((c) => courseKey(c.course)))].sort();
+  return (course: string) => {
+    const [accent, tint] = COURSE_COLOURS[Math.max(0, courses.indexOf(courseKey(course))) % COURSE_COLOURS.length];
+    return { "--c": accent, "--t": tint } as React.CSSProperties;
+  };
+}
+const kindTag = (kind: string) => (kind === "lecture" ? "Lec" : kind === "practice" ? "Prac" : "");
 const roomCount = (n: number) => `${n} class${n === 1 ? "" : "es"}`;
 
 // Campus time (Asia/Almaty, UTC+5), whatever the device is set to.
@@ -120,7 +142,10 @@ export function Timetable({
   const [uploading, setUploading] = useState(false);
   const [shown, setShown] = useState<WeeklyClass | null>(null);
   const [editing, setEditing] = useState<WeeklyClass | "new" | null>(null);
-  const [notice, setNotice] = useState("");
+  const toast = useToast();
+  const setNotice = (message: string) => {
+    if (message) toast(message);
+  };
   useEffect(() => {
     const timer = setInterval(() => setNow(campusNow()), 30000);
     return () => clearInterval(timer);
@@ -146,8 +171,34 @@ export function Timetable({
     onSuccess: ({ target, route }) => openPlace(target, route),
   });
   const remove = useMutation({
-    mutationFn: (id: number) => api.delete(`/students/me/timetable/${id}`),
-    onSuccess: () => refresh("Class deleted."),
+    mutationFn: (item: WeeklyClass) => api.delete(`/students/me/timetable/${item.id}`),
+    onSuccess: (_, item) => {
+      qc.invalidateQueries({ queryKey: key });
+      setShown(null);
+      toast({
+        message: `${item.course} removed from your timetable.`,
+        action: {
+          label: "Undo",
+          onClick: () =>
+            api
+              .post("/students/me/timetable", {
+                weekday: item.weekday,
+                starts: item.starts,
+                ends: item.ends,
+                course: item.course,
+                section: item.section,
+                kind: item.kind,
+                room: item.room,
+              })
+              .then(() => {
+                qc.invalidateQueries({ queryKey: key });
+                toast(`${item.course} is back.`);
+              })
+              .catch((e) => toast({ message: errorMessage(e), kind: "error" })),
+        },
+      });
+    },
+    onError: (e) => toast({ message: errorMessage(e), kind: "error" }),
   });
 
   if (schedule.isPending) return <StateBox />;
@@ -185,15 +236,9 @@ export function Timetable({
       onSaved={() => refresh("Class saved.")}
     />
   );
-  const noticeLine = notice && (
-    <p role="status" className="success-text">
-      <Check size={16} /> {notice}
-    </p>
-  );
   if (!classes.length)
     return (
       <>
-        {noticeLine}
         <div className="reports-empty-state">
           <span className="reports-empty-icon">
             <Upload size={22} />
@@ -217,13 +262,16 @@ export function Timetable({
   const first = Math.floor(Math.min(...classes.map((c) => minutes(c.starts))) / 60);
   const last = Math.ceil(Math.max(...classes.map((c) => minutes(c.ends))) / 60);
   const next = currentOrNext(classes, now);
+  const colour = courseColours(classes);
+  // The red line marks the current time, when today is on the grid and within its hours.
+  const nowShown = now.weekday < dayCount && now.minute >= first * 60 && now.minute <= last * 60;
+  const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const mapped = (item: WeeklyClass) =>
     !!item.location_id && places.some((p) => p.id === item.location_id);
   const activeDay = Math.min(day, dayCount - 1);
   const today = classes.filter((c) => c.weekday === activeDay);
   return (
     <>
-      {noticeLine}
       <div className="timetable-bar">
         <span>{term}</span>
         <Button variant="outline" onClick={() => setEditing("new")}>
@@ -282,22 +330,33 @@ export function Timetable({
               className={"week-day" + (weekday === now.weekday ? " today" : "")}
               style={{ height: (last - first) * HOUR }}
             >
-              {weekday === now.weekday && now.minute >= first * 60 && now.minute <= last * 60 && (
-                <i className="week-now" style={{ top: ((now.minute - first * 60) / 60) * HOUR }} />
+              {weekday === now.weekday && nowShown && (
+                <i
+                  className="week-now"
+                  title={`Now, ${hhmm(now.minute)}`}
+                  style={{ top: ((now.minute - first * 60) / 60) * HOUR }}
+                />
               )}
               {lanes(classes.filter((c) => c.weekday === weekday)).map(({ item, lane, of }) => (
                 <button
                   key={item.id}
                   className={`week-class ${item.kind || "other"}`}
                   style={{
+                    ...colour(item.course),
                     top: ((minutes(item.starts) - first * 60) / 60) * HOUR + 1,
                     height: ((minutes(item.ends) - minutes(item.starts)) / 60) * HOUR - 2,
                     left: `calc(${(lane / of) * 100}% + 2px)`,
                     width: `calc(${100 / of}% - 4px)`,
                   }}
-                  aria-label={`${item.course}, ${DAY_NAMES[weekday]} ${item.starts} to ${item.ends}, ${item.room}`}
+                  aria-label={`${item.course}${kindLabel(item.kind) ? `, ${kindLabel(item.kind).toLowerCase()}` : ""}, ${DAY_NAMES[weekday]} ${item.starts} to ${item.ends}, ${item.room}`}
+                  title={kindLabel(item.kind) ? `${item.course} · ${kindLabel(item.kind)}` : undefined}
                   onClick={() => setShown(item)}
                 >
+                  {kindTag(item.kind) && minutes(item.ends) - minutes(item.starts) >= 40 && (
+                    <em className="kind-tag" aria-hidden>
+                      {kindTag(item.kind)}
+                    </em>
+                  )}
                   <strong>{item.course}</strong>
                   <span>
                     <RoomText item={item} />
@@ -330,6 +389,7 @@ export function Timetable({
           <button
             key={item.id}
             className={`day-class ${item.kind || "other"}`}
+            style={colour(item.course)}
             onClick={() => setShown(item)}
           >
             <span>
@@ -348,6 +408,7 @@ export function Timetable({
       </div>
       <p className="week-key">
         <i className="lecture" /> Lecture <i className="practice" /> Practice
+        <i className="now" /> Current time
       </p>
       <Dialog
         open={!!shown && !editing}
@@ -393,10 +454,8 @@ export function Timetable({
               <Button
                 variant="ghost"
                 disabled={remove.isPending}
-                onClick={() => {
-                  if (window.confirm(`Delete ${shown.course} on ${DAY_NAMES[shown.weekday]}?`))
-                    remove.mutate(shown.id);
-                }}
+                // No "are you sure?": the toast that follows offers Undo.
+                onClick={() => remove.mutate(shown)}
               >
                 <Trash2 size={15} /> Delete
               </Button>
