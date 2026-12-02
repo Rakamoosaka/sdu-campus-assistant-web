@@ -6186,3 +6186,376 @@ kbd {
   }
 }
 
+/* =================================================================
+   Phones (students' main device)
+   ================================================================= */
+.sheet-handle,
+.legend-toggle,
+.route-steps-button {
+  display: none !important;
+}
+@media (max-width: 620px) {
+  /* --- Map: a resizable bottom sheet ------------------------------ */
+  .explore-panel {
+    --sheet-h: 56dvh;
+    height: var(--sheet-h) !important;
+    padding-top: 22px !important;
+    transition: height 0.26s var(--ease-out);
+  }
+  .explore-panel[data-sheet="peek"] {
+    --sheet-h: 34dvh;
+  }
+  .explore-panel[data-sheet="full"] {
+    --sheet-h: calc(100dvh - 64px - 58px);
+  }
+  .explore-panel.dragging {
+    transition: none;
+  }
+  .sheet-handle {
+    display: grid !important;
+    place-items: center;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 96px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translateX(-50%);
+    cursor: grab;
+    touch-action: none;
+  }
+  .sheet-handle span {
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: #cfd8e5;
+  }
+  .sheet-handle:focus-visible span {
+    background: #2563eb;
+  }
+  /* --- Map: a folded key ------------------------------------------ */
+  .legend-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    position: absolute;
+    z-index: 3;
+    left: 14px;
+    bottom: 18px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid #dce3ed;
+    border-radius: 12px;
+    background: #ffffffeb;
+    box-shadow: 0 2px 10px #1e34500d;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #30476c;
+  }
+  .legend-toggle[aria-expanded="true"] {
+    background: #203965;
+    border-color: #203965;
+    color: white;
+  }
+  .map-canvas .map-legend {
+    display: none;
+    left: 14px;
+    right: auto;
+    bottom: 66px;
+    max-width: calc(100% - 28px);
+    z-index: 4;
+    padding: 10px 12px;
+    gap: 8px 14px;
+    animation: slide-in 0.18s var(--ease-out);
+  }
+  .map-canvas .map-legend.open {
+    display: flex;
+  }
+  .map-canvas .map-viewport {
+    bottom: 64px;
+  }
+  /* --- Map: route bar with a Steps button ------------------------- */
+  .route-steps-button {
+    display: inline-flex !important;
+    flex-shrink: 0;
+    height: 38px !important;
+  }
+  .route-journey {
+    bottom: 68px !important;
+    max-width: calc(100% - 16px);
+  }
+  .route-journey ol {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .route-journey-via {
+    display: none !important;
+  }
+  /* Only the numbered floors fit; their names stay for screen readers. */
+  .route-journey li > button strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .route-journey li > button {
+    padding: 4px !important;
+  }
+  .route-journey-nav button {
+    height: 38px !important;
+  }
+  .map-canvas.has-route .map-viewport {
+    bottom: 128px;
+  }
+
+  /* --- Typing never zooms the page (iOS zooms below 16px) ---------- */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* --- Thumb-sized targets ----------------------------------------- */
+  .map-canvas .floor-switch {
+    height: 46px;
+  }
+  .map-canvas .floor-switch button {
+    min-width: 40px;
+    height: 38px;
+  }
+  .map-canvas .mobile-explore {
+    height: 46px !important;
+  }
+  .filter-chips button,
+  .category-list button {
+    min-height: 40px;
+  }
+  .report-more-button {
+    width: 40px !important;
+    height: 40px !important;
+    margin: -8px -10px -8px -4px !important;
+  }
+  .account-menu header > button,
+  .dialog-close {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .search-field button,
+  .search-field-inline button {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .route-stop select {
+    min-height: 40px;
+  }
+  .link-button {
+    min-height: 36px;
+  }
+
+  /* --- Header: just the picture ------------------------------------ */
+  .compact-account > span {
+    display: none !important;
+  }
+  .compact-account .avatar {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .compact-search {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* --- Saved places: a compact list -------------------------------- */
+  .cards-grid {
+    gap: 10px;
+  }
+  .place-card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "icon name open" "icon meta remove";
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 12px 12px 14px;
+  }
+  .place-card > .location-icon {
+    grid-area: icon;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+  .place-card > .category-tag {
+    display: none;
+  }
+  .place-card h2 {
+    grid-area: name;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .place-card > p {
+    grid-area: meta;
+    margin: 0;
+  }
+  .place-card .card-actions {
+    display: contents;
+  }
+  .place-card .card-actions > :first-child {
+    grid-area: open;
+    height: 38px;
+  }
+  .place-card .card-actions > :last-child {
+    grid-area: remove;
+    justify-self: end;
+    height: 32px;
+    padding: 0 8px;
+  }
+
+  /* --- Admin: a compact summary, scrollable tabs -------------------- */
+  .admin-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 18px;
+  }
+  .admin-stats > div {
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .admin-stats span {
+    display: block;
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  .admin-stats strong {
+    margin-top: 4px;
+    font-size: 20px;
+  }
+  .admin-tabs {
+    margin-inline: -20px;
+    padding-inline: 20px;
+    gap: 6px;
+    border-bottom: 0;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  .admin-tabs button {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid #dfe5ef !important;
+    border-radius: 999px;
+    background: white;
+    font-size: 13.5px;
+  }
+  .admin-tabs .selected {
+    background: #1f3b6e;
+    border-color: #1f3b6e !important;
+    color: white;
+  }
+
+  /* --- Assistant: the chat fills the screen, the box stays in reach - */
+  .assistant-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 50px - 64px);
+    min-height: 0;
+    padding-top: 18px !important;
+    padding-bottom: 12px !important;
+  }
+  .assistant-page .page-intro {
+    margin-bottom: 10px;
+  }
+  .assistant-page .page-intro h1 {
+    font-size: 24px;
+  }
+  .assistant-toolbar {
+    position: absolute;
+    top: 64px;
+    right: 16px;
+  }
+  .assistant-page .assistant-layout {
+    flex: 1;
+    min-height: 0;
+  }
+  .assistant-page .chat-panel {
+    height: 100%;
+    min-height: 0;
+  }
+  .assistant-page .messages {
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .assistant-welcome {
+    padding: 16px 18px !important;
+  }
+  .assistant-welcome h2 {
+    font-size: 19px !important;
+  }
+
+  /* --- Small windows slide up from the bottom, within thumb reach --- */
+  .dialog-content {
+    top: auto !important;
+    bottom: 0;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: 92dvh !important;
+    border-radius: 22px 22px 0 0 !important;
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom)) !important;
+    transform: none !important;
+  }
+  .dialog-content[data-state="open"] {
+    animation: sheet-up 0.26s var(--ease-out) !important;
+  }
+  .dialog-content[data-state="closed"] {
+    animation: sheet-down 0.18s ease-in forwards !important;
+  }
+  .dialog-content::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: -10px auto 12px;
+    border-radius: 3px;
+    background: #d7dfea;
+  }
+  .dialog-content:has(.news-form) {
+    padding-bottom: 0 !important;
+  }
+  .news-form-actions {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@keyframes sheet-down {
+  to {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+/* Timetable: the type is always written, even on short classes. */
+.kind-tag.short {
+  top: auto;
+  bottom: 3px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 14px;
+}
+.account-admin-link {
+  display: none !important;
+}
+@media (max-width: 620px) {
+  .sidebar nav > a.nav-admin {
+    display: none;
+  }
+  .account-admin-link {
+    display: inline-flex !important;
+  }
+}
+

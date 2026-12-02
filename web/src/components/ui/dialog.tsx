@@ -1,6 +1,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { useBackToClose } from "../../lib/useBackToClose";
 export function Dialog({
   open,
   onOpenChange,
@@ -18,6 +19,7 @@ export function Dialog({
     typeof DialogPrimitive.Content
   >["onCloseAutoFocus"];
 }) {
+  useBackToClose(open, () => onOpenChange(false));
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>

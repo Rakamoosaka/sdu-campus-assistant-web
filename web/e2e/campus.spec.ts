@@ -1268,3 +1268,35 @@ test("actions confirm themselves with a toast, and some can be undone", async ({
   await failure.getByRole("button", { name: "Dismiss" }).click();
   await expect(failure).toHaveCount(0);
 });
+test("on a phone the map sheet, key, steps and Back work like an app", async ({ page }) => {
+  await login(page, "240103049");
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The key is folded away until asked for.
+  const key = page.locator(".map-legend");
+  await expect(key).toBeHidden();
+  await page.getByRole("button", { name: "Key" }).click();
+  await expect(key).toBeVisible();
+  await page.getByRole("button", { name: "Key" }).click();
+  // Back closes the sheet without leaving the map.
+  await page.getByRole("button", { name: "Explore" }).click();
+  const sheet = page.locator(".explore-panel.mobile-open");
+  await expect(sheet).toBeVisible();
+  await page.goBack();
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveURL(/\/map$/);
+  // Tapping the handle makes the sheet full height.
+  await page.getByRole("button", { name: "Explore" }).click();
+  await page.getByRole("button", { name: "Make the panel bigger" }).click();
+  await expect(sheet).toHaveAttribute("data-sheet", "full");
+  // After planning a route, the steps are one tap away.
+  await page.getByRole("textbox", { name: "Search campus" }).fill("D201");
+  await page.locator(".location-list").getByRole("button", { name: /D201/ }).first().click();
+  await page.getByRole("button", { name: "Find route", exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  await page.getByRole("button", { name: "Steps" }).click();
+  await expect(page.getByRole("region", { name: "Route directions" })).toBeInViewport();
+  // Typing never zooms the page on iPhone.
+  expect(
+    await page.getByRole("textbox", { name: "Search campus" }).evaluate((e) => getComputedStyle(e).fontSize),
+  ).toBe("16px");
+});

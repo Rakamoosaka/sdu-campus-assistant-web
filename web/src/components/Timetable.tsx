@@ -352,11 +352,17 @@ export function Timetable({
                   title={kindLabel(item.kind) ? `${item.course} · ${kindLabel(item.kind)}` : undefined}
                   onClick={() => setShown(item)}
                 >
-                  {kindTag(item.kind) && minutes(item.ends) - minutes(item.starts) >= 40 && (
-                    <em className="kind-tag" aria-hidden>
-                      {kindTag(item.kind)}
-                    </em>
-                  )}
+                  {kindTag(item.kind) &&
+                    (minutes(item.ends) - minutes(item.starts) >= 40 ? (
+                      <em className="kind-tag" aria-hidden>
+                        {kindTag(item.kind)}
+                      </em>
+                    ) : (
+                      // Too short for the full tag; phones can't hover for a tooltip.
+                      <em className="kind-tag short" aria-hidden>
+                        {kindTag(item.kind).charAt(0)}
+                      </em>
+                    ))}
                   <strong>{item.course}</strong>
                   <span>
                     <RoomText item={item} />

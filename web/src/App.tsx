@@ -357,7 +357,7 @@ export default function App() {
             ),
           )}
           {person.role === "admin" && (
-            <NavLink to="/admin">
+            <NavLink to="/admin" className="nav-admin">
               <ShieldCheck size={20} />
               <NavText label="Administration" short="Admin" />
             </NavLink>

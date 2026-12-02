@@ -9,6 +9,8 @@ import {
 import {
   Search,
   ArrowUpRight,
+  Info,
+  ListOrdered,
   MapPin,
   Navigation,
   X,
@@ -48,6 +50,7 @@ import {
   localTime,
 } from "./lib/api";
 import { useNews } from "./lib/news";
+import { isPhone, useBackToClose } from "./lib/useBackToClose";
 import { Field, useErrors } from "./lib/form";
 import { useToast } from "./components/Toaster";
 import { NewsCard } from "./components/NewsCard";
@@ -148,6 +151,9 @@ export function MapWorkspace({
     [route, setRoute] = useState<PathResult | null>(incomingRoute || null),
     [routeError, setRouteError] = useState(""),
     [panelOpen, setPanelOpen] = useState(false),
+    [sheet, setSheet] = useState<"peek" | "half" | "full">("half"),
+    [dragH, setDragH] = useState<number | null>(null),
+    [keyOpen, setKeyOpen] = useState(false),
     [reportOpen, setReportOpen] = useState(false),
     [report, setReport] = useState(""),
     [reportKind, setReportKind] = useState<"location" | "path">("location"),
@@ -230,7 +236,9 @@ export function MapWorkspace({
       setRoute(data);
       setRouteError("");
       if (data.route_floors?.length) setFloor(data.route_floors[0]);
+      // Phones: let the map show the route; the steps are one tap away on the floor bar.
       setPanelOpen(false);
+      setSheet("half");
     },
     onError: (e, endpoints) => {
       if (
@@ -348,8 +356,15 @@ export function MapWorkspace({
       scale,
       250,
     );
+  // Phones open on the main corridor, close enough to tap places; Fit map still shows everything.
+  const startView = () => {
+    const el = viewport.current;
+    if (!el || !isPhone()) return fit();
+    const s = Math.max(scale * 2.6, 0.5);
+    zoom.current?.setTransform(el.clientWidth / 2 - 545 * s, el.clientHeight / 2 - 1010 * s, s, 0);
+  };
   useEffect(() => {
-    fit();
+    startView();
   }, [scale]);
   useEffect(() => {
     if (selected !== previousSelected.current) {
@@ -364,6 +379,7 @@ export function MapWorkspace({
     )
       setFloor(mapPlace.map_floor);
     setPanelOpen(!sharedDestination);
+    setSheet("half");
   }, [selected, sharedDestination, mapPlace?.map_floor]);
   const floorSegments = useMemo(
     () => (!offline && route?.segments.filter((s) => s.floor === floor)) || [],
@@ -439,6 +455,36 @@ export function MapWorkspace({
     onSelect(id);
   }
   // Fade the list's top and bottom edges only where more places are hidden.
+  const panelRef = useRef<HTMLElement>(null);
+  // Phones: Back closes the sheet instead of leaving the map.
+  useBackToClose(panelOpen && isPhone(), () => setPanelOpen(false));
+  function startSheetDrag(e: React.PointerEvent) {
+    const panel = panelRef.current;
+    if (!panel || !isPhone()) return;
+    const startY = e.clientY,
+      startH = panel.getBoundingClientRect().height;
+    let moved = false;
+    const move = (ev: PointerEvent) => {
+      const dy = ev.clientY - startY;
+      if (Math.abs(dy) > 4) moved = true;
+      if (moved) setDragH(Math.max(80, Math.min(window.innerHeight - 130, startH - dy)));
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      if (!moved) return;
+      const h = startH - (ev.clientY - startY),
+        vh = window.innerHeight;
+      // Snap to the nearest size; dragging well below the smallest closes it.
+      if (h < vh * 0.18) setPanelOpen(false);
+      else setSheet(h < vh * 0.4 ? "peek" : h < vh * 0.68 ? "half" : "full");
+      setDragH(null);
+      // A drag is not a tap.
+      panel.querySelector(".sheet-handle")?.addEventListener("click", (c) => c.stopImmediatePropagation(), { once: true, capture: true });
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  }
   function markEdges(el: HTMLElement) {
     el.classList.toggle("more-above", el.scrollTop > 4);
     el.classList.toggle("more-below", el.scrollTop + el.clientHeight < el.scrollHeight - 4);
@@ -633,7 +679,22 @@ export function MapWorkspace({
   }
   return (
     <div className="map-workspace">
-      <aside className={"explore-panel " + (panelOpen ? "mobile-open" : "")}>
+      <aside
+        ref={panelRef}
+        className={"explore-panel " + (panelOpen ? "mobile-open" : "") + (dragH !== null ? " dragging" : "")}
+        data-sheet={sheet}
+        style={dragH !== null ? ({ "--sheet-h": `${dragH}px` } as React.CSSProperties) : undefined}
+      >
+        {/* Phones: drag the handle to resize the sheet, or tap it to switch between half and full. */}
+        <button
+          type="button"
+          className="sheet-handle"
+          aria-label={sheet === "full" ? "Make the panel smaller" : "Make the panel bigger"}
+          onClick={() => setSheet(sheet === "full" ? "half" : "full")}
+          onPointerDown={startSheetDrag}
+        >
+          <span aria-hidden />
+        </button>
         <div
           className={"panel-heading" + (selectedPlace ? " compact" : "")}
         >
@@ -1102,6 +1163,20 @@ export function MapWorkspace({
                 </li>
               ))}
             </ol>
+            <Button
+              size="sm"
+              variant="outline"
+              className="route-steps-button"
+              onClick={() => {
+                setPanelOpen(true);
+                setSheet("full");
+                requestAnimationFrame(() =>
+                  document.querySelector(".route-result")?.scrollIntoView({ block: "start" }),
+                );
+              }}
+            >
+              <ListOrdered size={15} aria-hidden /> Steps
+            </Button>
             {routeLegs.length > 1 && (
               <div className="route-journey-nav">
                 <Button
@@ -1410,7 +1485,16 @@ export function MapWorkspace({
           )}
           {offlineControl}
         </div>
-        <div className="map-legend" aria-label="Map key">
+        <button
+          type="button"
+          className="legend-toggle"
+          aria-expanded={keyOpen}
+          aria-controls="map-key"
+          onClick={() => setKeyOpen(!keyOpen)}
+        >
+          <Info size={15} aria-hidden /> Key
+        </button>
+        <div id="map-key" className={"map-legend" + (keyOpen ? " open" : "")} aria-label="Map key">
           <span>
             <i className="legend-room" />
             Classroom

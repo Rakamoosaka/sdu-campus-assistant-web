@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Bookmark, Clock, CornerDownLeft, MapPin, Search, Star, X } from "lucide-react";
 import { searchSavedMap } from "../lib/offlineMap";
+import { useBackToClose } from "../lib/useBackToClose";
 import type { Place } from "../lib/api";
 
 const RECENT_KEY = "sdu-recent-places";
@@ -60,6 +61,7 @@ export function PlaceFinder({
     [recent, setRecent] = useState<number[]>([]);
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
+  useBackToClose(open, () => onOpenChange(false));
   useEffect(() => {
     if (!open) return;
     setQuery("");

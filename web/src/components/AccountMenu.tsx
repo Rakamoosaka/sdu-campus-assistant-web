@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Accessibility, LogIn, LogOut, X } from "lucide-react";
+import { Accessibility, LogIn, LogOut, ShieldCheck, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { api, get, errorMessage, type Person } from "../lib/api";
 import { features } from "../features";
+import { useBackToClose } from "../lib/useBackToClose";
+import { Link } from "react-router-dom";
 import { useToast } from "./Toaster";
 
 export function AccountMenu({
@@ -42,6 +44,7 @@ export function AccountMenu({
       setDraft(null);
     },
   });
+  useBackToClose(true, onClose);
   useEffect(() => {
     const close = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", close);
@@ -108,9 +111,19 @@ export function AccountMenu({
             </Button>
           </>
         ) : (
-          <Button variant="outline" onClick={onLogout}>
-            <LogOut size={16} /> Log out
-          </Button>
+          <>
+            {person.role === "admin" && (
+              // On phones Administration lives here instead of the bottom bar.
+              <Button asChild variant="outline" className="account-admin-link">
+                <Link to="/admin" onClick={onClose}>
+                  <ShieldCheck size={16} /> Administration
+                </Link>
+              </Button>
+            )}
+            <Button variant="outline" onClick={onLogout}>
+              <LogOut size={16} /> Log out
+            </Button>
+          </>
         )}
       </section>
     </>
