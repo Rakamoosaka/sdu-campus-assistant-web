@@ -47,7 +47,7 @@ def enable(monkeypatch, replies, intent=None):
         intent = tool_intents.get(valid.get("name"), "location")
     queue = iter(replies)
     messages = []
-    def complete(config, history, remaining):
+    def complete(config, history, remaining, final=False):
         if not has_assessment(history):
             return scope_call(intent)
         messages.append(json.loads(json.dumps(history)))
@@ -139,7 +139,7 @@ def test_ai_cannot_execute_writes_or_choose_another_user(api_client, monkeypatch
 @pytest.mark.parametrize('reason',['timeout','invalid_key','insufficient_credits','provider_unavailable'])
 def test_ai_outage_returns_honest_working_fallback(api_client,monkeypatch,reason):
     monkeypatch.setenv('OPENROUTER_API_KEY','unit-test-key')
-    def fail(*args):raise ai.AIUnavailable(reason)
+    def fail(*args, **kw):raise ai.AIUnavailable(reason)
     monkeypatch.setattr(ai,'request_completion',fail)
     result=api_client.post('/assistant/query',json={'question':'I feel sick'}).json()
     assert result['engine']=='rules' and result['fallback_reason']==reason
@@ -182,18 +182,18 @@ def test_expired_ai_conversation_requires_new_chat(api_client,monkeypatch):
 
 def test_ai_call_budget_and_unsupported_response_are_bounded(monkeypatch):
     count=[]
-    def complete(config, history, remaining):
+    def complete(config, history, remaining, final=False):
         count.append(1)
         if not has_assessment(history):
             return scope_call()
         return call('search_campus',{'query':'Library'})
     monkeypatch.setattr(ai,'request_completion',complete)
     with pytest.raises(ai.AIUnavailable,match='invalid_response'):
-        ai.run('Library',[],lambda *args:{'locations':[]},lambda args:{},ai.Settings('fake'))
-    assert len(count)==6
-    monkeypatch.setattr(ai,'request_completion',lambda *args:{'role':'assistant','content':'Ungrounded invented answer'})
+        ai.run('Library',[],lambda *args, **kw:{'locations':[]},lambda args:{},ai.Settings('fake'))
+    assert len(count)==8
+    monkeypatch.setattr(ai,'request_completion',lambda *args, **kw:{'role':'assistant','content':'Ungrounded invented answer'})
     with pytest.raises(ai.AIUnavailable,match='invalid_response'):
-        ai.run('Library',[],lambda *args:{},lambda args:{},ai.Settings('fake'))
+        ai.run('Library',[],lambda *args, **kw:{},lambda args:{},ai.Settings('fake'))
 
 
 def test_scope_is_required_before_tools_and_final_requires_fresh_evidence(monkeypatch):
@@ -226,7 +226,7 @@ def test_malformed_provider_tool_call_falls_back_without_server_error(api_client
 def test_model_wait_does_not_hold_a_database_writer(api_client,monkeypatch):
     monkeypatch.setenv('OPENROUTER_API_KEY','fake')
     calls=[]
-    def complete(config,history,remaining):
+    def complete(config, history, remaining, final=False):
         if not has_assessment(history):
             return scope_call()
         calls.append(1)
@@ -296,3 +296,18 @@ def test_name_available_without_provider(api_client):
     expected = api_client.get('/users/me', headers=h).json()['full_name']
     response = api_client.post('/assistant/query', headers=h, json={'question': 'What is my name?'}).json()
     assert expected in response['answer']
+
+
+def test_a_model_that_keeps_searching_is_made_to_answer(monkeypatch):
+    calls = []
+    def complete(config, history, remaining, final=False):
+        calls.append(final)
+        if len(calls) == 1:
+            return {'role': 'assistant', 'tool_calls': [{'id': 'a', 'function': {'name': 'assess_campus_request',
+                    'arguments': '{"status": "in_scope", "intent": "location"}'}}]}
+        name = 'present_answer' if final else 'search_campus'
+        args = {'answer': 'Canteen', 'location_ids': [], 'needs_clarification': False, 'route_requested': False} if final else {'query': 'coffee'}
+        return {'role': 'assistant', 'tool_calls': [{'id': str(len(calls)), 'function': {'name': name, 'arguments': json.dumps(args)}}]}
+    monkeypatch.setattr(ai, 'request_completion', complete)
+    result = ai.run('coffee?', [], lambda *args: {'locations': []}, lambda args: {'answered': args['answer']}, ai.Settings('fake'))
+    assert result == {'answered': 'Canteen'} and calls[-1] is True and calls.count(True) <= 2

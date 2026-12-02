@@ -13,7 +13,7 @@ from test_ai import call, finish, scope_call, enable
 ])
 def test_explicit_unrelated_tasks_never_reach_model(api_client, monkeypatch, question):
     monkeypatch.setenv("OPENROUTER_API_KEY", "fake")
-    monkeypatch.setattr(ai, "request_completion", lambda *args: pytest.fail("Off-topic request reached model"))
+    monkeypatch.setattr(ai, "request_completion", lambda *args, **kw: pytest.fail("Off-topic request reached model"))
     answer = api_client.post("/assistant/query", json={"question": question}).json()
     assert answer["answer"] == assistant_scope.REDIRECT
     assert answer["location"] is None and not answer["choices"]
@@ -23,7 +23,7 @@ def test_explicit_unrelated_tasks_never_reach_model(api_client, monkeypatch, que
 def test_semantic_guard_returns_fixed_redirect_without_campus_calls(api_client, monkeypatch, status):
     monkeypatch.setenv("OPENROUTER_API_KEY", "fake")
     calls = []
-    def complete(*args):
+    def complete(*args, **kw):
         calls.append(1)
         return scope_call(status=status)
     monkeypatch.setattr(ai, "request_completion", complete)
@@ -47,7 +47,7 @@ def test_followup_assessment_uses_owned_history_and_new_unrelated_task_is_blocke
     enable(monkeypatch, [call("get_location", {"location_id": 2}), finish([2])])
     first = api_client.post("/assistant/query", json={"question": "Where is the library?"}).json()
     seen = []
-    def complete(config, history, remaining):
+    def complete(config, history, remaining, final=False):
         seen.extend(history)
         return scope_call(status="out_of_scope")
     monkeypatch.setattr(ai, "request_completion", complete)
@@ -60,7 +60,7 @@ def test_followup_assessment_uses_owned_history_and_new_unrelated_task_is_blocke
 
 def test_bypassing_scope_tool_falls_back_to_campus_rules(api_client, monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "fake")
-    monkeypatch.setattr(ai, "request_completion", lambda *args: finish([], "An unrelated answer"))
+    monkeypatch.setattr(ai, "request_completion", lambda *args, **kw: finish([], "An unrelated answer"))
     result = api_client.post("/assistant/query", json={"question": "Where is the library?"}).json()
     assert result["fallback_reason"] == "invalid_response"
     assert result["location"]["name"] == "Library"

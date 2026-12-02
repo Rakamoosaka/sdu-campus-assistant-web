@@ -829,7 +829,10 @@ def ranked_locations(q: str, session: Session) -> list[Location]:
     ranked = []
     for item in locations(session):
         name = normalized(item.name)
-        synonyms = {"Medical Point": "doctor,clinic,first aid,sick,medical", "Library": "books,reading,study", "Print & Stationery": "printing,printer,photocopy,copy"}.get(item.name, "")
+        synonyms = {"Medical Point": "doctor,clinic,first aid,sick,medical", "Library": "books,reading,study",
+                    "Print & Stationery": "printing,printer,photocopy,copy",
+                    "Canteen": "food,lunch,eat,meal,coffee,tea,cafe,cafeteria",
+                    "Food / drinks point": "coffee,tea,drinks,snacks,cafe,water"}.get(item.name, "")
         terms = [*[normalized(alias) for alias in synonyms.split(',') if alias], name, *[normalized(alias) for alias in item.aliases.split(',') if not alias.startswith('[')]]
         score = max([1 if needle == term else .88 if needle in term else SequenceMatcher(None, needle, term).ratio() * .8 for term in terms if term] or [0])
         if needle in normalized(item.category) or needle in normalized(item.block):
