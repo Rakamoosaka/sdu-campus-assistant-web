@@ -245,7 +245,7 @@ test("mobile map keeps floor/zoom controls usable and identity visible", async (
   await expect(
     page.getByRole("button", { name: "Fit map", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Place details" }).click();
+  await page.getByRole("button", { name: "Explore", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "Route directions" }),
   ).toContainText("Your route");
@@ -699,8 +699,6 @@ test("guest saves a step-free preference and sees why no step-free route exists"
   const directions = page.getByRole("region", { name: "Route directions" });
   await expect(directions).toContainText("lift from floor 1 to floor 2");
   await expect(directions).toContainText("Step-free access at D201 is not verified");
-  await page.getByRole("button", { name: "Show step-free connections" }).click();
-  await expect(page.locator(".map-legend")).toContainText("Step-free");
   await search(page, "Canteen — Floor 3");
   await page.getByRole("button", { name: "Find route", exact: true }).click();
   await expect(directions).toContainText("lift from floor 1 to floor 3");

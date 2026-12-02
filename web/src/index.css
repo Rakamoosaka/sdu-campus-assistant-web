@@ -2664,18 +2664,6 @@ td button {
 }
 
 .map-place.active:hover > .stair-icon { stroke: #30476c; }
-.legend-stepfree {
-  height: 3px !important;
-  background: #15803d;
-}
-.legend-steps {
-  height: 3px !important;
-  background: repeating-linear-gradient(90deg, #b45309 0 4px, transparent 4px 7px);
-}
-.legend-closed {
-  height: 4px !important;
-  background: repeating-linear-gradient(90deg, #dc2626 0 4px, transparent 4px 7px);
-}
 .route-card .route-toggle {
   display: flex;
   align-items: center;
@@ -6291,8 +6279,16 @@ kbd {
   .route-journey-nav button {
     height: 38px !important;
   }
+  /* With a route the bar takes the bottom spot; the key steps aside so they never overlap. */
+  .map-canvas.has-route .legend-toggle,
+  .map-canvas.has-route .map-legend {
+    display: none !important;
+  }
+  .map-canvas.has-route .route-journey {
+    bottom: 14px !important;
+  }
   .map-canvas.has-route .map-viewport {
-    --safe-bottom: 128px;
+    --safe-bottom: 84px;
   }
 
   /* --- Typing never zooms the page (iOS zooms below 16px) ---------- */

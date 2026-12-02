@@ -161,7 +161,6 @@ export function MapWorkspace({
     [reportKind, setReportKind] = useState<"location" | "path">("location"),
     [reportEdge, setReportEdge] = useState(""),
     [reportDone, setReportDone] = useState<Report | null>(null),
-    [showAccess, setShowAccess] = useState(false),
     [draftAvoid, setDraftAvoid] = useState<boolean | null>(null);
   const zoom = useRef<ReactZoomPanPinchRef>(null),
     viewport = useRef<HTMLDivElement>(null);
@@ -491,6 +490,12 @@ export function MapWorkspace({
     };
   }, [floorSegments]);
   function choose(id: number) {
+    // Tapping the open place again brings its details back, route and all.
+    if (id === selected) {
+      setPanelOpen(true);
+      setSheet("half");
+      return;
+    }
     searchLog.picked(id);
     setRoute(null);
     setRouteError("");
@@ -1100,7 +1105,7 @@ export function MapWorkspace({
             className="mobile-explore"
             onClick={() => setPanelOpen(true)}
           >
-            <Search size={16} /> {selectedPlace ? "Place details" : "Explore"}
+            <Search size={16} /> Explore
           </Button>
           <div className="floor-switch" role="group" aria-label="Select map floor">
             <span className="floor-label" aria-hidden>
@@ -1322,36 +1327,6 @@ export function MapWorkspace({
                       {label.text}
                     </text>
                   ))}
-                {showAccess &&
-                  map.network
-                    ?.filter((c) => c.from_floor === floor && c.to_floor === floor)
-                    .map((c) => {
-                      const a = map.routing.nodes[c.a],
-                        b = map.routing.nodes[c.b];
-                      return (
-                        <line
-                          key={c.a + c.b}
-                          x1={a[0]}
-                          y1={a[1]}
-                          x2={b[0]}
-                          y2={b[1]}
-                          stroke={
-                            c.closed
-                              ? "#dc2626"
-                              : c.step_free
-                                ? "#15803d"
-                                : "#b45309"
-                          }
-                          strokeWidth={c.closed ? 5 : 3.5}
-                          strokeDasharray={
-                            c.closed || !c.step_free ? "5 5" : undefined
-                          }
-                          strokeLinecap="round"
-                          opacity={0.85}
-                          pointerEvents="none"
-                        />
-                      );
-                    })}
                 {routeBounds && (
                   <rect
                     id="route-bounds"
@@ -1520,18 +1495,6 @@ export function MapWorkspace({
           >
             <Maximize size={18} />
           </Button>
-          {!!map.network && (
-            <Button
-              variant={showAccess ? "default" : "outline"}
-              size="icon"
-              aria-label="Show step-free connections"
-              aria-pressed={showAccess}
-              title="Show step-free connections"
-              onClick={() => setShowAccess(!showAccess)}
-            >
-              <Accessibility size={18} />
-            </Button>
-          )}
           {offlineControl}
         </div>
         <button
@@ -1589,22 +1552,6 @@ export function MapWorkspace({
               </svg>
               Announcement
             </span>
-          )}
-          {showAccess && (
-            <>
-              <span>
-                <i className="legend-stepfree" />
-                Step-free
-              </span>
-              <span>
-                <i className="legend-steps" />
-                Stairs / not step-free
-              </span>
-              <span>
-                <i className="legend-closed" />
-                Closed
-              </span>
-            </>
           )}
           {!offline && route && (
             <>
