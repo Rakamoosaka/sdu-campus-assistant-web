@@ -629,14 +629,10 @@ test("offline map survives a failed update and reopens a shared room without a n
   await expect(
     offlinePage.getByRole("button", { name: "Find route" }),
   ).toBeDisabled();
-  await offlinePage
-    .getByRole("link", { name: "Assistant", exact: true })
-    .click();
+  // Offline there is only the map, so the menu is hidden.
   await expect(
-    offlinePage
-      .getByText("The assistant needs a connection.", { exact: true })
-      .last(),
-  ).toBeVisible();
+    offlinePage.getByRole("navigation", { name: "Main navigation" }),
+  ).toBeHidden();
   await context.setOffline(false);
   await expect(
     offlinePage.getByRole("button", { name: "Find route" }),

@@ -1,5 +1,7 @@
 // The build prepends the cache version and the exact files emitted by Vite.
 self.addEventListener("install", (event) => {
+  // A new version takes over at once, so the saved offline app is never an old one.
+  self.skipWaiting();
   event.waitUntil(
     caches.open(SHELL_CACHE).then((cache) =>
       cache.addAll(

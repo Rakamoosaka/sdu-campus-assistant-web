@@ -2659,8 +2659,15 @@ td button {
 }
 @media (max-width: 620px) {
   .app-shell.offline .map-workspace {
-    height: calc(100dvh - 64px);
+    height: 100dvh;
   }
+}
+/* Offline there is only the map, so no menu. */
+.app-shell.offline .sidebar {
+  display: none;
+}
+.app-shell.offline {
+  padding-bottom: 0;
 }
 
 .map-place.active:hover > .stair-icon { stroke: #30476c; }
