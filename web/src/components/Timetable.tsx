@@ -286,7 +286,7 @@ export function Timetable({
             </>
           }
         >
-          Upload the schedule from the SDU portal as a PDF or a screenshot.
+          Upload the schedule from the SDU portal as a PDF.
         </EmptyState>
         {upload}
         {form}
@@ -569,7 +569,7 @@ function UploadDialog({
         onOpenChange(value);
       }}
       title="Upload schedule"
-      description="On the portal, press Print and save as PDF. A screenshot of the whole table works too."
+      description="On the portal, press Print and save as PDF, then upload that file."
     >
       <label
         className={"upload-drop" + (over ? " over" : "")}
@@ -584,7 +584,7 @@ function UploadDialog({
         {progress === null ? (
           <>
             <strong>Choose a file or drop it here</strong>
-            <span>PDF, PNG or JPG</span>
+            <span>PDF only</span>
           </>
         ) : (
           <>
@@ -595,7 +595,7 @@ function UploadDialog({
         <input
           type="file"
           aria-label="Schedule file"
-          accept="application/pdf,image/*"
+          accept="application/pdf,.pdf"
           disabled={progress !== null}
           onChange={(e) => {
             void read(e.target.files?.[0]);

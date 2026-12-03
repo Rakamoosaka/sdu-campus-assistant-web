@@ -348,7 +348,10 @@ export function AdminReports({
                     )}
                     {replying === r.id ? (
                       <div className="reply-box">
-                        <Field label="Message to the reporter">
+                        <Field
+                          label="Message to the reporter"
+                          count={[reply.length, 1000]}
+                        >
                           {(props) => (
                             <textarea
                               {...props}

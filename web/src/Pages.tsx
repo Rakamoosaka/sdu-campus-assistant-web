@@ -996,6 +996,7 @@ export function AdminPage({ places, openPlace }: Props) {
                     maxLength={1000}
                     defaultValue={`We updated the details for ${editing.name}. Thanks for reporting it!`}
                   />
+                  <small className="field-count">Up to 1000 characters</small>
                 </label>
               </>
             )}

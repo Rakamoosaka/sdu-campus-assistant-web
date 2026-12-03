@@ -365,11 +365,16 @@ test("a portal PDF becomes a weekly timetable with directions", async ({ page, c
   await expect(bar).toContainText("From G103");
   await expect(bar).toContainText("To I301");
 });
-test("a schedule screenshot is read on the device without outside requests", async ({ page, browser }) => {
+test("a scanned schedule PDF is read on the device without outside requests", async ({ page, browser }) => {
   test.setTimeout(90000);
   const source = await browser.newPage({ deviceScaleFactor: 2 });
   await source.setContent(portalSchedule());
   const picture = await source.locator("body").screenshot();
+  // A PDF with only a picture of the table in it, like a scan: no text to read, so it goes through OCR.
+  await source.setContent(
+    `<style>@page{size:A4 landscape;margin:0}body{margin:0}img{width:100%}</style><img src="data:image/png;base64,${picture.toString("base64")}">`,
+  );
+  const scan = await source.pdf({ landscape: true, format: "A4", printBackground: true });
   await source.close();
   const outside: string[] = [];
   page.on("request", (request) => {
@@ -379,7 +384,10 @@ test("a schedule screenshot is read on the device without outside requests", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/schedule");
   await page.getByRole("button", { name: "Upload schedule" }).click();
+  // Pictures are refused: only PDFs are accepted.
   await page.getByLabel("Schedule file").setInputFiles({ name: "schedule.png", mimeType: "image/png", buffer: picture });
+  await expect(page.getByText("Only PDF files are accepted")).toBeVisible();
+  await page.getByLabel("Schedule file").setInputFiles({ name: "schedule.pdf", mimeType: "application/pdf", buffer: scan });
   await expect(page.getByRole("heading", { name: "Check your classes" })).toBeVisible({ timeout: 60000 });
   const found = await courses(page);
   expect(found).toHaveLength(5);

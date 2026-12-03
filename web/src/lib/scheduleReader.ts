@@ -77,20 +77,6 @@ async function recognise(image: HTMLCanvasElement, progress: (part: number) => v
   }
 }
 
-async function canvasFromImage(file: File) {
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    throw new ScheduleError("This image can't be opened. Use a PNG or JPG screenshot, or the PDF.");
-  }
-  // Leave ordinary screenshots as they are; only bring extreme sizes into a readable range.
-  const longest = Math.max(bitmap.width, bitmap.height);
-  const canvas = resized(bitmap, longest > 3000 ? 3000 / longest : longest < 1100 ? 1500 / longest : 1);
-  bitmap.close();
-  return canvas;
-}
-
 async function readPdf(file: File, progress: (part: number) => void): Promise<ParsedSchedule> {
   let pdf;
   try {
@@ -130,11 +116,9 @@ async function readPdf(file: File, progress: (part: number) => void): Promise<Pa
 export async function readSchedule(file: File, progress: (part: number) => void) {
   if (file.size > MAX_BYTES) throw new ScheduleError("The file is larger than 15 MB.");
   const pdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-  if (!pdf && !file.type.startsWith("image/"))
-    throw new ScheduleError("Choose a PDF or an image of your schedule.");
-  const schedule = pdf
-    ? await readPdf(file, progress)
-    : await recognise(await canvasFromImage(file), progress);
+  if (!pdf)
+    throw new ScheduleError("Only PDF files are accepted. On the portal, press Print and save as PDF.");
+  const schedule = await readPdf(file, progress);
   if (!schedule.classes.length)
     throw new ScheduleError(
       "No classes were found. Make sure the whole table is visible, with the days on top and the hours on the left.",

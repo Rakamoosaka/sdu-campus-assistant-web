@@ -18,7 +18,9 @@ export function useErrors() {
     form,
     /** True when there is nothing to fix. */
     check(found: Errors) {
-      const real = Object.entries(found).filter((e): e is [string, string] => !!e[1]);
+      const real = Object.entries(found).filter(
+        (e): e is [string, string] => !!e[1],
+      );
       focus.current = real.length > 0;
       setErrors(Object.fromEntries(real));
       return !real.length;
@@ -26,7 +28,9 @@ export function useErrors() {
     clear(...names: string[]) {
       setErrors((old) =>
         names.some((n) => n in old)
-          ? Object.fromEntries(Object.entries(old).filter(([n]) => !names.includes(n)))
+          ? Object.fromEntries(
+              Object.entries(old).filter(([n]) => !names.includes(n)),
+            )
           : old,
       );
     },
@@ -60,7 +64,13 @@ export function Field({
 }) {
   const id = useId();
   const near = !!count && count[0] > count[1] * 0.8;
-  const notes = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ");
+  const notes = [
+    error && `${id}-error`,
+    hint && `${id}-hint`,
+    count && `${id}-count`,
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <div className={"field " + className}>
       <label htmlFor={id} id={`${id}-label`}>
@@ -72,7 +82,7 @@ export function Field({
         "aria-invalid": error ? true : undefined,
         "aria-describedby": notes || undefined,
       })}
-      {(error || hint || near) && (
+      {(error || hint || count) && (
         <div className="field-notes">
           {error ? (
             <span className="field-error" id={`${id}-error`} role="alert">
@@ -81,9 +91,14 @@ export function Field({
           ) : (
             hint && <small id={`${id}-hint`}>{hint}</small>
           )}
-          {near && (
-            <small className="field-count">
-              {count[0]} of {count[1]}
+          {count && (
+            <small
+              className={"field-count" + (near ? " near" : "")}
+              id={`${id}-count`}
+            >
+              {count[0]
+                ? `${count[0]} / ${count[1]}`
+                : `Up to ${count[1]} characters`}
             </small>
           )}
         </div>

@@ -1712,7 +1712,7 @@ hr {
   background: white;
   border: 1px solid #e4e9f2;
   border-radius: 12px;
-  overflow: hidden;
+  overflow: clip; /* not hidden: that would stop the filters from sticking */
 }
 .admin-toolbar {
   display: flex;
@@ -7128,4 +7128,40 @@ kbd {
   .place-popover {
     animation: none;
   }
+}
+
+/* Long lists: keep the filters in view while scrolling */
+.list-tools,
+.announcements-bar,
+.admin-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--sticky-bg, #f7f9fc);
+  padding-block: 10px;
+  margin-top: -10px;
+}
+.admin-section {
+  --sticky-bg: #fff;
+}
+@media (max-width: 800px) {
+  /* One row of chips that scrolls sideways, so the sticky bar stays short */
+  .list-tools .filter-chips,
+  .announcements-bar .filter-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .list-tools .filter-chips button,
+  .announcements-bar .filter-chips button {
+    flex-shrink: 0;
+  }
+}
+.field-count {
+  color: #7a8aa3;
+}
+.field-count.near {
+  color: #a4610e;
+  font-weight: 600;
 }
