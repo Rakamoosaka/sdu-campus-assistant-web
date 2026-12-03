@@ -202,6 +202,38 @@ export function Timetable({
     onError: (e) => toast({ message: errorMessage(e), kind: "error" }),
   });
 
+  // Start over: removes every class, with Undo in case it was a slip.
+  const clearAll = useMutation({
+    mutationFn: async (all: WeeklyClass[]) => {
+      await api.delete("/students/me/timetable");
+      return all;
+    },
+    onSuccess: (all) => {
+      qc.invalidateQueries({ queryKey: key });
+      setShown(null);
+      toast({
+        message: "Timetable cleared.",
+        action: {
+          label: "Undo",
+          onClick: () =>
+            api
+              .put("/students/me/timetable", {
+                term: all.find((c) => c.term)?.term ?? "",
+                classes: all.map(({ weekday, starts, ends, course, section, kind, room }) => ({
+                  weekday, starts, ends, course, section, kind, room,
+                })),
+              })
+              .then(() => {
+                qc.invalidateQueries({ queryKey: key });
+                toast("Your timetable is back.");
+              })
+              .catch((e) => toast({ message: errorMessage(e), kind: "error" })),
+        },
+      });
+    },
+    onError: (e) => toast({ message: errorMessage(e), kind: "error" }),
+  });
+
   if (schedule.isPending) return <StateBox />;
   if (schedule.isError) return <StateBox error={schedule.error} retry={() => schedule.refetch()} />;
   const classes = schedule.data;
@@ -283,6 +315,14 @@ export function Timetable({
         </Button>
         <Button variant="outline" onClick={() => setUploading(true)}>
           <Upload size={16} /> Upload schedule
+        </Button>
+        <Button
+          variant="ghost"
+          className="timetable-clear"
+          disabled={clearAll.isPending}
+          onClick={() => clearAll.mutate(classes)}
+        >
+          <Trash2 size={16} /> Clear timetable
         </Button>
       </div>
       {directions.isError && <StateBox error={directions.error} />}

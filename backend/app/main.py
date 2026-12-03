@@ -1392,6 +1392,17 @@ def edit_class(class_id: int, body: ClassRequest, identity: Identity, session: D
     return class_view(item)
 
 
+@app.delete("/students/me/timetable", tags=["Schedules"])
+def clear_timetable(identity: Identity, session: DbSession) -> dict:
+    """Remove every class, to start the timetable over."""
+    timetable_owner(identity, session)
+    removed = classes_for(identity, session)
+    for item in removed:
+        session.delete(item)
+    session.commit()
+    return {"deleted": len(removed)}
+
+
 @app.delete("/students/me/timetable/{class_id}", tags=["Schedules"])
 def delete_class(class_id: int, identity: Identity, session: DbSession) -> dict:
     session.delete(own_class(class_id, identity, session))
