@@ -9,7 +9,7 @@ import secrets
 import json
 import zlib
 from .routing import draft_route, network, nearby_connections, edge_key, connection_label, STEP_FREE_STATES
-from . import ai_assistant, assistant_scope, assistant_answers, demo_data, insights
+from . import ai_assistant, assistant_scope, assistant_answers, demo_data, insights, showcase_data
 from collections import Counter
 import sys
 from pathlib import Path
@@ -49,6 +49,8 @@ AUTO_LOGIN = "" if COOKIE_SECURE else os.getenv("AUTO_LOGIN", "").strip()
 SIGNED_OUT_COOKIE = "sdu_signed_out"
 # Local development only: fill an empty database with made-up reports, announcements and timetables.
 DEMO_DATA = not COOKIE_SECURE and os.getenv("DEMO_DATA", "").strip().lower() in {"1", "true", "yes"}
+# Hosted app: add realistic sample announcements, reports and place details once.
+SHOWCASE_DATA = COOKIE_SECURE or os.getenv("SHOWCASE_DATA", "").strip().lower() in {"1", "true", "yes"}
 TZ = ZoneInfo("Asia/Almaty")
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 CAMPUS_MAP = json.loads((Path(__file__).parent / 'data/campus.json').read_text())
@@ -594,6 +596,8 @@ def seed_database() -> None:
             session.add(item)
         if DEMO_DATA:
             demo_data.seed(session, sys.modules[__name__])
+        if SHOWCASE_DATA:
+            showcase_data.seed(session, sys.modules[__name__])
         session.commit()
 
 
