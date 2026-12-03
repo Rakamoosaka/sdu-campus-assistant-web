@@ -379,7 +379,7 @@ export function AnnouncementsPage({ person, places, openPlace }: Props) {
 }
 export function SchedulePage({ person, onLogin, openPlace, places }: Props) {
   return (
-    <div className="content-page wide">
+    <div className="content-page">
       <PageIntro
         title={person.role === "teacher" ? "Teaching schedule" : "Timetable"}
       />
