@@ -60,6 +60,43 @@ import floor2 from "../../assets/maps/floor-2-background.svg?url";
 import { useSearchLog } from "./lib/searchLog";
 import { PlacePicker } from "./components/PlacePicker";
 import floor3 from "../../assets/maps/floor-3-background.svg?url";
+
+// The directory shows the places people look for most first; rooms, stairs and lifts last.
+const DIRECTORY_ORDER = [
+  "Health",
+  "Hall",
+  "Food",
+  "Study",
+  "Service",
+  "Printer",
+  "Recreation",
+  "Entrance",
+  "Restroom",
+  "Classroom",
+  "Lift",
+  "Stairs",
+];
+// Pinned to the very top, in this order.
+const DIRECTORY_TOP = [
+  "Medical Point",
+  "Red Hall",
+  "Library",
+  "Canteen",
+  "Mini Red Hall",
+  "Red Canteen",
+  "Food / drinks point",
+  "Canteen — Floor 3",
+  "Print & Stationery",
+  "WiFi Zone",
+  "Cloakroom",
+  "Main Entrance",
+];
+const directoryRank = (place: { name: string; category: string }) => {
+  const top = DIRECTORY_TOP.indexOf(place.name);
+  if (top >= 0) return top - 100;
+  const i = DIRECTORY_ORDER.indexOf(place.category);
+  return i < 0 ? DIRECTORY_ORDER.length - 3 : i;
+};
 const FLOOR_BACKGROUNDS: Record<number, string> = {
   0: floor0,
   1: floor1,
@@ -72,7 +109,10 @@ function withoutFloor(name: string) {
 }
 // Catalogue fields hold placeholders such as "Not confirmed" until an admin fills them in.
 function isKnown(value?: string | null) {
-  return !!value && !/^(not (confirmed|verified)|unknown|unavailable)/i.test(value.trim());
+  return (
+    !!value &&
+    !/^(not (confirmed|verified)|unknown|unavailable)/i.test(value.trim())
+  );
 }
 export function StateBox({
   error,
@@ -85,7 +125,9 @@ export function StateBox({
 }) {
   return (
     <div
-      className={error ? "state-box error-box" : "state-box" + (empty ? "" : " loading")}
+      className={
+        error ? "state-box error-box" : "state-box" + (empty ? "" : " loading")
+      }
       role={error ? "alert" : "status"}
     >
       {error ? (
@@ -181,8 +223,12 @@ export function MapWorkspace({
     if (isPhone() && panel?.classList.contains("mobile-open")) {
       const share = { peek: 0.34, half: 0.56 }[panel.dataset.sheet ?? ""];
       if (share) {
-        const sheetTop = panel.getBoundingClientRect().bottom - share * window.innerHeight;
-        bottom = Math.max(bottom, el.getBoundingClientRect().bottom - sheetTop + 16);
+        const sheetTop =
+          panel.getBoundingClientRect().bottom - share * window.innerHeight;
+        bottom = Math.max(
+          bottom,
+          el.getBoundingClientRect().bottom - sheetTop + 16,
+        );
       }
     }
     return {
@@ -195,12 +241,20 @@ export function MapWorkspace({
   /** Puts map point (x, y) in the middle of the clear area at zoom s. */
   const centreOn = (x: number, y: number, s: number, ms = 350) => {
     const a = safeArea();
-    if (a) zoom.current?.setTransform(a.left + a.width / 2 - x * s, a.top + a.height / 2 - y * s, s, ms);
+    if (a)
+      zoom.current?.setTransform(
+        a.left + a.width / 2 - x * s,
+        a.top + a.height / 2 - y * s,
+        s,
+        ms,
+      );
   };
   // A drag may start on a room; letting go must not then open that room.
   const pressAt = useRef<[number, number] | null>(null);
   const wasDrag = (e: React.MouseEvent) =>
-    !!pressAt.current && Math.hypot(e.clientX - pressAt.current[0], e.clientY - pressAt.current[1]) > 8;
+    !!pressAt.current &&
+    Math.hypot(e.clientX - pressAt.current[0], e.clientY - pressAt.current[1]) >
+      8;
   // Route floor labels keep their size while zooming; only they need the zoom level.
   const zoomLevel = useRef(0.5),
     transfers = useRef<SVGGElement | null>(null);
@@ -223,9 +277,16 @@ export function MapWorkspace({
     ? offline
       ? searchSavedMap(all, debounced)
       : search.data || []
-    : all.filter((p) => category === "All" || p.category === category);
+    : all
+        .filter((p) => category === "All" || p.category === category)
+        .sort(
+          (a, b) =>
+            directoryRank(a) - directoryRank(b) ||
+            a.name.localeCompare(b.name, undefined, { numeric: true }),
+        );
   useEffect(() => {
-    if (searchDone && !(debounced && search.isError)) searchLog.seen(debounced, results.length);
+    if (searchDone && !(debounced && search.isError))
+      searchLog.seen(debounced, results.length);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced, searchDone, results.length]);
   const saved = favorites.some((p) => p.id === selected);
@@ -243,7 +304,8 @@ export function MapWorkspace({
   const startGroups = (() => {
     const byName = (a: Place, b: Place) =>
       a.name.localeCompare(b.name, undefined, { numeric: true });
-    const isTransit = (p: Place) => p.category === "Stairs" || p.category === "Lift";
+    const isTransit = (p: Place) =>
+      p.category === "Stairs" || p.category === "Lift";
     const entrances = routePlaces.filter((p) => p.category === "Entrance");
     const floors = [...new Set(routePlaces.map((p) => p.floor))].sort((a, b) =>
       a.localeCompare(b, undefined, { numeric: true }),
@@ -296,7 +358,9 @@ export function MapWorkspace({
   });
   const news = useNews(features.announcements && !offline);
   const placeNews = (id: number | null) =>
-    (!offline && news.data?.filter((n) => id !== null && n.location_id === id)) || [];
+    (!offline &&
+      news.data?.filter((n) => id !== null && n.location_id === id)) ||
+    [];
   const nearbyPaths = useQuery({
     queryKey: ["nearby-paths", selected],
     queryFn: () => get<PathPart[]>(`/locations/${selected}/nearby-paths`),
@@ -382,7 +446,12 @@ export function MapWorkspace({
     const observer = new ResizeObserver(() => {
       const a = safeArea();
       if (!a) return;
-      setScale(Math.max(0.2, Math.min((a.width - 36) / map.width, (a.height - 30) / map.height)));
+      setScale(
+        Math.max(
+          0.2,
+          Math.min((a.width - 36) / map.width, (a.height - 30) / map.height),
+        ),
+      );
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -390,7 +459,10 @@ export function MapWorkspace({
   const fit = () => {
     const a = safeArea();
     if (!a) return;
-    const s = Math.max(0.15, Math.min((a.width - 36) / map.width, (a.height - 30) / map.height));
+    const s = Math.max(
+      0.15,
+      Math.min((a.width - 36) / map.width, (a.height - 30) / map.height),
+    );
     centreOn(map.width / 2, map.height / 2, s, 250);
   };
   // Phones open on the main corridor, close enough to tap places; Fit map still shows everything.
@@ -422,40 +494,53 @@ export function MapWorkspace({
   );
   // The route line draws itself from start to end, about 0.6 s per floor.
   const drawTiming = useMemo(() => {
-    const lengths = floorSegments.map((s) => Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]));
+    const lengths = floorSegments.map((s) =>
+      Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]),
+    );
     const total = lengths.reduce((a, b) => a + b, 0) || 1;
     let before = 0;
     return lengths.map((length) => {
-      const timing = { delay: (before / total) * 0.6, duration: Math.max(0.05, (length / total) * 0.6) };
+      const timing = {
+        delay: (before / total) * 0.6,
+        duration: Math.max(0.05, (length / total) * 0.6),
+      };
       before += length;
       return timing;
     });
   }, [floorSegments]);
   useEffect(() => {
     if ((!route || offline) && mapPlace?.has_position) {
-      const timer = setTimeout(
-        () => {
-          const el = document.getElementById("place-" + selected) as SVGGraphicsElement | null;
-          if (!el) return;
-          const box = el.getBBox();
-          centreOn(box.x + box.width / 2, box.y + box.height / 2, Math.max(scale * 1.6, 0.8));
-        },
-        100,
-      );
+      const timer = setTimeout(() => {
+        const el = document.getElementById(
+          "place-" + selected,
+        ) as SVGGraphicsElement | null;
+        if (!el) return;
+        const box = el.getBBox();
+        centreOn(
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+          Math.max(scale * 1.6, 0.8),
+        );
+      }, 100);
       return () => clearTimeout(timer);
     }
   }, [selected, floor, scale, offline, mapPlace?.has_position]);
   useEffect(() => {
     if (floorSegments.length) {
-      const timer = setTimeout(
-        () => {
-          const a = safeArea();
-          if (!a || !routeBounds) return;
-          const s = Math.min(a.width / routeBounds.width, a.height / routeBounds.height, 2.5);
-          centreOn(routeBounds.x + routeBounds.width / 2, routeBounds.y + routeBounds.height / 2, s);
-        },
-        150,
-      );
+      const timer = setTimeout(() => {
+        const a = safeArea();
+        if (!a || !routeBounds) return;
+        const s = Math.min(
+          a.width / routeBounds.width,
+          a.height / routeBounds.height,
+          2.5,
+        );
+        centreOn(
+          routeBounds.x + routeBounds.width / 2,
+          routeBounds.y + routeBounds.height / 2,
+          s,
+        );
+      }, 150);
       return () => clearTimeout(timer);
     } else if (route && !offline) {
       fit();
@@ -514,7 +599,8 @@ export function MapWorkspace({
     const move = (ev: PointerEvent) => {
       const dy = ev.clientY - startY;
       if (Math.abs(dy) > 4) moved = true;
-      if (moved) setDragH(Math.max(80, Math.min(window.innerHeight - 130, startH - dy)));
+      if (moved)
+        setDragH(Math.max(80, Math.min(window.innerHeight - 130, startH - dy)));
     };
     const up = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", move);
@@ -527,14 +613,22 @@ export function MapWorkspace({
       else setSheet(h < vh * 0.4 ? "peek" : h < vh * 0.68 ? "half" : "full");
       setDragH(null);
       // A drag is not a tap.
-      panel.querySelector(".sheet-handle")?.addEventListener("click", (c) => c.stopImmediatePropagation(), { once: true, capture: true });
+      panel
+        .querySelector(".sheet-handle")
+        ?.addEventListener("click", (c) => c.stopImmediatePropagation(), {
+          once: true,
+          capture: true,
+        });
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   }
   function markEdges(el: HTMLElement) {
     el.classList.toggle("more-above", el.scrollTop > 4);
-    el.classList.toggle("more-below", el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+    el.classList.toggle(
+      "more-below",
+      el.scrollTop + el.clientHeight < el.scrollHeight - 4,
+    );
   }
   const listEdges = (el: HTMLDivElement | null) => {
     if (!el) return;
@@ -628,7 +722,9 @@ export function MapWorkspace({
               y={
                 "r" in geometry
                   ? y + geometry.r * 0.38
-                  : ("height" in geometry ? geometry.y + geometry.height / 2 : y) + 3
+                  : ("height" in geometry
+                      ? geometry.y + geometry.height / 2
+                      : y) + 3
               }
               textAnchor="middle"
               fontSize={"r" in geometry ? 13 : 9}
@@ -716,9 +812,24 @@ export function MapWorkspace({
           />
         )}
         {!!here.length && (
-          <g className="news-marker" aria-hidden transform={`translate(${badgeX} ${badgeY})`}>
-            <circle r={7.5} fill={service ? "#b45309" : "#172c59"} stroke="#fff" strokeWidth={2} />
-            <text y={3.8} textAnchor="middle" fontSize={11} fontWeight={800} fill="#fff">
+          <g
+            className="news-marker"
+            aria-hidden
+            transform={`translate(${badgeX} ${badgeY})`}
+          >
+            <circle
+              r={7.5}
+              fill={service ? "#b45309" : "#172c59"}
+              stroke="#fff"
+              strokeWidth={2}
+            />
+            <text
+              y={3.8}
+              textAnchor="middle"
+              fontSize={11}
+              fontWeight={800}
+              fill="#fff"
+            >
               {service ? "!" : "i"}
             </text>
           </g>
@@ -730,23 +841,33 @@ export function MapWorkspace({
     <div className="map-workspace">
       <aside
         ref={panelRef}
-        className={"explore-panel " + (panelOpen ? "mobile-open" : "") + (dragH !== null ? " dragging" : "")}
+        className={
+          "explore-panel " +
+          (panelOpen ? "mobile-open" : "") +
+          (dragH !== null ? " dragging" : "")
+        }
         data-sheet={sheet}
-        style={dragH !== null ? ({ "--sheet-h": `${dragH}px` } as React.CSSProperties) : undefined}
+        style={
+          dragH !== null
+            ? ({ "--sheet-h": `${dragH}px` } as React.CSSProperties)
+            : undefined
+        }
       >
         {/* Phones: drag the handle to resize the sheet, or tap it to switch between half and full. */}
         <button
           type="button"
           className="sheet-handle"
-          aria-label={sheet === "full" ? "Make the panel smaller" : "Make the panel bigger"}
+          aria-label={
+            sheet === "full"
+              ? "Make the panel smaller"
+              : "Make the panel bigger"
+          }
           onClick={() => setSheet(sheet === "full" ? "half" : "full")}
           onPointerDown={startSheetDrag}
         >
           <span aria-hidden />
         </button>
-        <div
-          className={"panel-heading" + (selectedPlace ? " compact" : "")}
-        >
+        <div className={"panel-heading" + (selectedPlace ? " compact" : "")}>
           {!selectedPlace && (
             <div>
               <h2>Where to?</h2>
@@ -899,18 +1020,23 @@ export function MapWorkspace({
                   variant="outline"
                   aria-label="Report a problem"
                   // With a route on screen, a blocked corridor is the likelier report.
-                  onClick={() => openReport(routeParts.length ? "path" : "location")}
+                  onClick={() =>
+                    openReport(routeParts.length ? "path" : "location")
+                  }
                 >
                   <Flag size={16} /> Report
                 </Button>
               )}
             </div>
-            {!offline && person.role !== "guest" && !saved && favorites.length >= 5 && (
-              <p className="place-note">
-                All five saved slots are filled. Remove a place in Saved to
-                make room.
-              </p>
-            )}
+            {!offline &&
+              person.role !== "guest" &&
+              !saved &&
+              favorites.length >= 5 && (
+                <p className="place-note">
+                  All five saved slots are filled. Remove a place in Saved to
+                  make room.
+                </p>
+              )}
             {!!placeNews(selected).length && (
               <section
                 className="place-announcements"
@@ -968,7 +1094,9 @@ export function MapWorkspace({
                   <input
                     type="checkbox"
                     role="switch"
-                    checked={draftAvoid ?? pref.data?.accessible_routes ?? false}
+                    checked={
+                      draftAvoid ?? pref.data?.accessible_routes ?? false
+                    }
                     disabled={
                       pref.isPending || pref.isError || savePref.isPending
                     }
@@ -982,7 +1110,12 @@ export function MapWorkspace({
               {savePref.isError && <StateBox error={savePref.error} />}
               <Button
                 className="w-full"
-                disabled={offline || planning.isPending || !canRoute || selected === null}
+                disabled={
+                  offline ||
+                  planning.isPending ||
+                  !canRoute ||
+                  selected === null
+                }
                 onClick={() =>
                   selected !== null &&
                   planning.mutate({ start, destination: selected })
@@ -1107,7 +1240,11 @@ export function MapWorkspace({
           >
             <Search size={16} /> Explore
           </Button>
-          <div className="floor-switch" role="group" aria-label="Select map floor">
+          <div
+            className="floor-switch"
+            role="group"
+            aria-label="Select map floor"
+          >
             <span className="floor-label" aria-hidden>
               Floor
             </span>
@@ -1215,7 +1352,9 @@ export function MapWorkspace({
                 setPanelOpen(true);
                 setSheet("full");
                 requestAnimationFrame(() =>
-                  document.querySelector(".route-result")?.scrollIntoView({ block: "start" }),
+                  document
+                    .querySelector(".route-result")
+                    ?.scrollIntoView({ block: "start" }),
                 );
               }}
             >
@@ -1274,7 +1413,9 @@ export function MapWorkspace({
         <div
           ref={viewport}
           className="map-viewport"
-          onPointerDownCapture={(e) => (pressAt.current = [e.clientX, e.clientY])}
+          onPointerDownCapture={(e) =>
+            (pressAt.current = [e.clientX, e.clientY])
+          }
         >
           <TransformWrapper
             ref={zoom}
@@ -1286,7 +1427,10 @@ export function MapWorkspace({
             doubleClick={{ disabled: true }}
             onTransform={(_, state) => {
               zoomLevel.current = state.scale;
-              transfers.current?.style.setProperty("--map-zoom", String(state.scale));
+              transfers.current?.style.setProperty(
+                "--map-zoom",
+                String(state.scale),
+              );
             }}
           >
             <TransformComponent
@@ -1309,7 +1453,9 @@ export function MapWorkspace({
                   height={map.height}
                 />
                 {map.labels
-                  ?.filter((label) => !label.floors || label.floors.includes(floor))
+                  ?.filter(
+                    (label) => !label.floors || label.floors.includes(floor),
+                  )
                   .map((label, i) => (
                     <text
                       key={i}
@@ -1362,7 +1508,9 @@ export function MapWorkspace({
                       x2={segment.to[0]}
                       y2={segment.to[1]}
                       pathLength={segment.approximate_door ? undefined : 1}
-                      className={segment.approximate_door ? "route-door" : "route-main"}
+                      className={
+                        segment.approximate_door ? "route-door" : "route-main"
+                      }
                       stroke={segment.approximate_door ? "#af8330" : "#2563eb"}
                       strokeWidth={5}
                       strokeLinecap="round"
@@ -1386,84 +1534,92 @@ export function MapWorkspace({
                 <g
                   ref={(g) => {
                     transfers.current = g;
-                    g?.style.setProperty("--map-zoom", String(zoomLevel.current));
+                    g?.style.setProperty(
+                      "--map-zoom",
+                      String(zoomLevel.current),
+                    );
                   }}
                 >
-                {routeLegs.map((leg, i) => {
-                  if (leg.floor !== floor) return null;
-                  const markers = [];
-                  if (leg.via) {
-                    const next = routeLegs[i + 1].floor;
-                    markers.push({
-                      at: leg.to,
-                      target: next,
-                      up: next > floor,
-                      text: `${leg.via.kind === "lift" ? "Lift" : "Stairs"} to floor ${next}`,
-                    });
-                  }
-                  if (i > 0) {
-                    const prev = routeLegs[i - 1].floor;
-                    markers.push({
-                      at: leg.from,
-                      target: prev,
-                      up: prev > floor,
-                      text: `Arrive from floor ${prev}`,
-                    });
-                  }
-                  return markers.map((m, j) => {
-                    const w = m.text.length * 7.2 + 34;
-                    // Point the label into the route, where the view has room for it.
-                    const centre = routeBounds
-                      ? routeBounds.x + routeBounds.width / 2
-                      : map.width / 2;
-                    const left =
-                      Math.abs(m.at[0] - centre) < 20
-                        ? m.at[0] > map.width / 2
-                        : m.at[0] > centre;
-                    return (
-                      <g
-                        key={`${i}-${j}`}
-                        className="route-transfer"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`${m.text}. Show floor ${m.target}`}
-                        transform={`translate(${m.at[0]} ${m.at[1]})`}
-                        onClick={(e) => {
-                          if (!wasDrag(e)) setFloor(m.target);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            setFloor(m.target);
-                          }
-                        }}
-                      >
-                        <g className="route-transfer-body">
-                          <circle r={9} fill="#2563eb" stroke="white" strokeWidth={3} />
-                          <rect
-                            x={left ? -14 - w : 14}
-                            y={-15}
-                            width={w}
-                            height={30}
-                            rx={15}
-                            fill={j === 0 && leg.via ? "#203965" : "white"}
-                            stroke="#203965"
-                            strokeWidth={1.5}
-                          />
-                          <text
-                            x={left ? -w : 28}
-                            y={5}
-                            fontSize={13}
-                            fontWeight={600}
-                            fill={j === 0 && leg.via ? "white" : "#203965"}
-                          >
-                            {(m.up ? "↑ " : "↓ ") + m.text}
-                          </text>
+                  {routeLegs.map((leg, i) => {
+                    if (leg.floor !== floor) return null;
+                    const markers = [];
+                    if (leg.via) {
+                      const next = routeLegs[i + 1].floor;
+                      markers.push({
+                        at: leg.to,
+                        target: next,
+                        up: next > floor,
+                        text: `${leg.via.kind === "lift" ? "Lift" : "Stairs"} to floor ${next}`,
+                      });
+                    }
+                    if (i > 0) {
+                      const prev = routeLegs[i - 1].floor;
+                      markers.push({
+                        at: leg.from,
+                        target: prev,
+                        up: prev > floor,
+                        text: `Arrive from floor ${prev}`,
+                      });
+                    }
+                    return markers.map((m, j) => {
+                      const w = m.text.length * 7.2 + 34;
+                      // Point the label into the route, where the view has room for it.
+                      const centre = routeBounds
+                        ? routeBounds.x + routeBounds.width / 2
+                        : map.width / 2;
+                      const left =
+                        Math.abs(m.at[0] - centre) < 20
+                          ? m.at[0] > map.width / 2
+                          : m.at[0] > centre;
+                      return (
+                        <g
+                          key={`${i}-${j}`}
+                          className="route-transfer"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${m.text}. Show floor ${m.target}`}
+                          transform={`translate(${m.at[0]} ${m.at[1]})`}
+                          onClick={(e) => {
+                            if (!wasDrag(e)) setFloor(m.target);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setFloor(m.target);
+                            }
+                          }}
+                        >
+                          <g className="route-transfer-body">
+                            <circle
+                              r={9}
+                              fill="#2563eb"
+                              stroke="white"
+                              strokeWidth={3}
+                            />
+                            <rect
+                              x={left ? -14 - w : 14}
+                              y={-15}
+                              width={w}
+                              height={30}
+                              rx={15}
+                              fill={j === 0 && leg.via ? "#203965" : "white"}
+                              stroke="#203965"
+                              strokeWidth={1.5}
+                            />
+                            <text
+                              x={left ? -w : 28}
+                              y={5}
+                              fontSize={13}
+                              fontWeight={600}
+                              fill={j === 0 && leg.via ? "white" : "#203965"}
+                            >
+                              {(m.up ? "↑ " : "↓ ") + m.text}
+                            </text>
+                          </g>
                         </g>
-                      </g>
-                    );
-                  });
-                })}
+                      );
+                    });
+                  })}
                 </g>
               </svg>
             </TransformComponent>
@@ -1506,7 +1662,11 @@ export function MapWorkspace({
         >
           <Info size={15} aria-hidden /> Key
         </button>
-        <div id="map-key" className={"map-legend" + (keyOpen ? " open" : "")} aria-label="Map key">
+        <div
+          id="map-key"
+          className={"map-legend" + (keyOpen ? " open" : "")}
+          aria-label="Map key"
+        >
           <span>
             <i className="legend-room" />
             Classroom
@@ -1518,21 +1678,44 @@ export function MapWorkspace({
           <span>
             <svg className="legend-icon" viewBox="-12 -12 24 24" aria-hidden>
               <circle r={10.5} fill="#fff" stroke="#364e75" strokeWidth={1.7} />
-              <path d="M-6 4h4V0h4v-4h4.5" fill="none" stroke="#30476c" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M-6 4h4V0h4v-4h4.5"
+                fill="none"
+                stroke="#30476c"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
             Stairs
           </span>
           <span>
             <svg className="legend-icon" viewBox="-12 -12 24 24" aria-hidden>
               <circle r={10.5} fill="#fff" stroke="#364e75" strokeWidth={1.7} />
-              <text y={3.5} textAnchor="middle" fontSize={10} fontWeight={700} fill="#30476c">L</text>
+              <text
+                y={3.5}
+                textAnchor="middle"
+                fontSize={10}
+                fontWeight={700}
+                fill="#30476c"
+              >
+                L
+              </text>
             </svg>
             Lift
           </span>
           <span>
             <svg className="legend-icon" viewBox="-12 -12 24 24" aria-hidden>
               <circle r={10.5} fill="#fff" stroke="#364e75" strokeWidth={1.7} />
-              <text y={3.5} textAnchor="middle" fontSize={10} fontWeight={700} fill="#30476c">↗</text>
+              <text
+                y={3.5}
+                textAnchor="middle"
+                fontSize={10}
+                fontWeight={700}
+                fill="#30476c"
+              >
+                ↗
+              </text>
             </svg>
             Entrance
           </span>
@@ -1544,15 +1727,30 @@ export function MapWorkspace({
             <i className="legend-bochka" />
             Lecture hall (Bochka)
           </span>
-          {features.announcements && !offline && !!news.data?.some((n) => n.location_id) && (
-            <span>
-              <svg className="legend-icon" viewBox="-9 -9 18 18" aria-hidden>
-                <circle r={7.5} fill="#172c59" stroke="#fff" strokeWidth={2} />
-                <text y={3.8} textAnchor="middle" fontSize={11} fontWeight={800} fill="#fff">i</text>
-              </svg>
-              Announcement
-            </span>
-          )}
+          {features.announcements &&
+            !offline &&
+            !!news.data?.some((n) => n.location_id) && (
+              <span>
+                <svg className="legend-icon" viewBox="-9 -9 18 18" aria-hidden>
+                  <circle
+                    r={7.5}
+                    fill="#172c59"
+                    stroke="#fff"
+                    strokeWidth={2}
+                  />
+                  <text
+                    y={3.8}
+                    textAnchor="middle"
+                    fontSize={11}
+                    fontWeight={800}
+                    fill="#fff"
+                  >
+                    i
+                  </text>
+                </svg>
+                Announcement
+              </span>
+            )}
           {!offline && route && (
             <>
               <span>
@@ -1677,13 +1875,15 @@ export function MapWorkspace({
                 />
               ) : (
                 <p className="field-hint">
-                  {selectedPlace?.name} isn't connected to the mapped
-                  corridors, so a blocked path can't be pinned here. Open a
-                  nearby room or corridor on the map and report it from there.
+                  {selectedPlace?.name} isn't connected to the mapped corridors,
+                  so a blocked path can't be pinned here. Open a nearby room or
+                  corridor on the map and report it from there.
                 </p>
               ))}
             <Field
-              label={reportKind === "path" ? "What did you see?" : "What's wrong?"}
+              label={
+                reportKind === "path" ? "What did you see?" : "What's wrong?"
+              }
               error={reportForm.errors.message}
               count={[report.length, 2000]}
             >
