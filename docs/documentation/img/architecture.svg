@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <rect width="1000" height="660" fill="#fff"/>
+
+  <!-- Users -->
+  <g>
+    <text x="20" y="28" font-size="14" font-weight="bold" fill="#222">USERS</text>
+    <rect x="20" y="45" width="130" height="50" rx="6" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="85" y="66" text-anchor="middle" font-weight="bold">Visitor (guest)</text>
+    <text x="85" y="83" text-anchor="middle" fill="#555">no account</text>
+    <rect x="20" y="110" width="130" height="50" rx="6" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="85" y="131" text-anchor="middle" font-weight="bold">Student / Teacher</text>
+    <text x="85" y="148" text-anchor="middle" fill="#555">ID + password</text>
+    <rect x="20" y="175" width="130" height="50" rx="6" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="85" y="196" text-anchor="middle" font-weight="bold">Administrator</text>
+    <text x="85" y="213" text-anchor="middle" fill="#555">campus office</text>
+    <text x="85" y="250" text-anchor="middle" fill="#555">phone or computer,</text>
+    <text x="85" y="265" text-anchor="middle" fill="#555">any modern browser</text>
+  </g>
+
+  <!-- Client tier -->
+  <rect x="180" y="40" width="270" height="560" rx="10" fill="#eef4ff" stroke="#3b6fd8" stroke-width="1.5"/>
+  <text x="195" y="62" font-size="14" font-weight="bold" fill="#1d4ed8">1  CLIENT: React web app (browser)</text>
+  <g font-size="12">
+    <rect x="195" y="75" width="240" height="88" rx="6" fill="#fff" stroke="#3b6fd8"/>
+    <text x="205" y="94" font-weight="bold">Pages (React + TypeScript)</text>
+    <text x="205" y="112">Campus map, search, routes, place card</text>
+    <text x="205" y="128">Timetable · Announcements · My reports</text>
+    <text x="205" y="144">Assistant chat · Administration</text>
+    <text x="205" y="158" fill="#555" font-size="11">Tailwind CSS, Radix UI components</text>
+
+    <rect x="195" y="175" width="240" height="70" rx="6" fill="#fff" stroke="#3b6fd8"/>
+    <text x="205" y="194" font-weight="bold">State and API client</text>
+    <text x="205" y="212">TanStack Query cache, React Router</text>
+    <text x="205" y="228">axios client: cookies + CSRF header</text>
+
+    <rect x="195" y="257" width="240" height="70" rx="6" fill="#fff" stroke="#3b6fd8"/>
+    <text x="205" y="276" font-weight="bold">Timetable reader (on the device)</text>
+    <text x="205" y="294">pdf.js reads the portal PDF,</text>
+    <text x="205" y="310">Tesseract.js reads screenshots</text>
+
+    <rect x="195" y="339" width="240" height="70" rx="6" fill="#fff" stroke="#3b6fd8"/>
+    <text x="205" y="358" font-weight="bold">Offline map (service worker)</text>
+    <text x="205" y="376">Floor plans and place list saved</text>
+    <text x="205" y="392">in browser Cache Storage</text>
+
+    <rect x="195" y="421" width="240" height="56" rx="6" fill="#fff" stroke="#3b6fd8"/>
+    <text x="205" y="440" font-weight="bold">Map rendering</text>
+    <text x="205" y="458">SVG floor plans, zoom/pan, floor switch</text>
+  </g>
+
+  <!-- Server tier -->
+  <rect x="490" y="40" width="300" height="560" rx="10" fill="#effaf1" stroke="#2f9e57" stroke-width="1.5"/>
+  <text x="505" y="62" font-size="14" font-weight="bold" fill="#15803d">2  SERVER: FastAPI (Python)</text>
+  <text x="505" y="78" fill="#555" font-size="11">Docker container on Render</text>
+  <g font-size="12">
+    <rect x="505" y="90" width="270" height="44" rx="6" fill="#fff" stroke="#2f9e57"/>
+    <text x="515" y="108" font-weight="bold">server.py: static site + /api</text>
+    <text x="515" y="125">serves the built web app and mounts the API</text>
+
+    <rect x="505" y="146" width="270" height="56" rx="6" fill="#fff" stroke="#2f9e57"/>
+    <text x="515" y="164" font-weight="bold">Security layer</text>
+    <text x="515" y="181">sessions (HttpOnly cookie, JWT), CSRF,</text>
+    <text x="515" y="196">role checks, PBKDF2 password hashing</text>
+
+    <rect x="505" y="214" width="270" height="268" rx="6" fill="#fff" stroke="#2f9e57"/>
+    <text x="515" y="232" font-weight="bold">REST API modules (main.py)</text>
+    <text x="515" y="252">Authentication · Users · Preferences</text>
+    <text x="515" y="270">Campus: places, search, services</text>
+    <text x="515" y="288">Navigation: routing.py (Dijkstra)</text>
+    <text x="515" y="306">Saved places (favourites)</text>
+    <text x="515" y="324">Schedules: timetable, next class</text>
+    <text x="515" y="342">Reports and path closures</text>
+    <text x="515" y="360">Announcements and pictures</text>
+    <text x="515" y="378">Administration: places, roles, reports</text>
+    <text x="515" y="396">Insights: insights.py (search analytics)</text>
+    <text x="515" y="414">Assistant: rule-based answers,</text>
+    <text x="527" y="430">scope guard, optional AI adapter</text>
+    <text x="515" y="452" fill="#555" font-size="11">SQLModel ORM · Alembic · Uvicorn</text>
+    <text x="515" y="468" fill="#555" font-size="11">API docs: /api/docs (Swagger)</text>
+
+    <rect x="505" y="526" width="270" height="56" rx="6" fill="#fff8e6" stroke="#c88a12"/>
+    <text x="515" y="545" font-weight="bold">campus.json (map file)</text>
+    <text x="515" y="562">places, floors, corridors, stairs, lifts:</text>
+    <text x="515" y="577">the routing graph</text>
+  </g>
+
+  <!-- Data tier -->
+  <rect x="830" y="40" width="155" height="300" rx="10" fill="#f6f0ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="842" y="62" font-size="14" font-weight="bold" fill="#6d28d9">3  DATA</text>
+  <g>
+    <path d="M850,90 a57,12 0 0,0 114,0 a57,12 0 0,0 -114,0 v80 a57,12 0 0,0 114,0 v-80" fill="#fff" stroke="#7c3aed"/>
+    <text x="907" y="125" text-anchor="middle" font-weight="bold">PostgreSQL</text>
+    <text x="907" y="142" text-anchor="middle">on Neon</text>
+    <text x="907" y="158" text-anchor="middle" fill="#555" font-size="11">24 tables</text>
+    <text x="907" y="210" text-anchor="middle" fill="#555" font-size="11">users, places,</text>
+    <text x="907" y="224" text-anchor="middle" fill="#555" font-size="11">timetables, reports,</text>
+    <text x="907" y="238" text-anchor="middle" fill="#555" font-size="11">announcements,</text>
+    <text x="907" y="252" text-anchor="middle" fill="#555" font-size="11">search logs</text>
+    <text x="907" y="285" text-anchor="middle" fill="#555" font-size="11">SQLite file for</text>
+    <text x="907" y="299" text-anchor="middle" fill="#555" font-size="11">local development</text>
+  </g>
+
+  <rect x="830" y="370" width="155" height="100" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+  <text x="842" y="392" font-size="14" font-weight="bold" fill="#be123c">4  EXTERNAL</text>
+  <text x="842" y="415" font-weight="bold">OpenRouter API</text>
+  <text x="842" y="432">DeepSeek model</text>
+  <text x="842" y="452" fill="#555" font-size="11">optional; rule-based</text>
+  <text x="842" y="465" fill="#555" font-size="11">answers if unavailable</text>
+
+  <rect x="830" y="500" width="155" height="100" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="842" y="522" font-size="14" font-weight="bold" fill="#374151">5  DELIVERY</text>
+  <text x="842" y="545" font-weight="bold">GitHub repository</text>
+  <text x="842" y="563">push to main →</text>
+  <text x="842" y="580">Render builds the</text>
+  <text x="842" y="596">Docker image</text>
+
+  <!-- arrows -->
+  <g stroke="#444" stroke-width="1.6" fill="none">
+    <line x1="150" y1="135" x2="190" y2="135" marker-end="url(#ar)"/>
+    <line x1="435" y1="210" x2="500" y2="210" marker-end="url(#ar)" marker-start="url(#ar)"/>
+    <line x1="776" y1="135" x2="846" y2="135" marker-end="url(#ar)" marker-start="url(#ar)"/>
+    <line x1="775" y1="420" x2="825" y2="420" marker-end="url(#ar)"/>
+    <line x1="830" y1="560" x2="793" y2="560" marker-end="url(#ar)" stroke-dasharray="5,4"/>
+  </g>
+  <text x="447" y="202" font-size="11" fill="#333">HTTPS</text>
+  <text x="447" y="226" font-size="11" fill="#333">JSON</text>
+  <text x="794" y="128" font-size="11" fill="#333">SQL</text>
+  <text x="782" y="412" font-size="11" fill="#333">HTTPS</text>
+  <text x="155" y="125" font-size="11" fill="#333">use</text>
+
+  <text x="20" y="640" font-size="11" fill="#555">Solid arrows: requests at run time. Dashed arrow: deployment. Numbers match the legend in the text.</text>
+</svg>

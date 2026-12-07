@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 760" font-family="Arial, Helvetica, sans-serif" font-size="11">
+<rect width="1020" height="760" fill="#fff"/>
+<path d="M127.5,190 V202.5 H127.5 V215" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="132.5" y="202" font-weight="bold" fill="#333">1</text>
+<text x="132.5" y="211" font-weight="bold" fill="#333">1</text>
+<path d="M235,130.0 H255.0 V107.5 H275" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="239" y="126.0" font-weight="bold" fill="#333">1</text>
+<text x="253" y="103.5" font-weight="bold" fill="#333">0..1</text>
+<path d="M235,130.0 H255.0 V277.5 H275" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="239" y="126.0" font-weight="bold" fill="#333">1</text>
+<text x="253" y="273.5" font-weight="bold" fill="#333">0..5</text>
+<path d="M235,130.0 H255.0 V382.5 H275" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="239" y="126.0" font-weight="bold" fill="#333">1</text>
+<text x="253" y="378.5" font-weight="bold" fill="#333">N</text>
+<path d="M235,130.0 H255.0 V500.0 H275" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="239" y="126.0" font-weight="bold" fill="#333">1</text>
+<text x="253" y="496.0" font-weight="bold" fill="#333">0..1</text>
+<path d="M235,467.5 H255.0 V190.0 H275" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="239" y="463.5" font-weight="bold" fill="#333">1</text>
+<text x="253" y="186.0" font-weight="bold" fill="#333">0..1</text>
+<path d="M490,277.5 H510.0 V137.5 H530" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="494" y="273.5" font-weight="bold" fill="#333">N</text>
+<text x="508" y="133.5" font-weight="bold" fill="#333">1</text>
+<path d="M745,137.5 H765.0 V145.0 H785" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="749" y="133.5" font-weight="bold" fill="#333">1</text>
+<text x="763" y="141.0" font-weight="bold" fill="#333">N</text>
+<path d="M745,137.5 H765.0 V402.5 H785" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="749" y="133.5" font-weight="bold" fill="#333">1</text>
+<text x="763" y="398.5" font-weight="bold" fill="#333">N</text>
+<path d="M637.5,205 V225.0 H637.5 V245" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="642.5" y="217" font-weight="bold" fill="#333">1</text>
+<text x="642.5" y="241" font-weight="bold" fill="#333">N</text>
+<path d="M892.5,245 V232.5 H892.5 V220" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="897.5" y="241" font-weight="bold" fill="#333">1</text>
+<text x="897.5" y="232" font-weight="bold" fill="#333">0..1</text>
+<path d="M892.5,470 V495.0 H892.5 V520" fill="none" stroke="#555" stroke-width="1.2"/>
+<text x="897.5" y="482" font-weight="bold" fill="#333">1</text>
+<text x="897.5" y="516" font-weight="bold" fill="#333">N</text>
+<rect x="20" y="70" width="215" height="120" rx="5" fill="#fff" stroke="#3b6fd8" stroke-width="1.4"/>
+<path d="M20,92 V75 a5,5 0 0 1 5,-5 H230 a5,5 0 0 1 5,5 V92 z" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.4"/>
+<text x="28" y="85" font-size="12.5" font-weight="bold">user</text>
+<text x="28" y="106"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="28" y="121" fill="#333">full_name</text>
+<text x="28" y="136" fill="#333">email (unique)</text>
+<text x="28" y="151" fill="#333">role</text>
+<text x="28" y="166" fill="#333">faculty · active</text>
+<text x="28" y="181" fill="#333">created_at</text>
+<rect x="20" y="215" width="215" height="90" rx="5" fill="#fff" stroke="#3b6fd8" stroke-width="1.4"/>
+<path d="M20,237 V220 a5,5 0 0 1 5,-5 H230 a5,5 0 0 1 5,5 V237 z" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.4"/>
+<text x="28" y="230" font-size="12.5" font-weight="bold">authaccount</text>
+<text x="28" y="251"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="28" y="266" fill="#333">sdu_id (unique)</text>
+<text x="28" y="281" fill="#333">password_hash</text>
+<text x="28" y="296"><tspan font-weight="bold" fill="#b45309">FK</tspan> user_id (unique)</text>
+<rect x="20" y="330" width="215" height="75" rx="5" fill="#fff" stroke="#3b6fd8" stroke-width="1.4"/>
+<path d="M20,352 V335 a5,5 0 0 1 5,-5 H230 a5,5 0 0 1 5,5 V352 z" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.4"/>
+<text x="28" y="345" font-size="12.5" font-weight="bold">browsersession</text>
+<text x="28" y="366"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="28" y="381" fill="#333">subject (sdu_id or guest key)</text>
+<text x="28" y="396" fill="#333">csrf · expires_at · revoked</text>
+<rect x="20" y="430" width="215" height="75" rx="5" fill="#fff" stroke="#3b6fd8" stroke-width="1.4"/>
+<path d="M20,452 V435 a5,5 0 0 1 5,-5 H230 a5,5 0 0 1 5,5 V452 z" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.4"/>
+<text x="28" y="445" font-size="12.5" font-weight="bold">guestsession</text>
+<text x="28" y="466"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="28" y="481" fill="#333">session_key (unique)</text>
+<text x="28" y="496" fill="#333">created_at</text>
+<rect x="20" y="530" width="215" height="75" rx="5" fill="#fff" stroke="#3b6fd8" stroke-width="1.4"/>
+<path d="M20,552 V535 a5,5 0 0 1 5,-5 H230 a5,5 0 0 1 5,5 V552 z" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.4"/>
+<text x="28" y="545" font-size="12.5" font-weight="bold">roleoverride</text>
+<text x="28" y="566"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="28" y="581"><tspan font-weight="bold" fill="#b45309">FK</tspan> email → user.email</text>
+<text x="28" y="596" fill="#333">role · reason</text>
+<rect x="275" y="70" width="215" height="75" rx="5" fill="#fff" stroke="#2f9e57" stroke-width="1.4"/>
+<path d="M275,92 V75 a5,5 0 0 1 5,-5 H485 a5,5 0 0 1 5,5 V92 z" fill="#e9f7ee" stroke="#2f9e57" stroke-width="1.4"/>
+<text x="283" y="85" font-size="12.5" font-weight="bold">preference</text>
+<text x="283" y="106"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="283" y="121"><tspan font-weight="bold" fill="#b45309">FK</tspan> user_id</text>
+<text x="283" y="136" fill="#333">accessible_routes</text>
+<rect x="275" y="160" width="215" height="60" rx="5" fill="#fff" stroke="#2f9e57" stroke-width="1.4"/>
+<path d="M275,182 V165 a5,5 0 0 1 5,-5 H485 a5,5 0 0 1 5,5 V182 z" fill="#e9f7ee" stroke="#2f9e57" stroke-width="1.4"/>
+<text x="283" y="175" font-size="12.5" font-weight="bold">guestpreference</text>
+<text x="283" y="196"><tspan font-weight="bold" fill="#1d4ed8">PK FK</tspan> session_key</text>
+<text x="283" y="211" fill="#333">accessible_routes</text>
+<rect x="275" y="240" width="215" height="75" rx="5" fill="#fff" stroke="#2f9e57" stroke-width="1.4"/>
+<path d="M275,262 V245 a5,5 0 0 1 5,-5 H485 a5,5 0 0 1 5,5 V262 z" fill="#e9f7ee" stroke="#2f9e57" stroke-width="1.4"/>
+<text x="283" y="255" font-size="12.5" font-weight="bold">favorite</text>
+<text x="283" y="276"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="283" y="291"><tspan font-weight="bold" fill="#b45309">FK</tspan> user_id</text>
+<text x="283" y="306"><tspan font-weight="bold" fill="#b45309">FK</tspan> location_id</text>
+<rect x="275" y="330" width="215" height="105" rx="5" fill="#fff" stroke="#2f9e57" stroke-width="1.4"/>
+<path d="M275,352 V335 a5,5 0 0 1 5,-5 H485 a5,5 0 0 1 5,5 V352 z" fill="#e9f7ee" stroke="#2f9e57" stroke-width="1.4"/>
+<text x="283" y="345" font-size="12.5" font-weight="bold">weeklyclass</text>
+<text x="283" y="366"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="283" y="381"><tspan font-weight="bold" fill="#b45309">FK</tspan> user_id</text>
+<text x="283" y="396" fill="#333">weekday · starts · ends</text>
+<text x="283" y="411" fill="#333">course · section · kind</text>
+<text x="283" y="426" fill="#333">room · term</text>
+<rect x="275" y="470" width="215" height="60" rx="5" fill="#fff" stroke="#2f9e57" stroke-width="1.4"/>
+<path d="M275,492 V475 a5,5 0 0 1 5,-5 H485 a5,5 0 0 1 5,5 V492 z" fill="#e9f7ee" stroke="#2f9e57" stroke-width="1.4"/>
+<text x="283" y="485" font-size="12.5" font-weight="bold">announcementsseen</text>
+<text x="283" y="506"><tspan font-weight="bold" fill="#1d4ed8">PK FK</tspan> user_id</text>
+<text x="283" y="521" fill="#333">seen_at</text>
+<rect x="530" y="70" width="215" height="135" rx="5" fill="#fff" stroke="#c88a12" stroke-width="1.4"/>
+<path d="M530,92 V75 a5,5 0 0 1 5,-5 H740 a5,5 0 0 1 5,5 V92 z" fill="#fff6e0" stroke="#c88a12" stroke-width="1.4"/>
+<text x="538" y="85" font-size="12.5" font-weight="bold">location</text>
+<text x="538" y="106"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="538" y="121" fill="#333">name · category</text>
+<text x="538" y="136" fill="#333">block · floor</text>
+<text x="538" y="151" fill="#333">x · y (map position)</text>
+<text x="538" y="166" fill="#333">opening_hours · contact</text>
+<text x="538" y="181" fill="#333">aliases (search words)</text>
+<text x="538" y="196" fill="#333">step_free_access</text>
+<rect x="530" y="245" width="215" height="90" rx="5" fill="#fff" stroke="#c88a12" stroke-width="1.4"/>
+<path d="M530,267 V250 a5,5 0 0 1 5,-5 H740 a5,5 0 0 1 5,5 V267 z" fill="#fff6e0" stroke="#c88a12" stroke-width="1.4"/>
+<text x="538" y="260" font-size="12.5" font-weight="bold">campusclass</text>
+<text x="538" y="281"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="538" y="296"><tspan font-weight="bold" fill="#b45309">FK</tspan> owner_email → user.email</text>
+<text x="538" y="311" fill="#333">course · room · starts_at</text>
+<text x="538" y="326"><tspan font-weight="bold" fill="#b45309">FK</tspan> location_id · kind</text>
+<rect x="530" y="365" width="215" height="105" rx="5" fill="#fff" stroke="#c88a12" stroke-width="1.4"/>
+<path d="M530,387 V370 a5,5 0 0 1 5,-5 H740 a5,5 0 0 1 5,5 V387 z" fill="#fff6e0" stroke="#c88a12" stroke-width="1.4"/>
+<text x="538" y="380" font-size="12.5" font-weight="bold">searchlog</text>
+<text x="538" y="401"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="538" y="416" fill="#333">actor · query · source</text>
+<text x="538" y="431" fill="#333">results</text>
+<text x="538" y="446"><tspan font-weight="bold" fill="#b45309">FK</tspan> selected_location_id</text>
+<text x="538" y="461" fill="#333">created_at</text>
+<rect x="530" y="500" width="215" height="90" rx="5" fill="#fff" stroke="#c88a12" stroke-width="1.4"/>
+<path d="M530,522 V505 a5,5 0 0 1 5,-5 H740 a5,5 0 0 1 5,5 V522 z" fill="#fff6e0" stroke="#c88a12" stroke-width="1.4"/>
+<text x="538" y="515" font-size="12.5" font-weight="bold">routelog</text>
+<text x="538" y="536"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="538" y="551"><tspan font-weight="bold" fill="#b45309">FK</tspan> start_location_id</text>
+<text x="538" y="566"><tspan font-weight="bold" fill="#b45309">FK</tspan> destination_location_id</text>
+<text x="538" y="581" fill="#333">created_at</text>
+<rect x="530" y="620" width="215" height="45" rx="5" fill="#fff" stroke="#c88a12" stroke-width="1.4"/>
+<path d="M530,642 V625 a5,5 0 0 1 5,-5 H740 a5,5 0 0 1 5,5 V642 z" fill="#fff6e0" stroke="#c88a12" stroke-width="1.4"/>
+<text x="538" y="635" font-size="12.5" font-weight="bold">dismissedquery</text>
+<text x="538" y="656"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> query</text>
+<rect x="785" y="70" width="215" height="150" rx="5" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M785,92 V75 a5,5 0 0 1 5,-5 H995 a5,5 0 0 1 5,5 V92 z" fill="#f3ecff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="793" y="85" font-size="12.5" font-weight="bold">announcement</text>
+<text x="793" y="106"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="793" y="121" fill="#333">kind · title · body</text>
+<text x="793" y="136" fill="#333">starts_at · ends_at</text>
+<text x="793" y="151" fill="#333">event_starts · event_ends</text>
+<text x="793" y="166" fill="#333">pinned · published_at</text>
+<text x="793" y="181"><tspan font-weight="bold" fill="#b45309">FK</tspan> location_id</text>
+<text x="793" y="196"><tspan font-weight="bold" fill="#b45309">FK</tspan> author_id → user</text>
+<text x="793" y="211"><tspan font-weight="bold" fill="#b45309">FK</tspan> image_id</text>
+<rect x="785" y="245" width="215" height="75" rx="5" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M785,267 V250 a5,5 0 0 1 5,-5 H995 a5,5 0 0 1 5,5 V267 z" fill="#f3ecff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="793" y="260" font-size="12.5" font-weight="bold">announcementimage</text>
+<text x="793" y="281"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id (random)</text>
+<text x="793" y="296" fill="#333">content_type · data</text>
+<text x="793" y="311" fill="#333">created_at</text>
+<rect x="785" y="335" width="215" height="135" rx="5" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M785,357 V340 a5,5 0 0 1 5,-5 H995 a5,5 0 0 1 5,5 V357 z" fill="#f3ecff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="793" y="350" font-size="12.5" font-weight="bold">inaccuracyreport</text>
+<text x="793" y="371"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="793" y="386" fill="#333">author (sdu_id or guest key)</text>
+<text x="793" y="401" fill="#333">kind · message · status</text>
+<text x="793" y="416"><tspan font-weight="bold" fill="#b45309">FK</tspan> location_id</text>
+<text x="793" y="431" fill="#333">edge_a · edge_b (path)</text>
+<text x="793" y="446" fill="#333">resolution_note</text>
+<text x="793" y="461" fill="#333">reporter_unread · updated_at</text>
+<rect x="785" y="520" width="215" height="105" rx="5" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M785,542 V525 a5,5 0 0 1 5,-5 H995 a5,5 0 0 1 5,5 V542 z" fill="#f3ecff" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="793" y="535" font-size="12.5" font-weight="bold">pathstatus</text>
+<text x="793" y="556"><tspan font-weight="bold" fill="#1d4ed8">PK</tspan> id</text>
+<text x="793" y="571" fill="#333">edge_a · edge_b</text>
+<text x="793" y="586" fill="#333">state (closed / not step-free)</text>
+<text x="793" y="601"><tspan font-weight="bold" fill="#b45309">FK</tspan> report_id</text>
+<text x="793" y="616" fill="#333">active · reopens_at</text>
+<text x="20" y="55" font-size="12.5" font-weight="bold" fill="#1d4ed8">IDENTITY AND SESSIONS</text>
+<text x="275" y="55" font-size="12.5" font-weight="bold" fill="#15803d">PERSONAL DATA</text>
+<text x="530" y="55" font-size="12.5" font-weight="bold" fill="#a16207">CAMPUS AND ANALYTICS</text>
+<text x="785" y="55" font-size="12.5" font-weight="bold" fill="#6d28d9">CONTENT AND REPORTS</text>
+<text x="20" y="25" font-size="16" font-weight="bold">SDU Campus Assistant: data model (PostgreSQL, 24 tables)</text>
+<rect x="20" y="640" width="480" height="90" rx="5" fill="#fafafa" stroke="#9ca3af" stroke-dasharray="4,3"/>
+<text x="28" y="656" font-weight="bold" font-size="12">Supporting tables (no links drawn)</text>
+<text x="28" y="673"><tspan font-weight="bold">assistantconversation</tspan>: actor · messages_json · expires_at</text>
+<text x="28" y="688"><tspan font-weight="bold">assistantcontext</tspan>: actor · choices_json · expires_at</text>
+<text x="28" y="703"><tspan font-weight="bold">datamigration</tspan>: key</text>
+<text x="28" y="718"><tspan font-weight="bold">route, routestep</tspan>: older tables, no longer used</text>
+<text x="530" y="700" fill="#555">PK primary key · FK logical foreign key (checked by the API)</text>
+<text x="530" y="716" fill="#555">1, N, 0..1, 0..5: how many rows on each side</text>
+</svg>
