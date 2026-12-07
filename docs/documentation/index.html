@@ -40,7 +40,7 @@
   .ui .tasks { margin: 0 0 4pt; }
   @page wide { size: A4 landscape; margin: 1.5cm; }
   .wide { page: wide; }
-  .wide figure img { width: 25.5cm; max-width: none; }
+  .wide figure img { width: auto; height: auto; max-width: 26.5cm; max-height: 16cm; display: block; margin: 0 auto; }
   .wide figure { margin: 0; }
   p:has(+ pre) { break-after: avoid; }
 </style>
@@ -62,11 +62,13 @@
     <tr><td>Boris Daulet</td><td>QA engineer</td></tr>
     <tr><td>Alimkulov Yerassyl</td><td>Database and data engineer, campus map data collection</td></tr>
   </table>
-  <table>
+  <table style="table-layout:fixed;width:100%">
+    <col style="width:22%"><col>
     <tr><td><b>Working system</b></td><td>https://sdu-campus-assistant.onrender.com</td></tr>
     <tr><td><b>API documentation</b></td><td>https://sdu-campus-assistant.onrender.com/api/docs</td></tr>
     <tr><td><b>Source code</b></td><td>https://github.com/Rakamoosaka/sdu-campus-assistant-web</td></tr>
-    <tr><td><b>User stories</b></td><td>https://docs.google.com/spreadsheets/d/1cWPIXJTGb9W5eztCalHqXZLjEMpzbncFcemlLoAowTs</td></tr>
+    <tr><td><b>Project video</b></td><td>https://www.youtube.com/watch?v=BvxfaV3ozHo</td></tr>
+    <tr><td><b>User stories</b></td><td style="word-break:break-all">https://docs.google.com/spreadsheets/d/1cWPIXJTGb9W5eztCalHqXZLjEMpzbncFcemlLoAowTs</td></tr>
   </table>
   <p style="margin-top:30pt">December 2026</p>
 </section>
@@ -74,13 +76,13 @@
 <h1 style="break-before:page">Contents</h1>
 <table class="toc">
   <tr><td>1. Project requirements specification</td><td>3</td></tr>
-  <tr><td>2. Project main functions (annotated task list)</td><td>6</td></tr>
-  <tr><td>3. Project system architecture</td><td>8</td></tr>
-  <tr><td>4. Project data modeling</td><td>11</td></tr>
-  <tr><td>5. Project UI design</td><td>14</td></tr>
-  <tr><td>6. Project software development code</td><td>20</td></tr>
-  <tr><td>7. Project software testing</td><td>24</td></tr>
-  <tr><td>8. Project software maintenance plan</td><td>30</td></tr>
+  <tr><td>2. Project main functions (annotated task list)</td><td>7</td></tr>
+  <tr><td>3. Project system architecture</td><td>9</td></tr>
+  <tr><td>4. Project data modeling</td><td>12</td></tr>
+  <tr><td>5. Project UI design</td><td>15</td></tr>
+  <tr><td>6. Project software development code</td><td>23</td></tr>
+  <tr><td>7. Project software testing</td><td>29</td></tr>
+  <tr><td>8. Project software maintenance plan</td><td>37</td></tr>
 </table>
 <p style="margin-top:12pt"><b>About the project.</b> SDU Campus Assistant is a web application that helps students, staff and visitors of SDU University find rooms, services and the way to them, and keeps campus information up to date. It combines an interactive floor-by-floor campus map with search, routes, a campus assistant that understands questions in plain language, a personal timetable linked to the map, announcements and a problem-reporting workflow handled by administrators. It works in any modern browser on a computer or a phone, and part of it works without an internet connection.</p>
 <p>Users have four roles: <b>visitor</b> (guest, no account), <b>student</b>, <b>teacher</b> and <b>administrator</b>. The user stories, their estimation, priority and iteration are kept in the team's Google Sheet linked on the title page. This document follows the numbering of that sheet (stories 1.1 to 6.2).</p>
@@ -504,7 +506,7 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
 <h2>7.1 Usability testing</h2>
 <p><b>Goal:</b> check that a target user can complete the main visitor tasks without help, and find where the interface confuses them.</p>
 <p><b>Participant:</b> Daniyar, an SDU student and one of the target users of the system.</p>
-<p><b>Method:</b> moderated think-aloud test on the working system on a laptop. A team member acted as moderator, read one task at a time and asked the participant to say out loud what he was looking for and what he expected. The screen and the participant were filmed with his consent. For each task we noted whether it was completed, the time, and the hesitations and comments. After the tasks the participant rated the overall ease from 1 to 5 and answered three more questions. The recording, with captions, is part of the project video.</p>
+<p><b>Method:</b> moderated think-aloud test on the working system on a laptop. A team member acted as moderator, read one task at a time, gave no help during the tasks, and asked the participant to say out loud what he was looking for and what he expected. The screen and the participant were filmed with his consent. For each task we noted whether it was completed, the time, and the hesitations and comments. After the tasks the participant rated the overall ease from 1 to 5 and answered three more questions. The recording, with captions, is part of the project video (https://www.youtube.com/watch?v=BvxfaV3ozHo, from 3:39).</p>
 <table>
   <tr><th>#</th><th>Task given to the participant</th><th>User stories</th></tr>
   <tr><td class="n">0</td><td>Open the app and continue as a guest.</td><td>US1.2</td></tr>
