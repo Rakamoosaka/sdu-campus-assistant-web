@@ -494,7 +494,7 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
 <h1>7. Project software testing</h1>
 <p>Implementation of the project was supported by testing during every iteration. We used the following types of testing:</p>
 <ol>
-  <li><b>Usability testing</b> with SDU students, the target users, for all user stories.</li>
+  <li><b>Usability testing</b> with an SDU student, a target user, on the main visitor tasks.</li>
   <li><b>Unit tests</b> of the back-end (pytest) and front-end (Vitest).</li>
   <li><b>Integration tests</b>: back-end API tests that run every endpoint against a real database (SQLite, and PostgreSQL 17 on request).</li>
   <li><b>Customer acceptance (QA) tests</b> in Given/When/Then form, automated as end-to-end browser tests with Playwright.</li>
@@ -502,37 +502,29 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
 <p><b>Tools and platforms:</b> Python 3.13 with pytest and the FastAPI test client; Node 24 with Vitest, Testing Library and jsdom; Playwright with Chromium for browser tests (desktop and phone screen sizes); macOS. Integration and browser tests create a fresh temporary database for each run, so they never touch real data. We chose browser tests for acceptance because they check a story the way a user experiences it: from clicking in the interface to the data saved on the server.</p>
 
 <h2>7.1 Usability testing</h2>
-<p><b>Goal:</b> check that target users can complete the main tasks of every user story without help, and find where the interface confuses them.</p>
-<p><b>Participants:</b> <span class="fill">[N]</span> SDU students (years <span class="fill">[X–Y]</span>), the target users of the system, recruited from other project teams. Each participant said how well they know the campus (new / some / very well).</p>
-<p><b>Method:</b> moderated think-aloud test on the working system (https://sdu-campus-assistant.onrender.com) on a laptop, recorded on screen with the participant's consent. The moderator read one task at a time, gave no hints, and recorded for each task: completed (yes / with a hint / no), time, errors and hesitations, and comments. Each task was stopped after 2 minutes without progress. After the tasks the participant rated the overall ease from 1 to 5 and answered three questions. The guest and student tasks (1–7) were given to every participant; the administrator tasks (8–9) were done as role-play by <span class="fill">[one participant]</span>, because the participants are students, not administrators.</p>
+<p><b>Goal:</b> check that a target user can complete the main visitor tasks without help, and find where the interface confuses them.</p>
+<p><b>Participant:</b> Daniyar, an SDU student and one of the target users of the system.</p>
+<p><b>Method:</b> moderated think-aloud test on the working system on a laptop. A team member acted as moderator, read one task at a time and asked the participant to say out loud what he was looking for and what he expected. The screen and the participant were filmed with his consent. For each task we noted whether it was completed, the time, and the hesitations and comments. After the tasks the participant rated the overall ease from 1 to 5 and answered three more questions. The recording, with captions, is part of the project video.</p>
 <table>
   <tr><th>#</th><th>Task given to the participant</th><th>User stories</th></tr>
+  <tr><td class="n">0</td><td>Open the app and continue as a guest.</td><td>US1.2</td></tr>
   <tr><td class="n">1</td><td>Find the room of your next real class and get a route to it.</td><td>US2.2, US3.1, US3.2</td></tr>
   <tr><td class="n">2</td><td>The route goes through a blocked corridor. Report it, then find where the report's status is shown.</td><td>US5.1</td></tr>
-  <tr><td class="n">3</td><td>Find the latest campus announcements and open one.</td><td>US6.2, US1.2</td></tr>
+  <tr><td class="n">3</td><td>Find the latest campus announcements and open one.</td><td>US6.2</td></tr>
   <tr><td class="n">4</td><td>Ask the assistant where you can print a document.</td><td>US3.3, US2.1</td></tr>
-  <tr><td class="n">5</td><td>Sign in and save the print shop to your places.</td><td>US1.1, US1.3, US2.3</td></tr>
-  <tr><td class="n">6</td><td>Put a class into your timetable (upload your portal schedule, or add one by hand) and get directions to it.</td><td>US6.1</td></tr>
-  <tr><td class="n">7</td><td>You have hurt your leg: make the app avoid stairs, then get a route again.</td><td>US3.1</td></tr>
-  <tr><td class="n">8</td><td>(Administrator) Find the blocked-corridor report, resolve it and write a reply.</td><td>US5.2, US5.1</td></tr>
-  <tr><td class="n">9</td><td>(Administrator) Publish an announcement about a career fair linked to the library.</td><td>US6.2</td></tr>
 </table>
-<p>Sharing a link (US4.1) and the offline map (US4.2) were <span class="fill">[tested as extra tasks / checked by the QA engineer]</span>.</p>
+<p>The other stories (sign-in and saved places, timetable, sharing, offline map and the administrator tasks) were not part of this session. They are covered by the automated acceptance tests in 7.3.</p>
 <h3>Results</h3>
 <table>
-  <tr><th>Task</th><th>Completed without help</th><th>With a hint</th><th>Not completed</th><th>Average time</th><th>Main problems observed</th></tr>
-  <tr><td>1</td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
-  <tr><td>2</td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
-  <tr><td>3</td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
-  <tr><td>4</td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
-  <tr><td>5</td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
-  <tr><td>6</td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
-  <tr><td>7</td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
-  <tr><td>8</td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
-  <tr><td>9</td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
+  <tr><th>Task</th><th>Completed</th><th>Time</th><th>What we observed</th></tr>
+  <tr><td>0</td><td>Yes, without help</td><td>about 0:14</td><td>Found the "Continue as guest" button at once.</td></tr>
+  <tr><td>1</td><td>Yes, without help</td><td>0:45</td><td>Searched the room code in the search bar, opened the room and pressed Find route; checked the route from the main entrance.</td></tr>
+  <tr><td>2</td><td>Yes, without help</td><td>0:59</td><td>Knew he needed a report button but looked for it for about 8 seconds before finding it on the place card. Filled in and sent the report, then found it under My reports in the sidebar.</td></tr>
+  <tr><td>3</td><td>Yes, without help</td><td>0:23</td><td>Went straight to Announcements in the sidebar and opened the latest one.</td></tr>
+  <tr><td>4</td><td>Yes, without help</td><td>0:39</td><td>Opened the Assistant from the sidebar and typed the question; about 12 seconds of the time was waiting for the answer. The answer pointed to the copy centre.</td></tr>
 </table>
-<p><b>Overall ease (1–5):</b> <span class="fill">[P1, P2, P3, average]</span>. <b>Most confusing moments:</b> <span class="fill">[…]</span>. <b>What they would change first:</b> <span class="fill">[…]</span>. <b>Would they use it instead of what they do now:</b> <span class="fill">[…]</span>.</p>
-<p><b>Analysis:</b> <span class="fill">[success rate across all tasks, the tasks that caused problems and why, the changes made or planned in response]</span>.</p>
+<p><b>Overall ease (1–5):</b> 5. <b>Most confusing moment:</b> "when I was reporting, because I couldn't find the button of reporting". <b>What he would change first:</b> move the Report button to the map, into the toolbar that appears with a route, where it is more noticeable. <b>Would he use it instead of what he does now:</b> yes; today the only alternative is static maps shared in Telegram groups, "and there is no functionality like this".</p>
+<p><b>Analysis:</b> all five tasks were completed without help (100%), each in under a minute, and the participant rated the app 5 out of 5. Search, routes, announcements and the assistant matched his expectations. The one problem was the place of the Report button: he expected it on the map, next to the route he was following, not on the place card. We plan to add a Report button to the route toolbar on the map (section 8). The test had a single participant, so it shows where the interface can confuse a new user, but its numbers are not a general measure; the next round should include more students, the signed-in tasks and the administrator tasks.</p>
 
 <h2>7.2 Unit and integration tests</h2>
 <p>The main idea: every user story has automated tests of its business rules, run with one command (<code>make test</code>) before each release. Back-end tests call the real API through the FastAPI test client with a fresh database for each test, so they test the endpoints together with the database (integration). Front-end unit tests check the parts that run only in the browser.</p>
@@ -708,7 +700,7 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
   <tr><td>Front-end unit tests</td><td>Vitest</td><td>22</td><td>22</td><td>0</td><td>1 s</td></tr>
   <tr><td>Acceptance tests in the browser</td><td>Playwright</td><td>34</td><td>33</td><td>0</td><td>78 s</td></tr>
 </table>
-<p>One browser test was skipped on purpose: it checks the app with the Announcements section switched off, and in the released version the section is switched on. No test failed. The automated tests cover every user story, and each acceptance scenario passes on a fresh database, so the stories work from the interface down to the stored data. Security rules (passwords, sessions, CSRF, roles, data isolation between users) are covered by dedicated tests. We consider the system ready for acceptance. The level of readiness is limited by three facts outside the code: the routes are schematic and have not been walked and verified on site, the free hosting sleeps when idle, and the usability results above <span class="fill">[summary]</span>. Section 8 plans how to address them.</p>
+<p>One browser test was skipped on purpose: it checks the app with the Announcements section switched off, and in the released version the section is switched on. No test failed. The automated tests cover every user story, and each acceptance scenario passes on a fresh database, so the stories work from the interface down to the stored data. Security rules (passwords, sessions, CSRF, roles, data isolation between users) are covered by dedicated tests. We consider the system ready for acceptance. The level of readiness is limited by three facts outside the code: the routes are schematic and have not been walked and verified on site, the free hosting sleeps when idle, and the usability test had one participant (all tasks completed, one problem with the place of the Report button). Section 8 plans how to address them.</p>
 
 <!-- ============================ 8. MAINTENANCE ============================ -->
 <h1>8. Project software maintenance plan</h1>
@@ -717,7 +709,7 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
   <tr><th>#</th><th style="width:28%">Problem / Activity</th><th style="width:36%">Solution</th><th>Expected results</th></tr>
   <tr><td>1</td><td><b>Map accuracy.</b> The routes are schematic: they were traced from the evacuation plans and have not been walked on site. The basement and most of the third floor are not mapped, and routes have no walking distance or time.</td><td>Walk every route with the team and mark verified paths in the map file; map the basement and the third floor from the remaining plans; measure corridor lengths to show distance and walking time. Use the problem reports from users (US5.1) as the list of places to check first.</td><td>– All routes verified on site and marked as verified in the app<br>– The whole campus mapped, every floor<br>– Each route shows metres and minutes<br>– Fewer "blocked path" and "wrong details" reports per month</td></tr>
   <tr><td>2</td><td><b>Availability and data safety.</b> The free Render plan puts the server to sleep after 15 idle minutes, so the first visit can take up to a minute; there is no uptime monitoring and no scheduled backup of the database.</td><td>Move the service to a paid always-on plan or to a university server; add a health-check monitor (the /api/health endpoint) with alerts to the team; turn on daily Neon backups and test a restore once a month; replace the demo passwords with real administrator accounts.</td><td>– First page load within 3 seconds at any time<br>– The team learns about an outage within 5 minutes<br>– Data can be restored to the previous day<br>– No shared demo passwords in production</td></tr>
-  <tr><td>3</td><td><b>University integration and reach.</b> Students upload their timetable by hand and sign in with a password made for this app; the interface is only in English.</td><td>Agree with the university IT department on sign-in with the SDU portal account and on reading timetables from the portal directly; add Kazakh and Russian interface languages; collect feedback in the app and review the insights page each month to add missing places and search words.</td><td>– One SDU account for the portal and the app<br>– Timetables update automatically when the portal changes<br>– The app is usable in all three languages of the university<br>– Monthly release with fixes from user feedback</td></tr>
+  <tr><td>3</td><td><b>University integration and reach.</b> Students upload their timetable by hand and sign in with a password made for this app; the interface is only in English.</td><td>Agree with the university IT department on sign-in with the SDU portal account and on reading timetables from the portal directly; add Kazakh and Russian interface languages; collect feedback in the app and review the insights page each month to add missing places and search words; act on usability findings, starting with a Report button in the route toolbar on the map, where the usability tester looked for it, and repeat the usability test with more students, including the signed-in and administrator tasks.</td><td>– One SDU account for the portal and the app<br>– Timetables update automatically when the portal changes<br>– The app is usable in all three languages of the university<br>– Monthly release with fixes from user feedback<br>– Every task in the next usability test completed without help</td></tr>
 </table>
 
 </body>
