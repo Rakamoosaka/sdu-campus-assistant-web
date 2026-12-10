@@ -7190,3 +7190,19 @@ kbd {
   color: #a4610e;
   font-weight: 600;
 }
+
+/* Phones: Report is just the flag icon, sized like the other map buttons. */
+@media (max-width: 620px) {
+  .map-topbar .map-report {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+  }
+  .map-topbar .map-report .map-report-label {
+    display: none;
+  }
+  .map-topbar .map-report svg {
+    width: 20px;
+    height: 20px;
+  }
+}

@@ -1271,7 +1271,8 @@ export function MapWorkspace({
                 openReport(routeParts.length ? "path" : "location")
               }
             >
-              <Flag size={16} /> Report a problem
+              <Flag size={16} />
+              <span className="map-report-label">Report a problem</span>
             </Button>
           )}
           {(offline || (sharedDestination && !selectedPlace)) && (
