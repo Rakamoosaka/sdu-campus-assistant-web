@@ -6118,6 +6118,25 @@ kbd {
 .map-controls > span {
   height: 6px;
 }
+/* Report sits in the map's top-right corner, so it's easy to find. */
+.map-topbar .map-report {
+  margin-left: auto;
+  height: 40px;
+  padding: 0 14px;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #b42318;
+  border-color: #f3c5c0;
+  border-radius: 12px;
+  background: #fffffff2;
+  box-shadow: 0 2px 10px #1e34500d;
+}
+.map-topbar .map-report:hover {
+  background: #fff4f2;
+  color: #912018;
+}
 .offline-button {
   position: relative;
   margin-top: 6px;
@@ -6158,6 +6177,10 @@ kbd {
     order: 2;
     height: 40px !important;
     border-radius: 12px;
+  }
+  /* Report goes on its own row, right under Explore. */
+  .map-canvas .map-report {
+    order: 3;
   }
   .map-canvas .map-viewport {
     --safe-top: 64px;

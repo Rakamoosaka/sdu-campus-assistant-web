@@ -1015,18 +1015,6 @@ export function MapWorkspace({
                     {saved ? "Saved" : "Save"}
                   </Button>
                 ))}
-              {!offline && (
-                <Button
-                  variant="outline"
-                  aria-label="Report a problem"
-                  // With a route on screen, a blocked corridor is the likelier report.
-                  onClick={() =>
-                    openReport(routeParts.length ? "path" : "location")
-                  }
-                >
-                  <Flag size={16} /> Report
-                </Button>
-              )}
             </div>
             {!offline &&
               person.role !== "guest" &&
@@ -1273,6 +1261,19 @@ export function MapWorkspace({
               );
             })}
           </div>
+          {!offline && selectedPlace && (
+            <Button
+              variant="outline"
+              className="map-report"
+              aria-label={`Report a problem with ${selectedPlace.name}`}
+              // With a route on screen, a blocked corridor is the likelier report.
+              onClick={() =>
+                openReport(routeParts.length ? "path" : "location")
+              }
+            >
+              <Flag size={16} /> Report a problem
+            </Button>
+          )}
           {(offline || (sharedDestination && !selectedPlace)) && (
             <div className="map-notices">
               {offline && (
