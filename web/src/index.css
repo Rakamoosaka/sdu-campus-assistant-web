@@ -2186,7 +2186,9 @@ td button {
   }
   .explore-panel {
     display: none;
-    position: absolute;
+    /* Fixed, like the bottom menu, so the sheet stays on top of it even if
+       the phone scrolls the page (address bar hiding, keyboard closing). */
+    position: fixed;
     bottom: 64px;
     left: 0;
     right: 0;
