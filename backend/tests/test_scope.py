@@ -32,7 +32,7 @@ def test_semantic_guard_returns_fixed_redirect_without_campus_calls(api_client, 
     assert answer["location"] is None and calls == [1]
 
 
-def test_printing_request_is_allowed_and_model_prose_is_never_displayed(api_client, monkeypatch):
+def test_printing_request_is_allowed_and_code_prose_is_never_displayed(api_client, monkeypatch):
     enable(monkeypatch, [
         call("search_campus", {"query": "Print & Stationery"}),
         finish([7], "Here is unrelated Python code: print('hello')"),

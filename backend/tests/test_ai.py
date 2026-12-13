@@ -213,7 +213,8 @@ def test_scope_is_required_before_tools_and_final_requires_fresh_evidence(monkey
     assert offered[0] == ['assess_campus_request']
     assert 'present_answer' not in offered[1]
     assert 'present_answer' in offered[2]
-    assert 'get_my_profile' not in offered[1]
+    # The intent is a hint: one answer may combine timetable, route and announcement tools.
+    assert {'get_my_profile', 'plan_route', 'get_campus_updates', 'get_app_guide'} <= set(offered[1])
 
 
 def test_malformed_provider_tool_call_falls_back_without_server_error(api_client,monkeypatch):
@@ -311,3 +312,115 @@ def test_a_model_that_keeps_searching_is_made_to_answer(monkeypatch):
     monkeypatch.setattr(ai, 'request_completion', complete)
     result = ai.run('coffee?', [], lambda *args: {'locations': []}, lambda args: {'answered': args['answer']}, ai.Settings('fake'))
     assert result == {'answered': 'Canteen'} and calls[-1] is True and calls.count(True) <= 2
+
+
+def test_model_written_answer_is_shown_and_cleaned(api_client, monkeypatch):
+    enable(monkeypatch, [call('search_campus', {'query': 'Library'}),
+                         finish([2], 'The **Library** is in your block.\n\n\n\nIt is a quiet place to study.')])
+    result = api_client.post('/assistant/query', json={'question': 'Where can I study quietly?'}).json()
+    assert result['engine'] == 'openrouter' and result['location']['id'] == 2
+    assert result['answer'] == 'The Library is in your block.\n\nIt is a quiet place to study.'
+
+
+@pytest.mark.parametrize('answer', ['I called search_campus and found it.', 'Use location_ids [2].',
+                                    '```python\nprint(1)\n```', '<script>alert(1)</script>'])
+def test_leaky_or_code_answers_fall_back_to_server_wording(api_client, monkeypatch, answer):
+    enable(monkeypatch, [call('search_campus', {'query': 'Library'}), finish([2], answer)])
+    result = api_client.post('/assistant/query', json={'question': 'Where is the library?'}).json()
+    assert result['engine'] == 'openrouter' and result['location']['id'] == 2
+    assert result['answer'].startswith('Library')
+
+
+def test_prompt_carries_current_almaty_time():
+    prompt = ai.system_prompt(datetime(2026, 12, 14, 3, 5, tzinfo=timezone.utc))
+    assert 'Current date and time: Monday 14 December 2026, 08:05 (Asia/Almaty).' in prompt
+
+
+def test_one_answer_can_combine_tools_from_different_intents(api_client, monkeypatch):
+    h = login(api_client)
+    api_client.post('/students/me/timetable', headers=h,
+                    json={'weekday': 0, 'starts': '08:30', 'ends': '09:20', 'course': 'INF 304', 'room': 'F202'})
+    messages = enable(monkeypatch, [call('get_next_class', {}), call('get_campus_updates', {}),
+                                    call('search_campus', {'query': 'Library'}),
+                                    finish([2], 'Your next class is INF 304 in F202. The Library is nearby.')],
+                      intent='next_class')
+    result = api_client.post('/assistant/query', headers=h,
+                             json={'question': 'Where is my next class, any news, and where can I study after?'}).json()
+    assert result['engine'] == 'openrouter' and 'INF 304' in result['answer']
+    assert 'updates' in json.loads(messages[2][-1]['content'])
+    assert 'locations' in json.loads(messages[3][-1]['content'])
+
+
+def test_app_help_uses_the_guide(api_client, monkeypatch):
+    messages = enable(monkeypatch, [call('get_app_guide', {}),
+                                    finish([], 'Open the Timetable page and choose Upload schedule with the portal PDF.')],
+                      intent='app_help')
+    result = api_client.post('/assistant/query', json={'question': 'How do I upload my timetable?'}).json()
+    assert result['engine'] == 'openrouter' and 'Upload schedule' in result['answer']
+    guide = json.loads(messages[1][-1]['content'])['guide']
+    assert 'timetable' in guide and guide['timetable'] == m.APP_GUIDE['timetable']
+
+
+def test_history_keeps_place_names_for_followups(api_client, monkeypatch):
+    messages = enable(monkeypatch, [call('search_campus', {'query': 'Library'}), finish([2], 'The Library.'),
+                                    call('get_location', {'location_id': 2}), finish([2], 'Hours are not confirmed.')])
+    first = api_client.post('/assistant/query', json={'question': 'Library?'}).json()
+    api_client.post('/assistant/query', json={'question': 'When does it close?',
+                                               'conversation_id': first['conversation_id']})
+    remembered = next(json.loads(msg['content']) for msg in messages[2] if msg.get('role') == 'assistant'
+                      and msg.get('content') and msg['content'].startswith('{'))
+    assert remembered['places'][0]['name'] == 'Library' and remembered['location_ids'] == [2]
+
+
+@pytest.mark.parametrize('text', ['Your next class is INF 304 in F202.', 'Use Add class, then let me know.',
+                                  'You can import your timetable from the portal PDF.'])
+def test_everyday_words_are_not_mistaken_for_code(text):
+    from app.assistant_answers import model_answer
+    assert model_answer(text) == text
+
+
+FOOD = {'Canteen', 'Canteen — Floor 3', 'Red Canteen', 'Food / drinks point'}
+
+
+@pytest.mark.parametrize('query', ['canteen', 'Canteen', 'coffee', 'food'])
+def test_food_searches_find_every_food_place_and_no_stairs(api_client, monkeypatch, query):
+    messages = enable(monkeypatch, [call('search_campus', {'query': query}), finish([3])])
+    api_client.post('/assistant/query', json={'question': 'Where can I eat?'})
+    found = json.loads(messages[1][-1]['content'])['locations']
+    assert {p['name'] for p in found} == FOOD
+    assert all(p['category'] == 'Food' for p in found)
+
+
+def test_stairs_still_found_when_asked_for(api_client, monkeypatch):
+    messages = enable(monkeypatch, [call('search_campus', {'query': 'canteen stairs'}), finish([])])
+    api_client.post('/assistant/query', json={'question': 'Where are the canteen stairs?'})
+    found = json.loads(messages[1][-1]['content'])['locations']
+    assert found and found[0]['category'] == 'Stairs'
+
+
+def test_map_search_lists_services_before_their_stairs(api_client):
+    names = [p['name'] for p in api_client.get('/search', params={'q': 'canteen'}).json()]
+    assert names[0] == 'Canteen' and set(names[:4]) == FOOD
+
+
+def test_listing_several_places_returns_cards_not_choices(api_client, monkeypatch):
+    with Session(m.engine) as db:
+        ids = [p.id for p in m.ranked_locations('food', db) if p.category == 'Food']
+    enable(monkeypatch, [call('search_campus', {'query': 'food'}), finish(ids, 'There are four food places.')])
+    result = api_client.post('/assistant/query', json={'question': 'canteen'}).json()
+    assert {p['name'] for p in result['locations']} == FOOD and not result['choices']
+
+
+def test_choices_mixing_two_parts_become_place_cards(api_client, monkeypatch):
+    h = login(api_client)
+    api_client.post('/students/me/timetable', headers=h,
+                    json={'weekday': 0, 'starts': '08:30', 'ends': '09:20', 'course': 'INF 304', 'room': 'F202'})
+    with Session(m.engine) as db:
+        food = [p.id for p in m.ranked_locations('coffee', db) if p.category == 'Food'][:2]
+    room = next(p['id'] for p in m.CAMPUS_MAP['places'] if p['map_key'] == 'f202')
+    enable(monkeypatch, [call('get_next_class', {}), call('search_campus', {'query': 'coffee'}),
+                         finish([room, *food], 'Your class is in F202. Coffee: Canteen or the food point.', clarification=True)],
+           intent='next_class')
+    result = api_client.post('/assistant/query', headers=h, json={'question': 'Next class and a coffee before it?'}).json()
+    assert not result['needs_clarification'] and not result['choices']
+    assert [p['id'] for p in result['locations']] == [room, *food]

@@ -283,6 +283,19 @@ export interface Answer {
   context_id?: string;
   action?: string;
 }
+/** One saved assistant chat in the Recent chats list. */
+export interface ChatSummary {
+  id: string;
+  title: string;
+  updated_at: string | null;
+  questions: number;
+}
+/** A saved chat, with every message as it was shown. */
+export interface SavedChat {
+  id: string;
+  title: string;
+  messages: { user?: string; reply?: Answer }[];
+}
 export const localTime = (date: string) =>
   new Date(
     date.endsWith("Z") || /[+-]\d\d:\d\d$/.test(date) ? date : date + "Z",

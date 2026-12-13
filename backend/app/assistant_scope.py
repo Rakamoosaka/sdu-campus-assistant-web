@@ -2,13 +2,17 @@
 import re
 
 REDIRECT = (
-    "I can help with SDU rooms, campus routes, services, and your stored campus account information. "
-    "Which campus place or service are you looking for?"
+    "I can only help with SDU campus things: finding rooms and services, routes between them, "
+    "opening hours, your timetable and saved places, campus announcements, and how to use this app. "
+    "What would you like to find?"
 )
-CLARIFY = "Which SDU room, campus place, or service do you mean?"
+CLARIFY = (
+    "Which SDU room, place or service do you mean? For example, try \"Where is F202?\", "
+    "\"Where can I print?\" or \"Where is my next class?\""
+)
 INTENTS = {
     "location", "route", "details", "next_class", "profile", "saved_places",
-    "preferences", "schedule", "reports", "updates",
+    "preferences", "schedule", "reports", "updates", "app_help", "campus_life",
 }
 
 

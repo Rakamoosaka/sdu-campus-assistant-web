@@ -451,6 +451,31 @@ test("AI conversation ID is carried into follow-ups and new chat resets it", asy
   expect(received[2].conversation_id).toBeUndefined();
 });
 
+test("saved chats survive a refresh and reopen from Recent chats", async ({
+  page,
+}) => {
+  await login(page);
+  await page.getByRole("link", { name: "Assistant", exact: true }).click();
+  // No chats yet: the chat keeps the full width, with no empty list beside it.
+  await expect(page.getByRole("navigation", { name: "Recent chats" })).toHaveCount(0);
+  const box = page.getByRole("textbox", { name: "Ask the campus assistant" });
+  await box.fill("Where is the library?");
+  await page.getByRole("button", { name: "Send question" }).click();
+  await expect(page.locator(".assistant-message")).toHaveCount(1);
+  await expect(page).toHaveURL(/[?&]chat=/);
+  await page.reload();
+  await expect(page.locator(".user-message")).toHaveText(["Where is the library?"]);
+  await expect(page.locator(".assistant-message").first()).toContainText("Library");
+  await page.getByRole("button", { name: "New chat", exact: true }).click();
+  await expect(page.locator(".assistant-message")).toHaveCount(0);
+  const history = page.getByRole("navigation", { name: "Recent chats" });
+  await history.locator(".chat-history-open", { hasText: "Where is the library?" }).click();
+  await expect(page.locator(".user-message")).toHaveText(["Where is the library?"]);
+  await history.getByRole("button", { name: "Delete chat: Where is the library?" }).click();
+  await expect(history).toHaveCount(0);
+  await expect(page.locator(".assistant-message")).toHaveCount(0);
+});
+
 test("assistant route handoff opens real server-generated segments on map", async ({
   page,
   request,

@@ -77,13 +77,6 @@ class AssistantContext(SQLModel, table=True):
     expires_at: datetime
 
 
-class AssistantConversation(SQLModel, table=True):
-    id: str = Field(primary_key=True)
-    actor: str = Field(index=True)
-    messages_json: str = "[]"
-    expires_at: datetime
-
-
 class UTCDateTime(TypeDecorator):
     """Persist UTC even on SQLite, which drops the timezone from DateTime values."""
     impl = DateTime
@@ -96,6 +89,16 @@ class UTCDateTime(TypeDecorator):
 
     def process_result_value(self, value, dialect):
         return value.replace(tzinfo=timezone.utc) if value is not None else None
+
+
+class AssistantConversation(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    actor: str = Field(index=True)
+    messages_json: str = "[]"  # What the model reads back: the latest turns only.
+    expires_at: datetime
+    title: str = ""  # The first question, shown in the Recent chats list.
+    display_json: str = "[]"  # Every message as the chat showed it, place cards included.
+    updated_at: datetime | None = Field(default=None, sa_column=Column(UTCDateTime(), nullable=True))
 
 
 class WeeklyClass(SQLModel, table=True):
@@ -509,6 +512,8 @@ NEW_COLUMNS = {
                          ("resolution_note", "VARCHAR NOT NULL DEFAULT ''"), ("updated_at", "TIMESTAMP"),
                          ("reporter_unread", "BOOLEAN NOT NULL DEFAULT FALSE")],
     "pathstatus": [("reopens_at", "TIMESTAMP")],
+    "assistantconversation": [("title", "VARCHAR NOT NULL DEFAULT ''"), ("display_json", "TEXT NOT NULL DEFAULT '[]'"),
+                              ("updated_at", "TIMESTAMP")],
 }
 
 
@@ -843,10 +848,24 @@ def normalized(value: str) -> str:
     return re.sub(r"[^a-z0-9]", "", value.lower())
 
 
+# Everyday words for a need, matched against every place of that category, so "coffee" finds
+# all four food places rather than only those whose own name or aliases mention it.
+CATEGORY_NEEDS = {
+    "Food": "food,lunch,eat,meal,coffee,tea,cafe,cafeteria,canteen,drinks,snacks,breakfast,dinner",
+    "Health": "doctor,clinic,first aid,sick,medical,nurse",
+    "Printer": "printing,printer,print,photocopy,copy,scan",
+    "Restroom": "toilet,wc,bathroom,restroom,washroom",
+}
+# Ways through the building. A search for a service should not list them unless asked.
+PASSAGE_CATEGORIES = {"Stairs", "Lift"}
+PASSAGE_WORDS = re.compile(r"\b(?:stair\w*|lift\w*|elevator\w*|steps?)\b", re.I)
+
+
 def ranked_locations(q: str, session: Session) -> list[Location]:
     needle = normalized(q)
     if not needle:
         return []
+    wants_passage = bool(PASSAGE_WORDS.search(q))
     ranked = []
     for item in locations(session):
         name = normalized(item.name)
@@ -858,6 +877,11 @@ def ranked_locations(q: str, session: Session) -> list[Location]:
         score = max([1 if needle == term else .88 if needle in term else SequenceMatcher(None, needle, term).ratio() * .8 for term in terms if term] or [0])
         if needle in normalized(item.category) or needle in normalized(item.block):
             score = max(score, .72)
+        if needle in {normalized(word) for word in CATEGORY_NEEDS.get(item.category, "").split(",")}:
+            score = max(score, .9)
+        # Stairs and lifts named after a service ("Canteen stairs") sink below the service itself.
+        if item.category in PASSAGE_CATEGORIES and not wants_passage:
+            score -= .2
         if score >= .62:
             ranked.append((score + (.05 if name == needle else 0), item))
     return [item for _, item in sorted(ranked, key=lambda pair: (-pair[0], pair[1].name))][:30]
@@ -1026,11 +1050,32 @@ def upcoming_class(identity: dict, session: Session, now: datetime | None = None
     return item, start
 
 
+# Read by the assistant's get_app_guide tool. Keep in step with the web app's labels.
+APP_GUIDE = {
+    "map": "The Campus map page shows every floor. Switch floors with the floor buttons; tap a place to see its block, floor, hours and contact.",
+    "search": "Type a room code (for example F202), a place or a service (library, printing, canteen) into the search box on the map.",
+    "routes": "Open a place and choose a route, then pick where you start from. Routes are schematic, show floor changes, and have no distances or walking times.",
+    "avoid_stairs": "Open your account menu (your initials, top right) and turn on Avoid stairs. Routes then use corridors and lifts only; step-free access is not verified.",
+    "saved_places": "Open a place on the map and press Save. You can keep up to 5; find them on the Saved places page.",
+    "timetable": "Open the Timetable page. Upload schedule takes the PDF from the university portal (on the portal press Print and save as PDF), or use Add class to enter a class by hand. The assistant can then tell you your next class and route you there.",
+    "reports": "Press Report a problem in the top-right corner of the map, or on a place, to tell administrators about wrong hours, a wrong position or a blocked path. Follow your reports on the Reports page.",
+    "announcements": "The Announcements page lists campus news, events and service changes from administrators.",
+    "offline": "Use Save map for offline use on the map to keep floor plans and public place details on your device for use without a connection.",
+    "account": "Sign in with your SDU ID and password to use saved places, your timetable and reports. Guest mode can browse the map and ask questions.",
+    "assistant": "This assistant answers campus questions: where rooms and services are, routes, opening hours, your timetable, saved places, reports and announcements. It has no access to university systems or live crowd data.",
+}
+
+
 @app.get("/assistant/status", tags=["Assistant"])
 def assistant_status():
     config = ai_assistant.settings()
     return {"configured": bool(config.key), "engine": "openrouter" if config.key else "rules",
             "model": config.model if config.key else None}
+
+
+# Chats stay for 30 days after their last message; the page shows at most this many messages of one.
+CHAT_KEPT = timedelta(days=30)
+CHAT_DISPLAY_LIMIT = 200
 
 
 @app.post("/assistant/query", tags=["Assistant"])
@@ -1064,25 +1109,84 @@ def assistant(body: AssistantRequest, request: Request, session: DbSession) -> d
         answer["engine"] = "rules"
         if reason:
             answer["fallback_reason"] = reason
-    if config.key or conversation:
-        if conversation is None:
-            conversation = AssistantConversation(id=secrets.token_urlsafe(24), actor=actor,
-                         expires_at=datetime.now(timezone.utc)+timedelta(hours=12))
-        history = json.loads(conversation.messages_json)
-        question = body.question or "Selected " + str(body.selection_id)
-        ids = [p.id for p in answer.get('choices', [])]
-        if answer.get('location'):
-            ids.append(answer['location'].id)
-        history.extend([{"role": "user", "content": question}, {"role": "assistant", "content": json.dumps(
-            {"answer": answer['answer'], "location_ids": ids}, ensure_ascii=False)}])
-        conversation.messages_json = json.dumps(history[-12:], ensure_ascii=False)
-        conversation_id = conversation.id
-        session.add(conversation)
-        # Serialize models before commit expires SQLModel fields.
-        serialized = json.loads(json.dumps(answer, default=lambda obj: obj.model_dump(mode='json') if isinstance(obj, SQLModel) else str(obj)))
-        session.commit()
-        return {**serialized, "conversation_id": conversation_id}
-    return answer
+    now = datetime.now(timezone.utc)
+    if conversation is None:
+        conversation = AssistantConversation(id=secrets.token_urlsafe(24), actor=actor, expires_at=now + CHAT_KEPT,
+                                             title=(body.question or "").strip()[:80])
+    history = json.loads(conversation.messages_json)
+    question = body.question or "Selected " + str(body.selection_id)
+    ids = [p.id for p in answer.get('choices', [])]
+    if answer.get('location'):
+        ids.append(answer['location'].id)
+    # Keep place names next to their IDs so follow-ups ("when does it close?") resolve.
+    places = list({p.id: p for p in [*answer.get('choices', []), *answer.get('locations', []),
+                                     *([answer['location']] if answer.get('location') else [])]}.values())
+    history.extend([{"role": "user", "content": question}, {"role": "assistant", "content": json.dumps(
+        {"answer": answer['answer'], "location_ids": ids,
+         "places": [{"id": p.id, "name": p.name, "block": p.block, "floor": p.floor} for p in places]},
+        ensure_ascii=False)}])
+    conversation.messages_json = json.dumps(history[-ai_assistant.HISTORY_MESSAGES:], ensure_ascii=False)
+    # Serialize models before commit expires SQLModel fields.
+    serialized = json.loads(json.dumps(answer, default=lambda obj: obj.model_dump(mode='json') if isinstance(obj, SQLModel) else str(obj)))
+    # The chat as the person saw it: a picked choice shows as the place they picked.
+    shown = body.question.strip() if body.question.strip() else (
+        f"{answer['location'].name} · {answer['location'].floor}" if answer.get('location') else question)
+    display = json.loads(conversation.display_json or "[]")
+    display.extend([{"user": shown}, {"reply": serialized}])
+    conversation.display_json = json.dumps(display[-CHAT_DISPLAY_LIMIT:], ensure_ascii=False)
+    conversation.title = conversation.title or shown[:80]
+    conversation.updated_at = now
+    conversation.expires_at = now + CHAT_KEPT
+    conversation_id = conversation.id
+    session.add(conversation)
+    session.commit()
+    return {**serialized, "conversation_id": conversation_id}
+
+
+def owned_chat(chat_id: str, actor: str, session: Session) -> AssistantConversation:
+    chat = session.get(AssistantConversation, chat_id)
+    if not chat or chat.actor != actor or actor == "public":
+        raise HTTPException(404, "Chat not found.")
+    if as_utc(chat.expires_at) <= datetime.now(timezone.utc):
+        raise HTTPException(410, "This chat has expired.")
+    return chat
+
+
+@app.get("/assistant/chats", tags=["Assistant"])
+def list_chats(request: Request, session: DbSession) -> list[dict]:
+    """The signed-in account's (or guest session's) recent chats, newest first."""
+    identity = resolve_identity(request, session, required=False)
+    if not identity:
+        return []
+    now = datetime.now(timezone.utc)
+    chats = session.exec(select(AssistantConversation).where(AssistantConversation.actor == identity['sub'])).all()
+    live = []
+    for chat in chats:
+        if as_utc(chat.expires_at) <= now:
+            session.delete(chat)
+        elif chat.display_json not in ("", "[]"):
+            live.append(chat)
+    session.commit()
+    live.sort(key=lambda chat: as_utc(chat.updated_at or chat.expires_at - CHAT_KEPT), reverse=True)
+    return [{"id": chat.id, "title": chat.title or "Earlier chat", "updated_at": chat.updated_at,
+             "questions": sum(1 for item in json.loads(chat.display_json) if "user" in item)} for chat in live[:50]]
+
+
+@app.get("/assistant/chats/{chat_id}", tags=["Assistant"])
+def read_chat(chat_id: str, request: Request, session: DbSession) -> dict:
+    identity = resolve_identity(request, session, required=False)
+    chat = owned_chat(chat_id, identity['sub'] if identity else "public", session)
+    return {"id": chat.id, "title": chat.title or "Earlier chat", "updated_at": chat.updated_at,
+            "messages": json.loads(chat.display_json or "[]")}
+
+
+@app.delete("/assistant/chats/{chat_id}", status_code=204, tags=["Assistant"])
+def delete_chat(chat_id: str, request: Request, session: DbSession) -> Response:
+    identity = resolve_identity(request, session, required=False)
+    chat = owned_chat(chat_id, identity['sub'] if identity else "public", session)
+    session.delete(chat)
+    session.commit()
+    return Response(status_code=204)
 
 
 def openrouter_answer(question: str, identity: dict | None, session: Session,
@@ -1092,6 +1196,7 @@ def openrouter_answer(question: str, identity: dict | None, session: Session,
     evidence = []
     tool_results = []
     searched_queries = []
+    search_groups: list[set[int]] = []
 
     def record(item: Location) -> dict:
         observed[item.id] = item
@@ -1126,9 +1231,17 @@ def openrouter_answer(question: str, identity: dict | None, session: Session,
         if name == 'search_campus':
             matches = ranked_locations(args['query'], session)
             searched_queries.append((args['query'].strip().lower(), len(matches)))
+            if not PASSAGE_WORDS.search(args['query']) and any(p.category not in PASSAGE_CATEGORIES for p in matches):
+                matches = [p for p in matches if p.category not in PASSAGE_CATEGORIES]
             exact = [item for item in matches if normalized(item.name) == normalized(args['query'])]
-            matches = exact if len(exact) == 1 else matches[:8]
-            return {"locations": [record(p) for p in matches if read_location(p.id)], "ambiguous": len(matches) > 1}
+            if len(exact) == 1:
+                # An exact name comes first, but places of the same kind stay: "canteen" also
+                # shows Red Canteen and the third-floor canteen.
+                matches = [exact[0], *[p for p in matches if p is not exact[0] and p.category == exact[0].category]]
+            found = [p for p in matches[:8] if read_location(p.id)]
+            search_groups.append({p.id for p in found})
+            return {"locations": [record(p) for p in found], "exact_match": len(exact) == 1,
+                    "ambiguous": len(found) > 1 and len(exact) != 1}
         if name == 'get_location':
             item = read_location(args['location_id'])
             return {"location": record(item)} if item else {"error": "Location unavailable or restricted"}
@@ -1175,6 +1288,8 @@ def openrouter_answer(question: str, identity: dict | None, session: Session,
                         (("event_starts", n.event_starts), ("event_ends", n.event_ends)) if value},
                      "location": record(item) if (item := read_location(n.location_id)) else None}
                     for n in updates], "timezone": "Asia/Almaty"}
+        if name == 'get_app_guide':
+            return {"guide": APP_GUIDE, "signed_in": bool(identity and identity.get('role') != 'guest')}
         if name == 'plan_route':
             start, target = read_location(args['start_location_id']), read_location(args['destination_location_id'])
             if not start or not target:
@@ -1198,8 +1313,18 @@ def openrouter_answer(question: str, identity: dict | None, session: Session,
             raise ai_assistant.AIUnavailable('invalid_response')
         ids = list(dict.fromkeys(ids))
         selected = [observed[i] for i in ids]
-        clarification = args['needs_clarification'] and len(selected) > 1
-        response = {"answer": assistant_answers.render(intent, [record(item) for item in selected], clarification, routes, tool_results), "location": selected[0] if selected and not clarification else None,
+        # Pick buttons are for alternatives to one need, so every choice must come from the same
+        # search. A mix (a classroom next to coffee spots) is shown as place cards instead.
+        clarification = (args['needs_clarification'] and len(selected) > 1
+                         and any(set(ids) <= group for group in search_groups))
+        # Show the model's own wording when it passes the server's checks; the IDs it cites are
+        # already limited to records tools returned in this request. Otherwise use fixed wording.
+        text = assistant_answers.model_answer(args['answer'])
+        if text is None:
+            text = assistant_answers.render(intent, [record(item) for item in selected], clarification, routes, tool_results)
+        elif routes and routes[-1].get('segments') and not clarification and 'map' not in text.lower():
+            text += "\n\nChoose Open route on map to see the route and floor changes."
+        response = {"answer": text, "location": selected[0] if selected and not clarification else None,
                     "locations": selected if not clarification else [], "choices": selected if clarification else [],
                     "needs_clarification": clarification}
         if clarification:
@@ -1271,7 +1396,7 @@ def rule_assistant(body: AssistantRequest, identity: dict | None, session: Sessi
     needs = [(('sick', 'ill', 'medical', 'doctor', 'first aid', 'unwell', 'hurt'), 'Medical Point', 'For health support, the catalogue lists'),
              (('print', 'photocopy', 'stationery'), 'Print & Stationery', 'For printing and stationery, the catalogue lists'),
              (('study', 'books', 'library', 'libary', 'read'), 'Library', 'For books and study space, the catalogue lists'),
-             (('hungry', 'eat', 'food', 'lunch', 'coffee', 'canteen'), 'Canteen', 'For food, the catalogue lists')]
+             (('hungry', 'eat', 'food', 'lunch', 'coffee', 'canteen'), 'food', 'For food, the catalogue lists')]
     explanation = 'I found'
     query = q
     for terms, service, reason in needs:

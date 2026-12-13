@@ -1,4 +1,31 @@
-"""Render answers from server records rather than model-authored prose."""
+"""Check model-written answers, and render fixed answers from server records when one fails."""
+import re
+
+# Model prose is shown only when it reads like a campus answer. Code, markup or leaked internals
+# mean the model drifted, so the server falls back to its own wording built from tool records.
+_REJECT = re.compile(
+    # Code shapes only: everyday words such as "class", "let" or "import" must still pass.
+    r"```|<\s*/?\s*(?:script|iframe|img|a|style)\b|\b(?:def|class)\s+\w+\s*[(:]|"
+    r"(?m:^\s*(?:import|from)\s+[\w.]+(?:\s+import\b|\s*$))|\b(?:function|const|var|let)\s+\w+\s*[=(]|"
+    r"\w+\([^)]*\)\s*[;{]|\bprint\s*\(|console\.log|"
+    r"\b(?:search_campus|get_location|get_my_\w+|get_next_class|plan_route|get_campus_updates|get_app_guide|"
+    r"present_answer|assess_campus_request|location_ids?|tool_calls?|system prompt)\b",
+    re.I,
+)
+
+
+def model_answer(text: object) -> str | None:
+    """Return the model's answer tidied for plain-text display, or None if it must not be shown."""
+    if not isinstance(text, str):
+        return None
+    text = text.replace("\r\n", "\n").strip()
+    if not text or len(text) > 1800 or _REJECT.search(text):
+        return None
+    # The chat shows plain text: drop Markdown emphasis and heading marks the model may still add.
+    text = re.sub(r"\*\*(.+?)\*\*|__(.+?)__", lambda m: m.group(1) or m.group(2), text)
+    text = re.sub(r"(?m)^[ \t]{0,3}#{1,6}[ \t]+", "", text)
+    text = re.sub(r"(?m)^[ \t]*[*][ \t]+", "• ", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip() or None
 
 
 def render(intent: str, places: list[dict], clarification: bool,

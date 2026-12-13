@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUpRight,
@@ -8,6 +8,7 @@ import {
   Clock,
   Construction,
   Flag,
+  History,
   MapPin,
   Plus,
   Send,
@@ -26,7 +27,8 @@ import { matches, NoMatches, SearchField } from "./components/SearchField";
 import { AdminReports } from "./components/AdminReports";
 import { Timetable } from "./components/Timetable";
 import { MyReportCard, reportTitle } from "./components/MyReportCard";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { ChatHistory, CHATS_KEY, fetchChats } from "./components/ChatHistory";
 import { Announcements } from "./components/Announcements";
 import { AdminAnnouncements } from "./components/AdminAnnouncements";
 
@@ -39,6 +41,7 @@ import {
   type Person,
   type Place,
   type Answer,
+  type SavedChat,
   type Report,
   type PathResult,
   type PathClosure,
@@ -86,7 +89,11 @@ export function PlaceActions({
   );
 }
 export function AssistantPage({ person, openPlace }: Props) {
+  const client = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const chatId = params.get("chat") || undefined;
   const [conversationId, setConversationId] = useState<string | undefined>();
+  const [showChats, setShowChats] = useState(false);
   const status = useQuery({
     queryKey: ["assistant-status"],
     queryFn: () =>
@@ -94,6 +101,29 @@ export function AssistantPage({ person, openPlace }: Props) {
   });
   const [text, setText] = useState(""),
     [messages, setMessages] = useState<{ user?: string; reply?: Answer }[]>([]);
+  // The open chat lives in the address (?chat=…), so a refresh or the back button brings it back.
+  const saved = useQuery({
+    queryKey: ["assistant-chat", chatId],
+    queryFn: () => get<SavedChat>(`/assistant/chats/${chatId}`),
+    enabled: !!chatId && chatId !== conversationId,
+    retry: false,
+  });
+  // Leaving a chat through the address (Back, or another chat) clears the screen. A chat's first
+  // answer only adds the ID to the address, which must not clear it. Runs before the load below.
+  const lastChat = useRef(chatId);
+  useEffect(() => {
+    if (lastChat.current && lastChat.current !== chatId) {
+      setConversationId(undefined);
+      setMessages([]);
+    }
+    lastChat.current = chatId;
+  }, [chatId]);
+  useEffect(() => {
+    if (saved.data && saved.data.id === chatId) {
+      setMessages(saved.data.messages);
+      setConversationId(saved.data.id);
+    }
+  }, [saved.data, chatId]);
   const send = useMutation({
     mutationFn: (body: {
       question?: string;
@@ -110,6 +140,9 @@ export function AssistantPage({ person, openPlace }: Props) {
     onSuccess: (data) => {
       setConversationId(data.conversation_id);
       setMessages((m) => [...m, { reply: data }]);
+      if (data.conversation_id && data.conversation_id !== chatId)
+        setParams({ chat: data.conversation_id }, { replace: true });
+      client.invalidateQueries({ queryKey: CHATS_KEY });
     },
   });
   function ask(question: string) {
@@ -118,173 +151,224 @@ export function AssistantPage({ person, openPlace }: Props) {
     setText("");
     send.mutate({ question });
   }
+  function startNew() {
+    setConversationId(undefined);
+    setMessages([]);
+    setText("");
+    send.reset();
+    setShowChats(false);
+    if (chatId) setParams({});
+  }
+  function openChat(id: string) {
+    setShowChats(false);
+    if (id === conversationId) return;
+    send.reset();
+    setConversationId(undefined);
+    setMessages([]);
+    setParams({ chat: id });
+  }
+  // The list only takes room once there is something in it: until then the chat keeps the full width.
+  const chats = useQuery({ queryKey: CHATS_KEY, queryFn: fetchChats });
+  const hasChats = !!chats.data?.length;
+  useEffect(() => {
+    if (!hasChats) setShowChats(false);
+  }, [hasChats]);
+  const history = (
+    <ChatHistory
+      current={conversationId}
+      onOpen={openChat}
+      onDeleted={(id) => id === conversationId && startNew()}
+    />
+  );
   return (
     <div className="content-page assistant-page">
       <PageIntro
         title="Assistant"
         action={
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={send.isPending}
-          onClick={() => {
-            setConversationId(undefined);
-            setMessages([]);
-            setText("");
-            send.reset();
-          }}
-        >
-          <Plus size={15} aria-hidden /> New chat
-        </Button>
+          <div className="assistant-actions">
+            {hasChats && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="chats-button"
+                onClick={() => setShowChats(true)}
+              >
+                <History size={15} aria-hidden /> Chats
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={send.isPending}
+              onClick={startNew}
+            >
+              <Plus size={15} aria-hidden /> New chat
+            </Button>
+          </div>
         }
       />
+      <Dialog
+        open={showChats}
+        onOpenChange={setShowChats}
+        title="Recent chats"
+        description="Open a chat to read it again and carry on. Chats are kept for 30 days."
+      >
+        {history}
+      </Dialog>
       <div className="assistant-layout">
-        <section className="chat-panel">
-          <div className="assistant-welcome">
-            <span className="assistant-emblem">
-              <Sparkles size={26} />
-            </span>
-            <h2>
-              Hi{" "}
-              {person.role === "guest"
-                ? "there"
-                : person.full_name?.split(" ")[0] || person.name}
-              . Where can I help you go?
-            </h2>
-            {!messages.length && (
-            <div className="prompt-chips">
-              {[
-                "Where is D201?",
-                "I feel sick",
-                "Where can I print?",
-                ...(features.timetable ? ["Where is my next class?"] : []),
-              ].map((q) => (
-                <button
-                  key={q}
-                  onClick={() => ask(q)}
-                  disabled={send.isPending}
-                >
-                  {q}
-                  <ArrowUpRight size={14} />
-                </button>
-              ))}
-            </div>
-            )}
-          </div>
-          <div className="messages" aria-live="polite">
-            {messages.map((message, i) =>
-              message.user ? (
-                <div className="user-message" key={i}>
-                  {message.user}
+        <section className={"chat-panel" + (hasChats ? " with-history" : "")}>
+          {hasChats && <aside className="chat-history-aside">{history}</aside>}
+          <div className="chat-main">
+            <div className="assistant-welcome">
+              <span className="assistant-emblem">
+                <Sparkles size={26} />
+              </span>
+              <h2>
+                Hi{" "}
+                {person.role === "guest"
+                  ? "there"
+                  : person.full_name?.split(" ")[0] || person.name}
+                . Where can I help you go?
+              </h2>
+              {!messages.length && (
+                <div className="prompt-chips">
+                  {[
+                    "Where is D201?",
+                    "I feel sick",
+                    "Where can I print?",
+                    ...(features.timetable ? ["Where is my next class?"] : []),
+                  ].map((q) => (
+                    <button
+                      key={q}
+                      onClick={() => ask(q)}
+                      disabled={send.isPending}
+                    >
+                      {q}
+                      <ArrowUpRight size={14} />
+                    </button>
+                  ))}
                 </div>
-              ) : (
-                <div className="assistant-message" key={i}>
-                  <span className="mini-spark">
-                    <Sparkles size={16} />
-                  </span>
-                  <div>
-                    <p>{message.reply?.answer}</p>
-                    <small className="answer-source">
-                      {message.reply?.engine === "openrouter"
-                        ? "DeepSeek · grounded campus tools"
-                        : "Campus catalogue"}
-                      {message.reply?.fallback_reason
-                        ? " · AI unavailable; basic fallback used"
-                        : ""}
-                    </small>
-                    {message.reply?.route && message.reply.location ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          openPlace(
-                            message.reply!.location!.id,
-                            message.reply!.route,
-                          )
-                        }
-                      >
-                        Open route on map <ArrowUpRight size={14} />
-                      </Button>
-                    ) : (
-                      message.reply?.location && (
-                        <PlaceActions
-                          place={message.reply.location}
-                          openPlace={openPlace}
-                        />
-                      )
-                    )}
-                    {message.reply?.locations
-                      ?.filter((p) => p.id !== message.reply?.location?.id)
-                      .map((p) => (
-                        <PlaceActions
-                          key={p.id}
-                          place={p}
-                          openPlace={openPlace}
-                        />
-                      ))}
-                    <div className="choice-list">
-                      {message.reply?.choices.map((p) => (
+              )}
+            </div>
+            <div className="messages" aria-live="polite">
+              {messages.map((message, i) =>
+                message.user ? (
+                  <div className="user-message" key={i}>
+                    {message.user}
+                  </div>
+                ) : (
+                  <div className="assistant-message" key={i}>
+                    <span className="mini-spark">
+                      <Sparkles size={16} />
+                    </span>
+                    <div>
+                      <p>{message.reply?.answer}</p>
+                      <small className="answer-source">
+                        {message.reply?.engine === "openrouter"
+                          ? "DeepSeek · grounded campus tools"
+                          : "Campus catalogue"}
+                        {message.reply?.fallback_reason
+                          ? " · AI unavailable; basic fallback used"
+                          : ""}
+                      </small>
+                      {message.reply?.route && message.reply.location ? (
                         <Button
-                          key={p.id}
                           variant="outline"
                           size="sm"
-                          disabled={send.isPending}
-                          onClick={() => {
-                            setMessages((m) => [
-                              ...m,
-                              { user: p.name + " · " + p.floor },
-                            ]);
-                            send.mutate({
-                              context_id: message.reply?.context_id,
-                              selection_id: p.id,
-                            });
-                          }}
+                          onClick={() =>
+                            openPlace(
+                              message.reply!.location!.id,
+                              message.reply!.route,
+                            )
+                          }
                         >
-                          {p.name} · {p.floor}
-                          <ChevronRight size={13} />
+                          Open route on map <ArrowUpRight size={14} />
                         </Button>
-                      ))}
+                      ) : (
+                        message.reply?.location && (
+                          <PlaceActions
+                            place={message.reply.location}
+                            openPlace={openPlace}
+                          />
+                        )
+                      )}
+                      {message.reply?.locations
+                        ?.filter((p) => p.id !== message.reply?.location?.id)
+                        .map((p) => (
+                          <PlaceActions
+                            key={p.id}
+                            place={p}
+                            openPlace={openPlace}
+                          />
+                        ))}
+                      <div className="choice-list">
+                        {message.reply?.choices.map((p) => (
+                          <Button
+                            key={p.id}
+                            variant="outline"
+                            size="sm"
+                            disabled={send.isPending}
+                            onClick={() => {
+                              setMessages((m) => [
+                                ...m,
+                                { user: p.name + " · " + p.floor },
+                              ]);
+                              send.mutate({
+                                context_id: message.reply?.context_id,
+                                selection_id: p.id,
+                              });
+                            }}
+                          >
+                            {p.name} · {p.floor}
+                            <ChevronRight size={13} />
+                          </Button>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ),
-            )}
-            {send.isPending && (
-              <StateBox
-                empty={
-                  status.data?.configured
-                    ? "Checking campus data with DeepSeek…"
-                    : "Checking the campus catalogue…"
-                }
-              />
-            )}
-            {send.isError && (
-              <StateBox error={send.error} retry={() => send.reset()} />
-            )}
-          </div>
-          <form
-            className="chat-input"
-            onSubmit={(e) => {
-              e.preventDefault();
-              ask(text);
-            }}
-          >
-            <input
-              aria-label="Ask the campus assistant"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              maxLength={500}
-              placeholder="Ask a campus question…"
-            />
-            <Button
-              size="icon"
-              type="submit"
-              aria-label="Send question"
-              disabled={send.isPending || !text.trim()}
+                ),
+              )}
+              {saved.isFetching && <StateBox empty="Opening your chat…" />}
+              {saved.isError && !messages.length && (
+                <StateBox error={saved.error} />
+              )}
+              {send.isPending && (
+                <StateBox
+                  empty={
+                    status.data?.configured
+                      ? "Checking campus data with DeepSeek…"
+                      : "Checking the campus catalogue…"
+                  }
+                />
+              )}
+              {send.isError && (
+                <StateBox error={send.error} retry={() => send.reset()} />
+              )}
+            </div>
+            <form
+              className="chat-input"
+              onSubmit={(e) => {
+                e.preventDefault();
+                ask(text);
+              }}
             >
-              <Send size={18} />
-            </Button>
-          </form>
+              <input
+                aria-label="Ask the campus assistant"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                maxLength={500}
+                placeholder="Ask a campus question…"
+              />
+              <Button
+                size="icon"
+                type="submit"
+                aria-label="Send question"
+                disabled={send.isPending || !text.trim()}
+              >
+                <Send size={18} />
+              </Button>
+            </form>
+          </div>
         </section>
       </div>
     </div>
