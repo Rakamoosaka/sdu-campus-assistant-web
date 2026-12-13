@@ -8,8 +8,6 @@ text = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).s
 SAMPLE = 'https://github.com/Rakamoosaka/sdu-campus-assistant-web/raw/main/docs/final-project-document/sample-schedule.pdf'
 DOCUMENT = ('https://github.com/Rakamoosaka/sdu-campus-assistant-web/blob/main/docs/final-project-document/'
             'Project%201.14%20final%20project%20document%20-%2005P.pdf')
-# The defence is 10 minutes, so the post carries two tasks; the document has one per feature.
-CHOSEN = ['Task 3', 'Task 4']
 
 comments = [f"""LINKS — Project 1.14 · SDU Campus Assistant (group 05-P)
 
@@ -32,13 +30,11 @@ Student: 240103052
 Student: 240103053
 Visitor (guest): no account, press "Continue as guest" on the sign-in page
 
-Both usability tasks below work as a guest, with no account. The accounts are for trying the student, teacher and administrator views."""]
+Each task below names the account to use. Please keep to it, so the tasks don't affect each other. Tasks 2, 3 and 4 need no account (guest)."""]
 
 for block in re.findall(r'<table class="task">(.*?)</table>', doc, re.S):
     title = re.search(r'<tr class="title"><th>(.*?)</th><td>(.*?)</td></tr>', block)
     number, name = text(title.group(1)), text(title.group(2))
-    if number not in CHOSEN:
-        continue
     rows = dict((text(k), text(v)) for k, v in re.findall(r'<tr><th>(.*?)</th><td>(.*?)</td></tr>', block, re.S))
     feature = re.sub(r'^\d+\. ', '', rows['Feature'])
     lines = [f'{number.upper()} · Feature: {feature}', name, '',
