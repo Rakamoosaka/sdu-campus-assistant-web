@@ -12,7 +12,7 @@ API documentation: https://sdu-campus-assistant.onrender.com/api/docs
 Source code: https://github.com/Rakamoosaka/sdu-campus-assistant-web
 Project video: https://www.youtube.com/watch?v=BvxfaV3ozHo
 User stories: https://docs.google.com/spreadsheets/d/1cWPIXJTGb9W5eztCalHqXZLjEMpzbncFcemlLoAowTs
-Sample SDU portal schedule (for Task 9.1): https://github.com/Rakamoosaka/sdu-campus-assistant-web/raw/main/docs/final-project-document/sample-schedule.pdf
+Final Project Document (all 25 usability tasks): https://github.com/Rakamoosaka/sdu-campus-assistant-web/blob/main/docs/final-project-document/Project%201.14%20final%20project%20document%20-%2005P.pdf
 
 The site is on a free plan: after 15 minutes without visitors it sleeps, and the first page can take up to a minute to open. After that it works at normal speed.
 
@@ -31,77 +31,11 @@ Student: 240103052
 Student: 240103053
 Visitor (guest): no account, press "Continue as guest" on the sign-in page
 
-Please use a different student account per person, so your tasks don't affect each other. A new student account can also be created at any time (Task 1.2).
+Both usability tasks below work as a guest, with no account. The accounts are for trying the student, teacher and administrator views.
 
 ============================================================
 
 COMMENT 3
-
-TASK 1.1 · Feature 1: Accounts and guest access (US1.1, US1.2)
-Find a room as a first-time visitor
-
-User role: Visitor (guest), no account
-Task: You are visiting SDU for the first time and have no account. Find out in which block and on which floor room G302 is, and see it on the map.
-Expected outcome: Room G302 is shown on the map: Block G, Floor 3. No account was needed.
-
-============================================================
-
-COMMENT 4
-
-TASK 1.2 · Feature 1: Accounts and guest access (US1.1, US1.2)
-Create your own account
-
-User role: New student
-Task: Create a student account with your name, a 9-digit SDU ID of your choice that starts with 26 (for example 260000123) and a password of at least 8 characters. If the ID is already taken, choose another. Sign out, then sign in again with the new account. Also try once with a wrong password.
-Expected outcome: The account is created with the Student role and you are signed in. Signing in again works; the wrong password gives "Incorrect ID or password".
-
-============================================================
-
-COMMENT 5
-
-TASK 2.1 · Feature 2: Interactive campus map and search (US2.1, US2.2, US2.3, US3.2)
-Find a lecture hall by its code
-
-User role: Student · account 240103049, password Campus123!
-Task: Your next lecture is in room D113/C1. Find where this room is.
-Expected outcome: D113/C1 is shown on the map: the lecture hall Bochka C, Floor 1.
-
-============================================================
-
-COMMENT 6
-
-TASK 2.2 · Feature 2: Interactive campus map and search (US2.1, US2.2, US2.3, US3.2)
-Find a service and check when it is open
-
-User role: Visitor (guest)
-Task: You need to print a document on Saturday. Find a place on campus where you can print, check whether it is open on Saturday, and find its phone extension.
-Expected outcome: Print & Stationery (Campus spine, Floor 1): open Saturday 10:00–14:00; contact: print desk, ext. 1185.
-
-============================================================
-
-COMMENT 7
-
-TASK 2.3 · Feature 2: Interactive campus map and search (US2.1, US2.2, US2.3, US3.2)
-Find a place despite a spelling mistake
-
-User role: Visitor (guest)
-Task: You only remember that the place is called something like "librery". Find it and its weekday opening hours.
-Expected outcome: The Library is found: Mon–Fri 08:00–22:00, Sat 09:00–18:00.
-
-============================================================
-
-COMMENT 8
-
-TASK 3.1 · Feature 3: Routes between places (US3.1)
-Get directions to a room on another floor
-
-User role: Student · account 240103050, password Campus123!
-Task: You are at the Main Entrance. Get directions to room D201 and find out which floors the route goes through.
-Expected outcome: The route is drawn from the Main Entrance (Floor 1) to D201 (Floor 2), with the floor change and numbered steps.
-
-============================================================
-
-COMMENT 9
 
 TASK 3.2 · Feature 3: Routes between places (US3.1)
 A route without stairs
@@ -109,21 +43,11 @@ A route without stairs
 User role: Visitor (guest) who uses a wheelchair
 Task: You cannot use stairs. Get directions from the Main Entrance to room G302 that use no stairs at all.
 Expected outcome: The route to G302 (Floor 3) goes by lift and corridors only; the app says it is a step-free route.
+Another way: turn on "Avoid stairs" in the account menu first, then plan the route to G302.
 
 ============================================================
 
-COMMENT 10
-
-TASK 4.1 · Feature 4: AI campus assistant with saved chats (US3.3)
-Find where to eat, without the assistant
-
-User role: Visitor (guest)
-Task: Without using the assistant, find every place on campus where you can buy food, with their opening hours.
-Expected outcome: Four places: Canteen (Floor 1, Mon–Sat 08:30–17:00), Canteen – Floor 3 (Mon–Fri 11:30–16:00), Food / drinks point (Mon–Sat 08:30–19:00), Red Canteen (Mon–Fri 09:00–18:00).
-
-============================================================
-
-COMMENT 11
+COMMENT 4
 
 TASK 4.2 · Feature 4: AI campus assistant with saved chats (US3.3)
 Find where to eat, with the assistant, in your own language
@@ -131,179 +55,4 @@ Find where to eat, with the assistant, in your own language
 User role: Visitor (guest)
 Task: Ask the campus assistant, in Russian or Kazakh, where you can eat on campus. Then open one of the places it suggests on the map.
 Expected outcome: The answer is in the language of the question and lists the same four places with their hours; the chosen place opens on the map.
-
-============================================================
-
-COMMENT 12
-
-TASK 4.3 · Feature 4: AI campus assistant with saved chats (US3.3)
-Directions through the assistant
-
-User role: Student · account 240103051, password Campus123!
-Task: Ask the assistant how to get from the Main Entrance to the Medical Point, and see the route on the map.
-Expected outcome: The assistant answers with the Medical Point (Campus spine, Floor 1) and the route opens on the map.
-
-============================================================
-
-COMMENT 13
-
-TASK 4.4 · Feature 4: AI campus assistant with saved chats (US3.3)
-Come back to an earlier conversation
-
-User role: Student · the same account as in Task 4.3
-Task: Reload the page, start a new conversation with any question, then go back to your conversation about the Medical Point. Finally delete that conversation.
-Expected outcome: The earlier conversation opens with all its questions and answers. After it is deleted it no longer appears among your chats.
-
-============================================================
-
-COMMENT 14
-
-TASK 5.1 · Feature 5: Saved places (US1.3)
-Keep your everyday places at hand
-
-User role: Student · your own student account (any of the five, or the one from Task 1.2)
-Task: You go to the Library, the Medical Point and room G302 every week. Keep them so that you can open them quickly next time. Sign out and sign in again, and open the Medical Point from your kept places.
-Expected outcome: The three places are listed among your saved places after signing in again (at most five places can be saved), and the Medical Point opens on the map.
-
-============================================================
-
-COMMENT 15
-
-TASK 6.1 · Feature 6: Sharing and offline map (US4.1, US4.2)
-Send a friend the way to a room
-
-User role: Student · account 240103052, password Campus123!
-Task: A friend who has no account needs to find room F202. Get a link that opens this room directly, and open it in a private (incognito) browser window.
-Expected outcome: In the private window the map opens on Floor 2 with F202 selected, without signing in.
-
-============================================================
-
-COMMENT 16
-
-TASK 6.2 · Feature 6: Sharing and offline map (US4.1, US4.2)
-Use the map without internet
-
-User role: Visitor (guest), on a computer or phone with Chrome, Edge, Safari or Firefox
-Task: The internet inside the building is weak. Prepare the map so that it works without a connection. Then switch the connection off (for example, airplane mode) and find the Medical Point.
-Expected outcome: Without a connection the floor plans and search still work and the Medical Point is shown on the map.
-
-============================================================
-
-COMMENT 17
-
-TASK 7.1 · Feature 7: Problem reports (US5.1)
-Report a blocked corridor
-
-User role: Student · account 240103053, password Campus123!
-Task: On your way to room D201 you see that desks are blocking the corridor next to it on Floor 2. Tell the campus team which part of the corridor is blocked and what you saw. Then find the status of your report.
-Expected outcome: The report is sent and gets a number; your list of reports shows it with the status Received.
-
-============================================================
-
-COMMENT 18
-
-TASK 7.2 · Feature 7: Problem reports (US5.1)
-Report wrong information about a place
-
-User role: Visitor (guest)
-Task: The app says the Canteen (Floor 1) opens at 08:30, but it actually opens at 09:00. Tell the campus team.
-Expected outcome: A report about the Canteen is sent and gets a number and a progress tracker.
-
-============================================================
-
-COMMENT 19
-
-TASK 8.1 · Feature 8: Administration area (US5.2)
-Fix wrong place information from a report
-
-User role: Administrator · account 240000002, password Campus123!
-Task: Handle the report about the Canteen's opening hours sent in Task 7.2: change the Canteen's hours to "Mon–Sat 09:00–17:00" and let the reporter know it has been fixed.
-Expected outcome: The Canteen's place card shows Mon–Sat 09:00–17:00 for everyone; the report moves to Done as resolved, and the reporter sees the update in their reports.
-
-============================================================
-
-COMMENT 20
-
-TASK 8.2 · Feature 8: Administration area (US5.2)
-Close a blocked corridor for a while
-
-User role: Administrator · account 240000002, password Campus123!
-Task: Handle the report about the blocked corridor near D201 sent in Task 7.1: see on the map exactly which part was reported, then close that part until tomorrow 18:00 with the message "Desks are being moved; please use the other corridor." Check that new routes from the Main Entrance to D201 now go around it. When you are done, open the corridor again.
-Expected outcome: The reported part is shown in red on the map; after closing it the route to D201 avoids it; the reporter of Task 7.1 sees the report resolved with your message. After reopening, routes use the corridor again.
-
-============================================================
-
-COMMENT 21
-
-TASK 8.3 · Feature 8: Administration area (US5.2)
-Find out what students cannot find
-
-User role: Administrator · account 240000002, password Campus123!
-Task: Find out how many searches were made in the last 7 days, which place people looked for most, and what people searched for without finding anything. Compare with the last 30 days.
-Expected outcome: The numbers for the chosen period, the most looked-for places and the searches that found nothing are shown, together with a short list of what needs attention.
-
-============================================================
-
-COMMENT 22
-
-TASK 8.4 · Feature 8: Administration area (US5.2)
-Change a user's role
-
-User role: Administrator · account 240000002, password Campus123!
-Task: Aidyn (SDU ID 240103053) has started teaching a course. Make Aidyn's account a teacher account. Afterwards make it a student account again.
-Expected outcome: The account's role changes to Teacher and then back to Student.
-
-============================================================
-
-COMMENT 23
-
-TASK 8.5 · Feature 8: Administration area (US5.2)
-See the app as a student sees it
-
-User role: Administrator · account 240000002, password Campus123!
-Task: Without signing out, look at the app the way a student sees it, then return to the administration area.
-Expected outcome: The student menu is shown (map, assistant, saved places, timetable, announcements, my reports); you can switch back to the administrator menu.
-
-============================================================
-
-COMMENT 24
-
-TASK 9.1 · Feature 9: Timetable (US6.1)
-Load your timetable from the SDU portal PDF
-
-User role: Student · your own student account
-Task: Download the sample SDU portal schedule (https://github.com/Rakamoosaka/sdu-campus-assistant-web/raw/main/docs/final-project-document/sample-schedule.pdf) and use it to fill in your weekly timetable. Then get directions to your Thursday 09:30 class.
-Expected outcome: The week shows the classes from the PDF (eight classes from Monday to Saturday; Tuesday's INF 376 is one double class, 09:30–11:20); the Thursday 09:30 class is MDE 162 in G104, and the route to G104 opens on the map.
-
-============================================================
-
-COMMENT 25
-
-TASK 9.2 · Feature 9: Timetable (US6.1)
-Add a class without a PDF
-
-User role: Student · your own student account
-Task: Without uploading any file, add the class ENG 101, a lecture on Wednesday from 11:30 to 12:20 in room G302, and get directions to it.
-Expected outcome: ENG 101 appears on Wednesday 11:30–12:20 in the week view, and the route to G302 opens on the map.
-
-============================================================
-
-COMMENT 26
-
-TASK 10.1 · Feature 10: Announcements (US6.2)
-Read campus news about a place
-
-User role: Student · any student account
-Task: Find out until what time the library is open during the final exams, and see where the library is on the map.
-Expected outcome: The announcement "Library open until 22:00 during finals" is found, and the Library is shown on the map.
-
-============================================================
-
-COMMENT 27
-
-TASK 10.2 · Feature 10: Announcements (US6.2)
-Publish a service change for a place
-
-User role: Administrator · account 240000002, password Campus123!
-Task: Publish a service change titled "Block D lift is under repair" with the text "Please use the lifts in Block F or Block H.", linked to the place "Block D corridor lift" and shown from now until this Friday 18:00. Check as a student that it can be seen both among the announcements and on the lift's place card. When you are done, delete it.
-Expected outcome: Students see the new service change marked "New" among the announcements and on the Block D corridor lift's place card. After deletion it is gone.
+Another way: without the assistant, find the places to eat on the map (Task 4.1 in the Final Project Document).

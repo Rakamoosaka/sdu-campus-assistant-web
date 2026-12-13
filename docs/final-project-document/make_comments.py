@@ -5,6 +5,11 @@ from pathlib import Path
 HERE = Path(__file__).parent
 doc = (HERE / 'index.html').read_text()
 text = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).strip()
+# The defence is 10 minutes, so the post carries two tasks; the document keeps all of them.
+CHOSEN = {
+    'Task 3.2': 'Another way: turn on "Avoid stairs" in the account menu first, then plan the route to G302.',
+    'Task 4.2': 'Another way: without the assistant, find the places to eat on the map (Task 4.1 in the Final Project Document).',
+}
 SAMPLE = 'https://github.com/Rakamoosaka/sdu-campus-assistant-web/raw/main/docs/final-project-document/sample-schedule.pdf'
 
 # Story IDs per feature, from the features table.
@@ -21,7 +26,7 @@ API documentation: https://sdu-campus-assistant.onrender.com/api/docs
 Source code: https://github.com/Rakamoosaka/sdu-campus-assistant-web
 Project video: https://www.youtube.com/watch?v=BvxfaV3ozHo
 User stories: https://docs.google.com/spreadsheets/d/1cWPIXJTGb9W5eztCalHqXZLjEMpzbncFcemlLoAowTs
-Sample SDU portal schedule (for Task 9.1): """ + SAMPLE + """
+Final Project Document (all 25 usability tasks): https://github.com/Rakamoosaka/sdu-campus-assistant-web/blob/main/docs/final-project-document/Project%201.14%20final%20project%20document%20-%2005P.pdf
 
 The site is on a free plan: after 15 minutes without visitors it sleeps, and the first page can take up to a minute to open. After that it works at normal speed.""")
 
@@ -36,7 +41,7 @@ Student: 240103052
 Student: 240103053
 Visitor (guest): no account, press "Continue as guest" on the sign-in page
 
-Please use a different student account per person, so your tasks don't affect each other. A new student account can also be created at any time (Task 1.2).""")
+Both usability tasks below work as a guest, with no account. The accounts are for trying the student, teacher and administrator views.""")
 
 feature = None
 for block in re.split(r'(?=<h2>)|(?=<table class="task">)', doc[doc.index('<h1 class="new-page">5.'):]):
@@ -48,15 +53,20 @@ for block in re.split(r'(?=<h2>)|(?=<table class="task">)', doc[doc.index('<h1 c
         continue
     rows = dict((text(k), text(v)) for k, v in re.findall(r'<tr[^>]*><th>(.*?)</th><td>(.*?)</td></tr>', block, re.S))
     number = next(k for k in rows if k.startswith('Task '))
+    if number not in CHOSEN:
+        continue
     task = rows['Task'].replace('(link in section 3)', '(' + SAMPLE + ')')
     task = task.replace('(any of the five, or the one from Task 1.2)', '(any of the five student accounts, or the one from Task 1.2)')
+    outcome = rows['Expected outcome'].replace('lists the same four places with their hours',
+        'lists the four places to eat with their hours: Canteen, Canteen – Floor 3, Food / drinks point and Red Canteen')
     role = rows['User role'].replace('your own account', 'your own student account')
     comments.append(f"""{number.upper()} · Feature {feature[0]}: {feature[1]} ({stories[feature[0]]})
 {rows[number]}
 
 User role: {role}
 Task: {task}
-Expected outcome: {rows['Expected outcome']}""")
+Expected outcome: {rows['Expected outcome']}
+{CHOSEN[number]}""")
 
 out = ('\n\n' + '=' * 60 + '\n\n').join(f'COMMENT {i + 1}\n\n{c}' for i, c in enumerate(comments))
 (HERE / 'exam-post-comments.txt').write_text(
