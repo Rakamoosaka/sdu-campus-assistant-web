@@ -101,7 +101,7 @@
   <tr><th>User role</th><td>New student</td></tr>
   <tr><th>Task</th><td>Create a student account with your name, a 9-digit SDU ID of your choice that starts with 26 (for example 260000123) and a password of at least 8 characters. If the ID is already taken, choose another. Sign out, then sign in again with the new account. Also try once with a wrong password.</td></tr>
   <tr><th>Expected outcome</th><td>The account is created with the Student role and you are signed in. Signing in again works; the wrong password gives "Incorrect ID or password".</td></tr>
-  <tr><th>Another way</th><td>Without an account: continue as a guest. The map, search, routes and the assistant work without signing in.</td></tr>
+  <tr><th>Another way</th><td>Without creating an account, find out where room G302 is and see it on the map (expected: Block G, Floor 3, with no account needed).</td></tr>
 </table>
 
 <table class="task">
@@ -110,7 +110,7 @@
   <tr><th>User role</th><td>Visitor (guest)</td></tr>
   <tr><th>Task</th><td>You need to print a document on Saturday. Find a place on campus where you can print, check whether it is open on Saturday, and find its phone extension.</td></tr>
   <tr><th>Expected outcome</th><td>Print &amp; Stationery (Campus spine, Floor 1): open Saturday 10:00–14:00; contact: print desk, ext. 1185.</td></tr>
-  <tr><th>Another way</th><td>Search by name or code instead of browsing: the search also finds room codes such as D113/C1 (lecture hall Bochka C, Floor 1) and accepts spelling mistakes, so "librery" finds the Library.</td></tr>
+  <tr><th>Another way</th><td>Find room D113/C1 by its code (expected: the lecture hall Bochka C, Floor 1), and find the library from the misspelled name "librery" (expected: the Library).</td></tr>
 </table>
 
 <table class="task">
@@ -119,7 +119,7 @@
   <tr><th>User role</th><td>Visitor (guest) who uses a wheelchair</td></tr>
   <tr><th>Task</th><td>You cannot use stairs. Get directions from the Main Entrance to room G302 that use no stairs at all.</td></tr>
   <tr><th>Expected outcome</th><td>The route to G302 (Floor 3) goes by lift and corridors only; the app says it is a step-free route.</td></tr>
-  <tr><th>Another way</th><td>Turn on "Avoid stairs" in the account menu first, then plan the route to G302.</td></tr>
+  <tr><th>Another way</th><td>Get the same step-free route, but make the app avoid stairs on every route from now on, without choosing it each time (expected: the same lift-only route, and later routes avoid stairs too).</td></tr>
 </table>
 
 <table class="task">
@@ -128,7 +128,7 @@
   <tr><th>User role</th><td>Visitor (guest)</td></tr>
   <tr><th>Task</th><td>Ask the campus assistant, in Russian or Kazakh, where you can eat on campus. Then open one of the places it suggests on the map.</td></tr>
   <tr><th>Expected outcome</th><td>The answer is in the language of the question and lists the four places to eat with their hours: Canteen, Canteen – Floor 3, Food / drinks point and Red Canteen; the chosen place opens on the map.</td></tr>
-  <tr><th>Another way</th><td>Without the assistant: find the places to eat on the map. The result is the same four places.</td></tr>
+  <tr><th>Another way</th><td>Find every place to eat without using the assistant (expected: the same four places with their hours).</td></tr>
 </table>
 
 <table class="task">
@@ -153,16 +153,16 @@
   <tr><th>User role</th><td>Student · account 240103053, password Campus123!</td></tr>
   <tr><th>Task</th><td>On your way to room D201 you see that desks are blocking the corridor next to it on Floor 2. Tell the campus team which part of the corridor is blocked and what you saw. Then find the status of your report.</td></tr>
   <tr><th>Expected outcome</th><td>The report is sent and gets a number; your list of reports shows it with the status Received.</td></tr>
-  <tr><th>Another way</th><td>Report wrong information about a place instead, for example that the Canteen (Floor 1) opens at 09:00, not 08:30. This also works as a guest.</td></tr>
+  <tr><th>Another way</th><td>Without signing in, tell the campus team that the Canteen (Floor 1) actually opens at 09:00, not 08:30 (expected: the report gets a number and a progress tracker).</td></tr>
 </table>
 
 <table class="task">
   <tr class="title"><th>Task 8</th><td>Close a blocked corridor for a while</td></tr>
   <tr><th>Feature</th><td>8. Administration area (US5.2)</td></tr>
   <tr><th>User role</th><td>Administrator · account 240000002, password Campus123!</td></tr>
-  <tr><th>Task</th><td>Handle the report about the blocked corridor near D201 sent in Task 7: see on the map exactly which part was reported, then close that part until tomorrow 18:00 with the message "Desks are being moved; please use the other corridor." Check that new routes from the Main Entrance to D201 now go around it. When you are done, open the corridor again.</td></tr>
+  <tr><th>Task</th><td>Handle the report about the blocked corridor near D201 sent in Task 7 (if no such report is waiting, send it first as in Task 7): see on the map exactly which part was reported, then close that part until tomorrow 18:00 with the message "Desks are being moved; please use the other corridor." Check that new routes from the Main Entrance to D201 now go around it. When you are done, open the corridor again.</td></tr>
   <tr><th>Expected outcome</th><td>The reported part is shown in red on the map; after closing it the route to D201 avoids it; the reporter of Task 7 sees the report resolved with your message. After reopening, routes use the corridor again.</td></tr>
-  <tr><th>Another way</th><td>Answer the report without closing anything: reply to the reporter, or decline the report with a reason.</td></tr>
+  <tr><th>Another way</th><td>Answer the same report without closing anything, telling the reporter: "The desks will be moved by Friday." (expected: the reporter sees your reply under the report).</td></tr>
 </table>
 
 <table class="task">
@@ -171,7 +171,7 @@
   <tr><th>User role</th><td>Student · account 240103050, password Campus123!</td></tr>
   <tr><th>Task</th><td>Download the sample SDU portal schedule (link in section 3) and use it to fill in your weekly timetable. Then get directions to your Thursday 09:30 class.</td></tr>
   <tr><th>Expected outcome</th><td>The week shows the classes from the PDF (eight classes from Monday to Saturday; Tuesday's INF 376 is one double class, 09:30–11:20); the Thursday 09:30 class is MDE 162 in G104, and the route to G104 opens on the map.</td></tr>
-  <tr><th>Another way</th><td>Without a file: add the class by hand, for example ENG 101, a lecture on Wednesday 11:30–12:20 in G302.</td></tr>
+  <tr><th>Another way</th><td>Without uploading any file, add ENG 101, a lecture on Wednesday 11:30–12:20 in room G302, and get directions to it.</td></tr>
 </table>
 
 <table class="task">

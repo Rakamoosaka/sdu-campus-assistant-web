@@ -43,7 +43,7 @@ Create your own account
 User role: New student
 Task: Create a student account with your name, a 9-digit SDU ID of your choice that starts with 26 (for example 260000123) and a password of at least 8 characters. If the ID is already taken, choose another. Sign out, then sign in again with the new account. Also try once with a wrong password.
 Expected outcome: The account is created with the Student role and you are signed in. Signing in again works; the wrong password gives "Incorrect ID or password".
-Another way: Without an account: continue as a guest. The map, search, routes and the assistant work without signing in.
+Another way: Without creating an account, find out where room G302 is and see it on the map (expected: Block G, Floor 3, with no account needed).
 
 ============================================================
 
@@ -55,7 +55,7 @@ Find a service and check when it is open
 User role: Visitor (guest)
 Task: You need to print a document on Saturday. Find a place on campus where you can print, check whether it is open on Saturday, and find its phone extension.
 Expected outcome: Print & Stationery (Campus spine, Floor 1): open Saturday 10:00–14:00; contact: print desk, ext. 1185.
-Another way: Search by name or code instead of browsing: the search also finds room codes such as D113/C1 (lecture hall Bochka C, Floor 1) and accepts spelling mistakes, so "librery" finds the Library.
+Another way: Find room D113/C1 by its code (expected: the lecture hall Bochka C, Floor 1), and find the library from the misspelled name "librery" (expected: the Library).
 
 ============================================================
 
@@ -67,7 +67,7 @@ A route without stairs
 User role: Visitor (guest) who uses a wheelchair
 Task: You cannot use stairs. Get directions from the Main Entrance to room G302 that use no stairs at all.
 Expected outcome: The route to G302 (Floor 3) goes by lift and corridors only; the app says it is a step-free route.
-Another way: Turn on "Avoid stairs" in the account menu first, then plan the route to G302.
+Another way: Get the same step-free route, but make the app avoid stairs on every route from now on, without choosing it each time (expected: the same lift-only route, and later routes avoid stairs too).
 
 ============================================================
 
@@ -79,7 +79,7 @@ Find where to eat, in your own language
 User role: Visitor (guest)
 Task: Ask the campus assistant, in Russian or Kazakh, where you can eat on campus. Then open one of the places it suggests on the map.
 Expected outcome: The answer is in the language of the question and lists the four places to eat with their hours: Canteen, Canteen – Floor 3, Food / drinks point and Red Canteen; the chosen place opens on the map.
-Another way: Without the assistant: find the places to eat on the map. The result is the same four places.
+Another way: Find every place to eat without using the assistant (expected: the same four places with their hours).
 
 ============================================================
 
@@ -113,7 +113,7 @@ Report a blocked corridor
 User role: Student · account 240103053, password Campus123!
 Task: On your way to room D201 you see that desks are blocking the corridor next to it on Floor 2. Tell the campus team which part of the corridor is blocked and what you saw. Then find the status of your report.
 Expected outcome: The report is sent and gets a number; your list of reports shows it with the status Received.
-Another way: Report wrong information about a place instead, for example that the Canteen (Floor 1) opens at 09:00, not 08:30. This also works as a guest.
+Another way: Without signing in, tell the campus team that the Canteen (Floor 1) actually opens at 09:00, not 08:30 (expected: the report gets a number and a progress tracker).
 
 ============================================================
 
@@ -123,9 +123,9 @@ TASK 8 · Feature: Administration area (US5.2)
 Close a blocked corridor for a while
 
 User role: Administrator · account 240000002, password Campus123!
-Task: Handle the report about the blocked corridor near D201 sent in Task 7: see on the map exactly which part was reported, then close that part until tomorrow 18:00 with the message "Desks are being moved; please use the other corridor." Check that new routes from the Main Entrance to D201 now go around it. When you are done, open the corridor again.
+Task: Handle the report about the blocked corridor near D201 sent in Task 7 (if no such report is waiting, send it first as in Task 7): see on the map exactly which part was reported, then close that part until tomorrow 18:00 with the message "Desks are being moved; please use the other corridor." Check that new routes from the Main Entrance to D201 now go around it. When you are done, open the corridor again.
 Expected outcome: The reported part is shown in red on the map; after closing it the route to D201 avoids it; the reporter of Task 7 sees the report resolved with your message. After reopening, routes use the corridor again.
-Another way: Answer the report without closing anything: reply to the reporter, or decline the report with a reason.
+Another way: Answer the same report without closing anything, telling the reporter: "The desks will be moved by Friday." (expected: the reporter sees your reply under the report).
 
 ============================================================
 
@@ -137,7 +137,7 @@ Load your timetable from the SDU portal PDF
 User role: Student · account 240103050, password Campus123!
 Task: Download the sample SDU portal schedule (https://github.com/Rakamoosaka/sdu-campus-assistant-web/raw/main/docs/final-project-document/sample-schedule.pdf) and use it to fill in your weekly timetable. Then get directions to your Thursday 09:30 class.
 Expected outcome: The week shows the classes from the PDF (eight classes from Monday to Saturday; Tuesday's INF 376 is one double class, 09:30–11:20); the Thursday 09:30 class is MDE 162 in G104, and the route to G104 opens on the map.
-Another way: Without a file: add the class by hand, for example ENG 101, a lecture on Wednesday 11:30–12:20 in G302.
+Another way: Without uploading any file, add ENG 101, a lecture on Wednesday 11:30–12:20 in room G302, and get directions to it.
 
 ============================================================
 

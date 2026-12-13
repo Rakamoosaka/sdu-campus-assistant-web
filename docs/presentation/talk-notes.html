@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project 1.14 talk notes - 05P</title>
+<style>
+  @page { size: A4; margin: 1.8cm 2cm; }
+  html { font-family: "Times New Roman", Times, serif; font-size: 12.5pt; line-height: 1.35; color: #000; }
+  body { margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 4pt; }
+  h2 { font-size: 14pt; margin: 16pt 0 2pt; break-after: avoid; }
+  .who { color: #555; font-size: 11pt; margin: 0 0 6pt; }
+  p { margin: 0 0 6pt; }
+  .say { border-left: 3pt solid #c7a45a; padding-left: 10pt; break-inside: avoid; }
+  .topics { font-size: 10.5pt; color: #555; margin-top: 2pt; }
+  .fill { background: #fff3c4; padding: 0 3pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 4pt; font-size: 11.5pt; }
+  th, td { border: 0.75pt solid #000; padding: 3pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+</style>
+</head>
+<body>
+<h1>Final exam: talk notes</h1>
+<p class="who">Project 1.14 · SDU Campus Assistant · group 05-P. The demo video (3:23) plays silently and on a loop in the background. Each person speaks for about 1.5 minutes, so the talk takes about 8 minutes and leaves 2 minutes for questions.</p>
+
+<table>
+  <tr><th>Order</th><th>Speaker</th><th>Part</th><th>Brief's topics covered</th></tr>
+  <tr><td>1</td><td>Kerembek Aidyn</td><td>Opening, design, the campus map</td><td>Planning, methods, challenges</td></tr>
+  <tr><td>2</td><td>Alimkulov Yerassyl</td><td>Database and campus data</td><td>Tools, technical solutions</td></tr>
+  <tr><td>3</td><td>Sembek Omar</td><td>Backend, AI assistant, deployment</td><td>Technologies, innovation, challenges</td></tr>
+  <tr><td>4</td><td>Nurkali Aitore</td><td>Frontend: web app, phone, offline, timetable</td><td>Development process, innovation</td></tr>
+  <tr><td>5</td><td>Boris Daulet</td><td>Testing, usability test, closing</td><td>Methods, teamwork, results</td></tr>
+</table>
+<p>The text below is a guide, not a script to read word for word: say it in your own words. A <span class="fill">highlighted blank</span> is something only you know; fill it in before the exam.</p>
+
+<h2>1. Kerembek Aidyn: UI/UX design and campus map data</h2>
+<div class="say">
+<p>Good afternoon. We are group 05-P, and our project is the SDU Campus Assistant: a web app that helps students, staff and visitors find rooms and services on campus, get directions between floors, and ask an AI assistant about campus life.</p>
+<p>We planned the project with 15 user stories in a shared Google Sheet. We sorted them by cost and value: low cost and high value first. We split the work into six iterations, from week 4 to week 13.</p>
+<p>My part was the design and the map. We had no digital indoor map to start from, so we traced our own from the official evacuation plans, floor by floor, for floors 0 to 3. I drew the mock-ups and the design system: the SDU navy and gold, one sidebar on computers, and a bottom sheet on phones. The hardest part was the map: the evacuation plans show only outlines, so every room name, staircase, lift and entrance had to be added by hand. The routes are still schematic and have not yet been walked and checked on site; that is in our maintenance plan.</p>
+</div>
+<p class="topics">Topics: planning and management, methods, challenges.</p>
+
+<h2>2. Alimkulov Yerassyl: database and data</h2>
+<div class="say">
+<p>I worked on the database and the campus data. The data model has 24 tables: users and roles, the 184 places on the map, saved places, timetables, reports, closed paths, announcements, search logs and saved assistant chats.</p>
+<p>Together with Aidyn I collected the map data. Every room, service and entrance got a block, a floor, opening hours, contact details and step-free access. Every corridor, staircase and lift became a link in a route network, which the routing works on.</p>
+<p>In production we use PostgreSQL on Neon, and SQLite on our own computers, with Alembic migrations so the database changes safely between versions. We also prepared realistic sample data, so the commission can try every role today. One challenge was search: students type rooms in many ways, so each place has aliases, and the search accepts spelling mistakes, so "librery" still finds the Library.</p>
+</div>
+<p class="topics">Topics: tools and technologies, technical solutions.</p>
+
+<h2>3. Sembek Omar: backend, AI assistant and deployment</h2>
+<div class="say">
+<p>I built the backend in Python with FastAPI. It handles accounts and roles, search, routes, reports and the administration area. Routes use Dijkstra's shortest-path algorithm on the campus network. "Avoid stairs" uses only corridors and lifts, and paths closed by an administrator are skipped right away.</p>
+<p>The most innovative part is the AI assistant. It uses the DeepSeek model through OpenRouter, but the model is not allowed to make things up: it can only look places and routes up with read-only campus tools. Every answer is checked before it is shown, and if the AI fails, built-in rules answer instead, so the user always gets a reply. It answers in the user's language and knows the current time in Almaty. Chats are saved for 30 days.</p>
+<p>Security: passwords are hashed, sessions use secure cookies with CSRF checks, and administrator rights are enforced on the server. I also deployed the app: Docker on Render with the database on Neon. Every change pushed to GitHub is deployed automatically.</p>
+</div>
+<p class="topics">Topics: technologies and platforms, innovative solutions, challenges.</p>
+
+<h2>4. Nurkali Aitore: frontend</h2>
+<div class="say">
+<p>I built the web app in React with TypeScript, Vite and Tailwind. It works on computers and phones: on a phone, place details open in a bottom sheet and the menu moves to the bottom of the screen.</p>
+<p>Three solutions I'd like to point out. First, the offline map: you can download the floor plans and the place list, and the map and search keep working without internet. That matters because Wi-Fi inside the buildings is weak. Second, the timetable: a student uploads the schedule PDF from the SDU portal, and it is read in the browser, so the file never leaves the device. Every class is linked to its room, with directions to the next class. Third, the administration area: administrators get their own menu with reports, places, insights about what students search for and can't find, and user roles.</p>
+<p>We worked in short iterations and kept every change in one GitHub repository. After the usability test we moved the "Report a problem" button onto the map, where our tester looked for it.</p>
+</div>
+<p class="topics">Topics: development process, innovative approaches.</p>
+
+<h2>5. Boris Daulet: testing and quality</h2>
+<div class="say">
+<p>I was responsible for testing. We have three levels of automated tests: 130 back-end test cases with pytest, 22 front-end tests with Vitest, and 37 browser tests with Playwright. The browser tests use the app like a real user, from sign-in to reports. Before the final version everything passed, with one test skipped on purpose.</p>
+<p>Every user story has an acceptance scenario, written as Given, When, Then, and an automated test checks it. I also ran a usability test with a student. All tasks were completed. The one problem was that they expected the Report button on the map, so we moved it there.</p>
+<p>About teamwork: <span class="fill">how we communicated: which chat or meetings, and how often</span>. We tracked progress in the user story sheet.</p>
+<p>To finish: the app is live at sdu-campus-assistant.onrender.com. The test accounts and usability tasks are in the comments under our post, so please try it yourselves. Thank you, we're happy to answer questions.</p>
+</div>
+<p class="topics">Topics: methods and techniques, team collaboration, results.</p>
+</body>
+</html>
