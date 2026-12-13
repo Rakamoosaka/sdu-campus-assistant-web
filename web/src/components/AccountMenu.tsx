@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Accessibility, LogIn, LogOut, ShieldCheck, X } from "lucide-react";
+import { Accessibility, GraduationCap, LogIn, LogOut, ShieldCheck, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { api, get, errorMessage, type Person } from "../lib/api";
 import { features } from "../features";
 import { useBackToClose } from "../lib/useBackToClose";
-import { Link } from "react-router-dom";
 import { useToast } from "./Toaster";
 
 export function AccountMenu({
@@ -16,6 +15,8 @@ export function AccountMenu({
   onClose,
   onLogin,
   onLogout,
+  studentView,
+  onStudentView,
 }: {
   person: Person;
   name: string;
@@ -24,6 +25,9 @@ export function AccountMenu({
   onClose: () => void;
   onLogin: () => void;
   onLogout: () => void;
+  /** Set for administrators: whether they are browsing the student app instead of the admin one. */
+  studentView?: boolean;
+  onStudentView?: (on: boolean) => void;
 }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -112,12 +116,21 @@ export function AccountMenu({
           </>
         ) : (
           <>
-            {person.role === "admin" && (
-              // On phones Administration lives here instead of the bottom bar.
-              <Button asChild variant="outline" className="account-admin-link">
-                <Link to="/admin" onClick={onClose}>
-                  <ShieldCheck size={16} /> Administration
-                </Link>
+            {studentView !== undefined && onStudentView && (
+              <Button
+                variant="outline"
+                className="account-view-switch"
+                onClick={() => onStudentView(!studentView)}
+              >
+                {studentView ? (
+                  <>
+                    <ShieldCheck size={16} /> Back to administration
+                  </>
+                ) : (
+                  <>
+                    <GraduationCap size={16} /> View as a student
+                  </>
+                )}
               </Button>
             )}
             <Button variant="outline" onClick={onLogout}>

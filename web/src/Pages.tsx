@@ -27,7 +27,7 @@ import { matches, NoMatches, SearchField } from "./components/SearchField";
 import { AdminReports } from "./components/AdminReports";
 import { Timetable } from "./components/Timetable";
 import { MyReportCard, reportTitle } from "./components/MyReportCard";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ChatHistory, CHATS_KEY, fetchChats } from "./components/ChatHistory";
 import { Announcements } from "./components/Announcements";
 import { AdminAnnouncements } from "./components/AdminAnnouncements";
@@ -661,12 +661,22 @@ export function roleLabel(role: string) {
   );
 }
 
+/** Each part of administration is its own page: /admin/reports, /admin/places and so on. */
+const ADMIN_SECTIONS: Record<string, { title: string; intro?: string }> = {
+  reports: {
+    title: "Reports",
+    intro: "Problems people reported from the map, and the paths that are closed right now.",
+  },
+  places: { title: "Places" },
+  announcements: { title: "Announcements" },
+  insights: { title: "Insights" },
+  people: { title: "People", intro: "Every account, and the role it has in the app." },
+};
 export function AdminPage({ places, openPlace }: Props) {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<string>(
-      useLocation().state?.tab ?? "Locations",
-    ),
-    [editing, setEditing] = useState<Place | null>(null),
+  const { section = "" } = useParams();
+  const [params, setParams] = useSearchParams();
+  const [editing, setEditing] = useState<Place | null>(null),
     [filter, setFilter] = useState(""),
     [fixing, setFixing] = useState<Report | null>(null);
   const details = useErrors();
@@ -676,22 +686,46 @@ export function AdminPage({ places, openPlace }: Props) {
     if (message) adminToast(message);
   };
   useEffect(() => details.reset(), [editing?.id]);
-  const week = useQuery({
-    queryKey: ["insights", 7],
-    queryFn: () => get<{ total: number }>("/admin/analytics?days=7"),
-  });
+  // Each page loads only what it shows.
   const reports = useQuery({
     queryKey: ["reports"],
     queryFn: () => get<Report[]>("/admin/reports"),
+    enabled: section === "reports",
   });
   const closures = useQuery({
     queryKey: ["path-status"],
     queryFn: () => get<PathClosure[]>("/admin/path-status"),
+    enabled: section === "reports",
   });
   const users = useQuery({
     queryKey: ["users"],
     queryFn: () => get<Person[]>("/admin/users"),
+    enabled: section === "people",
   });
+  // A place's editor has its own address (/admin/places?edit=17), so it survives a refresh.
+  // It opens only when that value changes, so closing never races the address and reopens it.
+  const editParam = section === "places" ? Number(params.get("edit")) : 0;
+  const openedFor = useRef(0);
+  useEffect(() => {
+    if (!editParam) {
+      openedFor.current = 0;
+      return;
+    }
+    if (openedFor.current === editParam) return;
+    const place = places.find((p) => p.id === editParam);
+    if (place) {
+      openedFor.current = editParam;
+      setEditing(place);
+    }
+  }, [editParam, places]);
+  function closeEditor() {
+    setEditing(null);
+    setFixing(null);
+    if (params.has("edit")) {
+      params.delete("edit");
+      setParams(params, { replace: true });
+    }
+  }
   const update = useMutation({
     mutationFn: ({
       url,
@@ -704,8 +738,7 @@ export function AdminPage({ places, openPlace }: Props) {
       quiet?: boolean;
     }) => (method === "delete" ? api.delete(url) : api[method](url, data)),
     onSuccess: (_, variables) => {
-      setEditing(null);
-      setFixing(null);
+      closeEditor();
       if (!variables.quiet)
         setMessage(
           fixing
@@ -742,49 +775,17 @@ export function AdminPage({ places, openPlace }: Props) {
       },
     });
   }
+  const page = ADMIN_SECTIONS[section];
+  if (!page || (section === "announcements" && !features.announcements))
+    return <Navigate to="/admin/reports" replace />;
   return (
-    <div className="content-page wide">
-      <PageIntro title="Administration" />
-      <div className="admin-stats">
-        <div>
-          <span>Catalogue locations</span>
-          <strong>{places.length}</strong>
-        </div>
-        <div>
-          <span>Submitted reports</span>
-          <strong>{reports.data?.length ?? "—"}</strong>
-        </div>
-        <div>
-          <span>Registered accounts</span>
-          <strong>{users.data?.length ?? "—"}</strong>
-        </div>
-        <div>
-          <span>Searches this week</span>
-          <strong>{week.data?.total ?? "—"}</strong>
-        </div>
-      </div>
-      <div className="admin-tabs">
-        {[
-          "Locations",
-          ...(features.announcements ? ["Announcements"] : []),
-          "Reports",
-          "Insights",
-          "Roles",
-        ].map((t) => (
-          <button
-            className={tab === t ? "selected" : ""}
-            key={t}
-            onClick={() => {
-              setTab(t);
-              setMessage("");
-              update.reset();
-            }}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      {tab === "Locations" && (
+    <div className="content-page wide admin-page">
+      <PageIntro title={page.title}>
+        {section === "places"
+          ? `${places.length} places in the campus catalogue. Positions and categories come from the map file.`
+          : page.intro}
+      </PageIntro>
+      {section === "places" && (
         <section className="admin-section">
           <div className="admin-toolbar">
             <input
@@ -794,9 +795,6 @@ export function AdminPage({ places, openPlace }: Props) {
               onChange={(e) => setFilter(e.target.value)}
             />
           </div>
-          <p className="muted">
-            Positions and categories come from the map file.
-          </p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -833,6 +831,8 @@ export function AdminPage({ places, openPlace }: Props) {
                           onClick={() => {
                             setEditing(p);
                             update.reset();
+                            openedFor.current = p.id;
+                            setParams({ edit: String(p.id) }, { replace: true });
                           }}
                         >
                           Edit <ArrowUpRight size={13} />
@@ -845,10 +845,10 @@ export function AdminPage({ places, openPlace }: Props) {
           </div>
         </section>
       )}
-      {tab === "Announcements" && features.announcements && (
+      {section === "announcements" && (
         <AdminAnnouncements places={places} onSaved={setMessage} />
       )}
-      {tab === "Reports" &&
+      {section === "reports" &&
         (reports.isError || closures.isError ? (
           <StateBox
             error={reports.error || closures.error}
@@ -871,10 +871,11 @@ export function AdminPage({ places, openPlace }: Props) {
               update.reset();
             }}
             onSaved={setMessage}
+            openPlace={(id) => openPlace(id)}
           />
         ))}
-      {tab === "Insights" && <Insights places={places} openPlace={openPlace} />}
-      {tab === "Roles" && (
+      {section === "insights" && <Insights places={places} openPlace={openPlace} />}
+      {section === "people" && (
         <section className="admin-section">
           {users.isError ? (
             <StateBox error={users.error} retry={() => users.refetch()} />
@@ -960,10 +961,7 @@ export function AdminPage({ places, openPlace }: Props) {
       <Dialog
         open={editing !== null}
         onOpenChange={(open) => {
-          if (!open) {
-            setEditing(null);
-            setFixing(null);
-          }
+          if (!open) closeEditor();
         }}
         title={
           fixing

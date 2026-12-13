@@ -5,7 +5,18 @@ async function login(page: Page, id = "240103049") {
   await page.getByLabel("SDU ID").fill(id);
   await page.getByPlaceholder("At least 8 characters").fill("Campus123!");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Where to?" })).toBeVisible();
+  // Administrators land on Reports, everyone else on the map.
+  await expect(
+    page.getByRole("heading", { name: id === "240000002" ? "Reports" : "Where to?", exact: true }),
+  ).toBeVisible();
+}
+/** Opens a page from the administrator's own menu. */
+async function adminPage(page: Page, name: "Reports" | "Places" | "Announcements" | "Insights" | "People") {
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: new RegExp(`^${name}`) })
+    .click();
+  await expect(page.getByRole("heading", { name, exact: true, level: 1 })).toBeVisible();
 }
 /** Opens a place picker, types the name and chooses the exact match. */
 async function pickPlace(page: Page, trigger: Locator, name: string) {
@@ -17,6 +28,9 @@ async function pickPlace(page: Page, trigger: Locator, name: string) {
 }
 
 async function search(page: Page, name: string) {
+  // Administrators start on their own pages, so open the map first.
+  if (!(await page.getByRole("textbox", { name: "Search campus" }).isVisible()))
+    await page.getByRole("link", { name: "Campus map", exact: true }).click();
   const back = page.getByRole("button", { name: "Back to places" });
   if (await back.isVisible()) await back.click();
   await page.getByRole("textbox", { name: "Search campus" }).fill(name);
@@ -196,7 +210,7 @@ test("administrator edits persist and public details reflect the database", asyn
   page,
 }) => {
   await login(page, "240000002");
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
+  await adminPage(page, "Places");
   await page
     .getByRole("textbox", { name: "Filter admin locations" })
     .fill("Library");
@@ -766,19 +780,31 @@ test("blocked path report is tracked and resolved by an administrator", async ({
   await logout(page);
 
   await login(page, "240000002");
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
-  await page.getByRole("button", { name: "Reports", exact: true }).click();
+  await adminPage(page, "Reports");
   const row = page
     .locator(".admin-report")
     .filter({ hasText: "corridor closed for repairs" });
-  await row.getByRole("button", { name: "Close path" }).click();
+  // One form says which routes avoid it, for how long, and what the reporter is told.
+  await row.getByRole("button", { name: "Close path…" }).click();
+  await expect(row.getByLabel("Message to the reporter")).toHaveValue(
+    "This path is now closed, and routes go around it. Thanks for reporting it!",
+  );
+  await row.getByRole("button", { name: "Close path", exact: true }).click();
   await expect(page.getByText(/Path closed\. Routes now go around it/)).toBeVisible();
   await expect(row).toHaveCount(0);
-  await expect(page.locator(".closed-path")).toHaveCount(1);
-  await page.getByRole("button", { name: /^Resolved/ }).click();
-  await expect(row).toBeVisible();
-  await page.getByRole("button", { name: "Reopen now" }).click();
-  await expect(page.locator(".closed-path")).toHaveCount(0);
+  await page.getByRole("tab", { name: /^Done/ }).click();
+  await expect(row).toContainText("Resolved");
+  await page.getByRole("tab", { name: /^Closed paths/ }).click();
+  const closed = page.locator(".closed-path-card");
+  await expect(closed).toHaveCount(1);
+  // The map highlights the path, then Back returns to the same tab.
+  await closed.getByRole("button", { name: "Show on map" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Reported path:" })).toBeVisible();
+  await expect(page.locator(".shown-path")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/admin\/reports\?tab=closed$/);
+  await closed.getByRole("button", { name: "Reopen now" }).click();
+  await expect(closed).toHaveCount(0);
   await logout(page);
 
   await login(page);
@@ -867,8 +893,7 @@ test("administrator publishes an announcement and readers see it once as new", a
 test("an event shows its time and a later post waits in Scheduled", async ({ page }) => {
   test.skip(!features.announcements, "Announcements are switched off in features.ts");
   await login(page, "240000002");
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
-  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  await adminPage(page, "Announcements");
   await page.getByRole("button", { name: "New announcement" }).click();
   const form = page.getByRole("dialog");
   await form.getByRole("radio", { name: /^Event/ }).check();
@@ -988,8 +1013,7 @@ test("administrator fixes a reported location in one step; reporter can withdraw
   await logout(page);
 
   await login(page, "240000002");
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
-  await page.getByRole("button", { name: "Reports", exact: true }).click();
+  await adminPage(page, "Reports");
   const row = page
     .locator(".admin-report")
     .filter({ hasText: "open until 22:00 now" });
@@ -999,7 +1023,7 @@ test("administrator fixes a reported location in one step; reporter can withdraw
   await page.getByRole("button", { name: "Save and resolve report" }).click();
   await expect(page.getByText(/Details saved\. The report is resolved/)).toBeVisible();
   await expect(row).toHaveCount(0);
-  await page.getByRole("button", { name: /^Withdrawn/ }).click();
+  await page.getByRole("tab", { name: /^Done/ }).click();
   await expect(
     page.locator(".admin-report").filter({ hasText: "sent by mistake" }),
   ).toContainText("The reporter withdrew this report.");
@@ -1025,12 +1049,12 @@ test("switched-off sections are hidden everywhere", async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL(/\/map$/);
   }
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
+  await adminPage(page, "Places");
   await expect(
     page.getByRole("button", { name: "Announcements", exact: true }),
   ).toHaveCount(0);
 });
-test("same-place reports get their own cards and are declined one by one", async ({
+test("same-place reports share one card and are declined together", async ({
   page,
 }) => {
   for (const who of ["240103051", "240103052"]) {
@@ -1044,24 +1068,39 @@ test("same-place reports get their own cards and are declined one by one", async
     await logout(page);
   }
   await login(page, "240000002");
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
-  await page.getByRole("button", { name: "Reports", exact: true }).click();
-  const cards = page
-    .locator(".admin-report")
-    .filter({ hasText: "moved upstairs" });
-  await expect(cards).toHaveCount(2);
-  await expect(cards.first()).toContainText("Also reported in #");
-  for (const who of ["240103051", "240103052"]) {
-    const card = cards.filter({ hasText: who }).first();
-    await card.getByRole("button", { name: "More actions" }).click();
-    await page.getByRole("menuitem", { name: "Reply or decline…" }).click();
-    await card
-      .getByLabel("Message to the reporter")
-      .fill("We checked: it is still on the first floor.");
-    await card.getByRole("button", { name: "Decline with this message" }).click();
-    await expect(page.getByText(/the reporter was told why/)).toBeVisible();
-  }
-  await expect(cards).toHaveCount(0);
+  await adminPage(page, "Reports");
+  const card = page.locator(".problem-card").filter({ hasText: "moved upstairs" });
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText("people reported this");
+  for (const who of ["240103051", "240103052"]) await expect(card).toContainText(who);
+  // What the app shows now sits next to what people said.
+  await expect(card.getByRole("definition").first()).toBeVisible();
+  // A reply goes to everyone and keeps the problem in To do.
+  await card.getByRole("button", { name: "Reply" }).click();
+  await card.getByLabel(/^Message to all \d+ reporters/).fill("Thanks, we're checking.");
+  await card.getByRole("button", { name: "Send reply" }).click();
+  await expect(page.getByText(/Reply sent to all \d+ reporters/)).toBeVisible();
+  await expect(card.getByText("You replied:")).toHaveCount(2);
+  await expect(card).toContainText("Replied");
+  await card.getByRole("button", { name: "Decline" }).click();
+  await card
+    .getByLabel(/^Message to all \d+ reporters/)
+    .fill("We checked: it is still on the first floor.");
+  await card.getByRole("button", { name: "Decline", exact: true }).click();
+  await expect(page.getByText(/reporters were told why/)).toBeVisible();
+  await expect(card).toHaveCount(0);
+  // Done can be narrowed by status and type, and the address keeps the choice.
+  await page.getByRole("tab", { name: /^Done/ }).click();
+  await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: /^Declined/ }).click();
+  const declined = page.locator(".admin-report").filter({ hasText: "moved upstairs" });
+  await expect(declined).toHaveCount(2);
+  await page.getByRole("group", { name: "Filter by type" }).getByRole("button", { name: /^Paths/ }).click();
+  await expect(page).toHaveURL(/tab=done&status=rejected&kind=path$/);
+  await page.reload();
+  await expect(page.getByText("Nothing matches these filters")).toBeVisible();
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(declined).toHaveCount(2);
+  await expect(page).toHaveURL(/\?tab=done$/);
   await logout(page);
 
   await login(page, "240103052");
@@ -1087,8 +1126,7 @@ test("Block H east wing and the Bochkas are mapped by room", async ({ page }) =>
 test("an announcement picture is checked, shrunk, shown and can be enlarged", async ({ page }) => {
   test.skip(!features.announcements, "Announcements are switched off in features.ts");
   await login(page, "240000002");
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
-  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  await adminPage(page, "Announcements");
   await page.getByRole("button", { name: "New announcement" }).click();
   const form = page.getByRole("dialog");
   await form.getByLabel("Title").fill("Browser test: picture");
@@ -1117,15 +1155,14 @@ test("an announcement picture is checked, shrunk, shown and can be enlarged", as
   await page.unroute("**/api/admin/announcement-images");
   await form.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByRole("status")).toContainText("Announcement published.");
-  await page.getByRole("link", { name: "Announcements", exact: true }).click();
+  await page.goto("/announcements");
   const card = page.locator(".news-card").filter({ hasText: "Browser test: picture" });
   await card.getByRole("button", { name: "Open picture: A blue hall" }).click();
   const full = page.getByRole("dialog").getByRole("img", { name: "A blue hall" });
   await expect(full).toBeVisible();
   expect(await full.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([1600, 1067]);
   await page.keyboard.press("Escape");
-  await page.goto("/admin");
-  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  await page.goto("/admin/announcements");
   const row = page.locator(".admin-report").filter({ hasText: "Browser test: picture" });
   await row.getByRole("button", { name: "Delete", exact: true }).click();
   await row.getByRole("button", { name: "Delete permanently" }).click();
@@ -1148,7 +1185,7 @@ test("forms explain what is missing and server problems are readable", async ({ 
   await page.unroute("**/api/reports");
   await page.keyboard.press("Escape");
   // Place details.
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
+  await adminPage(page, "Places");
   await page.getByRole("row", { name: /^Canteen Campus/ }).getByRole("button", { name: "Edit" }).click();
   await dialog.getByLabel("Contact").fill(" ");
   await dialog.getByRole("button", { name: "Save details" }).click();
@@ -1175,10 +1212,48 @@ test("forms explain what is missing and server problems are readable", async ({ 
   await page.keyboard.press("Escape");
   await expect(dialog.getByLabel("Course")).toBeVisible();
 });
+test("administrators get their own app and can switch to the student view", async ({ page }) => {
+  await login(page, "240000002");
+  await expect(page).toHaveURL(/\/admin\/reports$/);
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  const names = await nav.getByRole("link").evaluateAll((links) =>
+    links.map((a) => a.querySelector(".nav-full, span")?.textContent),
+  );
+  expect(names).toEqual([
+    "Reports",
+    "Places",
+    "Campus map",
+    ...(features.announcements ? ["Announcements"] : []),
+    "Insights",
+    "People",
+  ]);
+  // The old address and its tab still lead to the right page.
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/reports$/);
+  // A place's editor has its own address and survives a refresh.
+  await adminPage(page, "Places");
+  await page.getByRole("row", { name: /^Canteen Campus/ }).getByRole("button", { name: "Edit" }).click();
+  await expect(page).toHaveURL(/\/admin\/places\?edit=\d+$/);
+  await page.reload();
+  await expect(page.getByRole("dialog").getByLabel("Name")).toHaveValue("Canteen");
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/admin\/places$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Student view shows the students' menu, even after a refresh, until Administration is opened.
+  await page.getByRole("button", { name: "Your account" }).first().click();
+  await page.getByRole("button", { name: "View as a student" }).click();
+  await expect(page.getByRole("heading", { name: "Where to?" })).toBeVisible();
+  await page.reload();
+  await expect(nav.getByRole("link", { name: "Saved places" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "People" })).toHaveCount(0);
+  await nav.getByRole("link", { name: "Administration" }).click();
+  await expect(page).toHaveURL(/\/admin\/reports$/);
+  await expect(nav.getByRole("link", { name: "People" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Saved places" })).toHaveCount(0);
+});
 test("admins can search reports, announcements and accounts", async ({ page }) => {
   await login(page, "240000002");
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
-  await page.getByRole("button", { name: "Roles", exact: true }).click();
+  await adminPage(page, "People");
   const accounts = page.getByRole("searchbox", { name: "Search accounts" });
   await accounts.fill("2401030");
   await expect(page.locator(".admin-list-row")).toHaveCount(5);
@@ -1191,7 +1266,7 @@ test("admins can search reports, announcements and accounts", async ({ page }) =
   // Other tests register accounts too, so count at least the seven seeded ones.
   expect(await page.locator(".admin-list-row").count()).toBeGreaterThanOrEqual(7);
 
-  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  await adminPage(page, "Announcements");
   for (const title of ["Browser test: search one", "Browser test: search two"]) {
     await page.getByRole("button", { name: "New announcement" }).click();
     await page.getByRole("dialog").getByLabel("Title").fill(title);
@@ -1206,7 +1281,7 @@ test("admins can search reports, announcements and accounts", async ({ page }) =
   await posts.press("Escape");
   await expect(posts).toHaveValue("");
 
-  await page.getByRole("button", { name: "Reports", exact: true }).click();
+  await adminPage(page, "Reports");
   await page.getByRole("searchbox", { name: "Search reports" }).fill("#999");
   await expect(page.getByText("Nothing matches “#999”")).toBeVisible();
 });
@@ -1240,8 +1315,7 @@ test("a place can be found from any page with the side menu or Ctrl+K", async ({
 });
 test("readers can search announcements and their own reports", async ({ page }) => {
   await login(page, "240000002");
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
-  await page.getByRole("button", { name: "Announcements", exact: true }).click();
+  await adminPage(page, "Announcements");
   for (const title of ["Browser test: lift repair", "Browser test: quiz night"]) {
     await page.getByRole("button", { name: "New announcement" }).click();
     await page.getByRole("dialog").getByLabel("Title").fill(title);
@@ -1249,7 +1323,7 @@ test("readers can search announcements and their own reports", async ({ page }) 
     await page.getByRole("dialog").getByRole("button", { name: "Publish" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
-  await page.getByRole("link", { name: /^Announcements/ }).click();
+  await page.goto("/announcements");
   await expect(page.getByRole("heading", { name: "Announcements" })).toBeVisible();
   const news = page.getByRole("searchbox", { name: "Search announcements" });
   await news.fill("quiz");
@@ -1285,8 +1359,7 @@ test("actions confirm themselves with a toast, and some can be undone", async ({
   await expect(toasts).toContainText("Library saved.");
   await expect(page.getByRole("button", { name: /^Remove saved/ })).toBeVisible();
   // A role change says what happened and can be undone.
-  await page.getByRole("link", { name: "Administration", exact: true }).click();
-  await page.getByRole("button", { name: "Roles", exact: true }).click();
+  await adminPage(page, "People");
   await page.getByRole("combobox", { name: "Omar role" }).selectOption("teacher");
   await expect(toasts).toContainText("Omar is now a teacher.");
   await toasts.getByRole("button", { name: "Undo" }).click();

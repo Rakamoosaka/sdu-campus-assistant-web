@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   NavLink,
@@ -19,6 +19,9 @@ import {
   Flag,
   ChevronUp,
   Search,
+  MapPin,
+  BarChart3,
+  Users,
 } from "lucide-react";
 import { Auth } from "./Auth";
 import { MapWorkspace, StateBox } from "./MapWorkspace";
@@ -58,6 +61,18 @@ import {
 } from "./lib/api";
 import logo from "../../assets/images/sdu_30_logo.png";
 const visitor: Person = { role: "guest" };
+
+// Administrators get their own menu; this device setting lets one browse as a student instead.
+const STUDENT_VIEW_KEY = "sdu-admin-student-view";
+const ADMIN_HOME = "/admin/reports";
+// Older links carried the admin tab in page state ({ tab: "Announcements" }).
+const ADMIN_TABS: Record<string, string> = {
+  Locations: "places",
+  Announcements: "announcements",
+  Reports: "reports",
+  Insights: "insights",
+  Roles: "people",
+};
 
 // The phone menu shows the short name; the full one stays for screen readers.
 function NavText({ label, short }: { label: string; short?: string }) {
@@ -116,7 +131,15 @@ export default function App() {
   const [selected, setSelected] = useState<number | null>(null),
     [authOverride, setAuthOverride] = useState(false),
     [accountOpen, setAccountOpen] = useState(false),
-    [finding, setFinding] = useState(false);
+    [finding, setFinding] = useState(false),
+    [studentView, setStudentViewState] = useState(
+      () => localStorage.getItem(STUDENT_VIEW_KEY) === "1",
+    );
+  const setStudentView = useCallback((on: boolean) => {
+    setStudentViewState(on);
+    if (on) localStorage.setItem(STUDENT_VIEW_KEY, "1");
+    else localStorage.removeItem(STUDENT_VIEW_KEY);
+  }, []);
   const toast = useToast();
   const openFinder = useCallback(() => setFinding(true), []);
   useFinderShortcut(openFinder, true);
@@ -193,6 +216,25 @@ export default function App() {
   });
   const unreadReports =
     myReports.data?.filter((r) => r.reporter_unread).length || 0;
+  const isAdmin = !offline && person?.role === "admin";
+  const adminMode = isAdmin && !studentView;
+  // Going to an admin page leaves student view, so the admin menu comes back with it. This
+  // runs only when the address changes: switching to student view from an admin page must not
+  // be undone in the moment before the app has moved to the map.
+  const onAdminPage = location.pathname.startsWith("/admin");
+  const studentViewNow = useRef(studentView);
+  studentViewNow.current = studentView;
+  useEffect(() => {
+    if (onAdminPage && studentViewNow.current) setStudentView(false);
+  }, [location.pathname, onAdminPage, setStudentView]);
+  const adminReports = useQuery({
+    queryKey: ["reports"],
+    queryFn: () => get<Report[]>("/admin/reports"),
+    enabled: adminMode,
+    refetchInterval: 60000,
+  });
+  const newReports =
+    adminReports.data?.filter((r) => r.status === "new").length || 0;
   const news = useNews(features.announcements && !offline && !!person);
   const unreadNews = news.data?.filter((n) => n.unread).length || 0;
   const logout = useMutation({
@@ -262,7 +304,8 @@ export default function App() {
         onSuccess={() => {
           qc.clear();
           setAuthOverride(false);
-          if (shared === null) navigate("/map");
+          // "/" sends each role to its own home page (the map, or Reports for administrators).
+          if (shared === null) navigate("/");
         }}
       />
     );
@@ -273,7 +316,7 @@ export default function App() {
       ? undefined
       : currentPlaces?.find((p) => p.id === sharedId);
   const props = { person, places: currentPlaces || [], openPlace, onLogin };
-  const links = [
+  const studentLinks = [
     { to: "/map", label: "Campus map", short: "Map", icon: Map },
     { to: "/assistant", label: "Assistant", icon: Sparkles },
     { to: "/saved", label: "Saved places", short: "Saved", icon: Bookmark },
@@ -291,12 +334,29 @@ export default function App() {
       on: features.announcements,
     },
     { to: "/reports", label: "My reports", short: "Reports", icon: Flag },
-  ].filter((link) => link.on !== false);
+  ];
+  const adminLinks = [
+    { to: "/admin/reports", label: "Reports", icon: Flag },
+    { to: "/admin/places", label: "Places", icon: MapPin },
+    { to: "/map", label: "Campus map", short: "Map", icon: Map },
+    {
+      to: "/admin/announcements",
+      label: "Announcements",
+      short: "News",
+      icon: Megaphone,
+      on: features.announcements,
+    },
+    { to: "/admin/insights", label: "Insights", icon: BarChart3 },
+    { to: "/admin/people", label: "People", icon: Users },
+  ];
+  const links = (adminMode ? adminLinks : studentLinks).filter(
+    (link: { on?: boolean }) => link.on !== false,
+  );
   return (
     <div className={offline ? "app-shell offline" : "app-shell"}>
       <aside className="sidebar">
         <NavLink
-          to="/map"
+          to={adminMode ? ADMIN_HOME : "/map"}
           className="brand"
           aria-label="SDU Campus Assistant home"
         >
@@ -318,7 +378,9 @@ export default function App() {
           <span>Find a place</span>
           <kbd aria-hidden>{shortcutLabel}</kbd>
         </button>
-        <div className="nav-label">YOUR CAMPUS</div>
+        <div className="nav-label">
+          {adminMode ? "ADMINISTRATION" : "YOUR CAMPUS"}
+        </div>
         <nav aria-label="Main navigation">
           {(offline ? links.slice(0, 2) : links).map(
             ({ to, label, short, icon: Icon }) => (
@@ -345,6 +407,14 @@ export default function App() {
                     {unreadNews > 9 ? "9+" : unreadNews}
                   </small>
                 )}
+                {to === "/admin/reports" && newReports > 0 && (
+                  <small
+                    className="nav-badge-new"
+                    aria-label={`${newReports} new reports`}
+                  >
+                    {newReports > 9 ? "9+" : newReports}
+                  </small>
+                )}
                 {to === "/reports" && unreadReports > 0 && (
                   <small
                     className="nav-badge-new"
@@ -356,8 +426,8 @@ export default function App() {
               </NavLink>
             ),
           )}
-          {person.role === "admin" && (
-            <NavLink to="/admin" className="nav-admin">
+          {isAdmin && studentView && (
+            <NavLink to={ADMIN_HOME} className="nav-admin">
               <ShieldCheck size={20} />
               <NavText label="Administration" short="Admin" />
             </NavLink>
@@ -443,6 +513,12 @@ export default function App() {
             role={roleLabel(person.role)}
             initials={initials(person)}
             onClose={() => setAccountOpen(false)}
+            studentView={isAdmin ? studentView : undefined}
+            onStudentView={(on) => {
+              setAccountOpen(false);
+              setStudentView(on);
+              navigate(on ? "/map" : ADMIN_HOME);
+            }}
             onLogin={() => {
               setAccountOpen(false);
               onLogin();
@@ -564,6 +640,19 @@ export default function App() {
                 <Route
                   path="/admin"
                   element={
+                    <Navigate
+                      to={
+                        person.role !== "admin"
+                          ? "/map"
+                          : `/admin/${ADMIN_TABS[location.state?.tab] || "reports"}`
+                      }
+                      replace
+                    />
+                  }
+                />
+                <Route
+                  path="/admin/:section"
+                  element={
                     person.role === "admin" ? (
                       <AdminPage {...props} />
                     ) : (
@@ -573,7 +662,10 @@ export default function App() {
                 />
               </>
             )}
-            <Route path="*" element={<Navigate to="/map" replace />} />
+            <Route
+              path="*"
+              element={<Navigate to={adminMode ? ADMIN_HOME : "/map"} replace />}
+            />
           </Routes>
         )}
       </main>

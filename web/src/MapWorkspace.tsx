@@ -187,7 +187,27 @@ export function MapWorkspace({
     qc = useQueryClient();
   const incomingRoute = location.state?.assistantRoute as
     PathResult | undefined;
-  const [floor, setFloor] = useState(incomingRoute?.route_floors?.[0] ?? 1),
+  // Administrators open a reported path from Reports to see where it is.
+  const [shownPath, setShownPath] = useState(
+    () =>
+      (location.state?.showPath as
+        | { a: string; b: string; label: string }
+        | undefined) ?? null,
+  );
+  const shownLine = useMemo(() => {
+    const from = shownPath && map.routing.nodes[shownPath.a],
+      to = shownPath && map.routing.nodes[shownPath.b];
+    if (!shownPath || !from || !to) return null;
+    const part = map.network?.find(
+      (c) =>
+        (c.a === shownPath.a && c.b === shownPath.b) ||
+        (c.a === shownPath.b && c.b === shownPath.a),
+    );
+    return { from, to, floor: part?.from_floor ?? 1, label: shownPath.label };
+  }, [shownPath, map]);
+  const [floor, setFloor] = useState(
+      incomingRoute?.route_floors?.[0] ?? shownLine?.floor ?? 1,
+    ),
     [query, setQuery] = useState(""),
     [debounced, setDebounced] = useState(""),
     [category, setCategory] = useState("All"),
@@ -259,9 +279,24 @@ export function MapWorkspace({
   const zoomLevel = useRef(0.5),
     transfers = useRef<SVGGElement | null>(null);
   useEffect(() => {
-    if (incomingRoute)
+    if (incomingRoute || shownPath)
       navigate(location.pathname, { replace: true, state: null });
   }, []);
+  // Centre on the reported path once the map has its size.
+  useEffect(() => {
+    if (!shownLine) return;
+    setFloor(shownLine.floor);
+    const timer = setTimeout(
+      () =>
+        centreOn(
+          (shownLine.from[0] + shownLine.to[0]) / 2,
+          (shownLine.from[1] + shownLine.to[1]) / 2,
+          Math.max(scale * 3, 2),
+        ),
+      200,
+    );
+    return () => clearTimeout(timer);
+  }, [shownLine, scale]);
   const selectedPlace = all.find((p) => p.id === selected),
     mapPlace = map.places.find((p) => p.id === selected);
   const offline = !!offlineDate;
@@ -1275,8 +1310,30 @@ export function MapWorkspace({
               <span className="map-report-label">Report a problem</span>
             </Button>
           )}
-          {(offline || (sharedDestination && !selectedPlace)) && (
+          {(offline || shownLine || (sharedDestination && !selectedPlace)) && (
             <div className="map-notices">
+              {shownLine && (
+                <p role="status" className="shown-path-notice">
+                  <span className="shown-path-swatch" aria-hidden />
+                  Reported path: {shownLine.label}
+                  {shownLine.floor !== floor && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setFloor(shownLine.floor)}
+                    >
+                      Go to floor {shownLine.floor}
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setShownPath(null)}
+                  >
+                    Hide
+                  </Button>
+                </p>
+              )}
               {offline && (
                 <p role="status">
                   Offline · Using map saved on{" "}
@@ -1475,6 +1532,33 @@ export function MapWorkspace({
                       {label.text}
                     </text>
                   ))}
+                {shownLine && shownLine.floor === floor && (
+                  <g className="shown-path" pointerEvents="none">
+                    <line
+                      x1={shownLine.from[0]}
+                      y1={shownLine.from[1]}
+                      x2={shownLine.to[0]}
+                      y2={shownLine.to[1]}
+                      stroke="#dc2626"
+                      strokeOpacity={0.22}
+                      strokeWidth={22}
+                      strokeLinecap="round"
+                    />
+                    <line
+                      x1={shownLine.from[0]}
+                      y1={shownLine.from[1]}
+                      x2={shownLine.to[0]}
+                      y2={shownLine.to[1]}
+                      stroke="#dc2626"
+                      strokeWidth={6}
+                      strokeLinecap="round"
+                      strokeDasharray="10 8"
+                    />
+                    {[shownLine.from, shownLine.to].map(([x, y], i) => (
+                      <circle key={i} cx={x} cy={y} r={7} fill="#fff" stroke="#dc2626" strokeWidth={4} />
+                    ))}
+                  </g>
+                )}
                 {routeBounds && (
                   <rect
                     id="route-bounds"

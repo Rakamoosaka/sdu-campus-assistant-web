@@ -1666,47 +1666,6 @@ hr {
   font-size: 12.5px;
   line-height: 1.8;
 }
-.admin-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-  margin-bottom: 30px;
-}
-.admin-stats > div {
-  border: 1px solid #e3e9f1;
-  border-radius: 12px;
-  background: white;
-  padding: 19px 22px;
-}
-.admin-stats span {
-  font-size: 11.5px;
-  color: #62728a;
-}
-.admin-stats strong {
-  display: block;
-  font-size: 28px;
-  font-weight: 550;
-  margin-top: 12px;
-}
-.admin-tabs {
-  display: flex;
-  gap: 22px;
-  border-bottom: 1px solid #e0e7f0;
-  margin-bottom: 25px;
-  overflow: auto;
-}
-.admin-tabs button {
-  background: none;
-  border: none;
-  color: #62728a;
-  font-size: 12.5px;
-  padding: 10px 0 17px;
-  white-space: nowrap;
-}
-.admin-tabs .selected {
-  color: #2e578e;
-  border-bottom: 2px solid #3261aa;
-}
 .admin-section {
   padding: 24px;
   background: white;
@@ -2028,9 +1987,6 @@ td button {
   .next-class {
     padding: 25px;
     flex-wrap: wrap;
-  }
-  .admin-stats {
-    grid-template-columns: repeat(2, 1fr);
   }
   .auth-story {
     padding: 35px;
@@ -2398,21 +2354,6 @@ td button {
   .admin-toolbar input {
     max-width: none;
   }
-  .admin-tabs {
-    gap: 19px;
-  }
-  .admin-tabs button {
-    font-size: 12.5px;
-  }
-  .admin-stats {
-    gap: 10px;
-  }
-  .admin-stats > div {
-    padding: 15px;
-  }
-  .admin-stats span {
-    font-size: 11.5px;
-  }
   .admin-list-row {
     gap: 12px;
   }
@@ -2589,6 +2530,14 @@ td button {
   background: #fff;
   color: #203965;
   font-size: 13.5px;
+}
+.shown-path-swatch {
+  width: 18px;
+  height: 0;
+  border-top: 4px dashed #dc2626;
+}
+.shown-path-notice {
+  font-weight: 600;
 }
 .map-link-field {
   display: grid;
@@ -3256,10 +3205,6 @@ button.compact-identity {
   border-color: #1f3b6e;
   color: #fff;
 }
-.reopen-field {
-  font-size: 12.5px;
-  margin: 0;
-}
 .report-more {
   font-size: 12.5px;
 }
@@ -3274,6 +3219,8 @@ button.compact-identity {
 }
 .reports-admin {
   display: grid;
+  /* One column that never grows past the page, even with a long closed-path name. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 .reports-intro {
@@ -3290,65 +3237,6 @@ button.compact-identity {
 .reports-intro svg {
   flex-shrink: 0;
   margin-top: 2px;
-}
-.reports-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.reports-summary > div {
-  display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 1px solid #e4e9f2;
-  border-radius: 12px;
-}
-.reports-summary > div.attention {
-  border-color: #f0c987;
-  background: #fffaf0;
-}
-.reports-summary span {
-  font-size: 12.5px;
-  color: #62728a;
-}
-.reports-summary strong {
-  font-size: 26px;
-  font-weight: 650;
-  color: #1f3b6e;
-}
-.reports-summary small {
-  font-size: 11.5px;
-  color: #62728a;
-}
-.closed-paths {
-  display: grid;
-  gap: 8px;
-}
-.closed-paths h2 {
-  font-size: 14.5px;
-  font-weight: 650;
-}
-.closed-path {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #fff4f2;
-  color: #8a2c2c;
-}
-.closed-path > div {
-  flex: 1;
-  display: grid;
-  gap: 2px;
-  color: #30476c;
-}
-.closed-path strong {
-  font-size: 13.5px;
-}
-.closed-path small {
-  font-size: 11.5px;
-  color: #62728a;
 }
 .filter-chips button span {
   margin-left: 4px;
@@ -3511,19 +3399,9 @@ button.compact-identity {
 .link-button:hover {
   text-decoration: underline;
 }
-.reply-box {
-  display: grid;
-  gap: 8px;
-}
-.reply-box textarea {
-  min-height: 70px;
-}
 .admin-report {
   background: white;
   box-shadow: 0 2px 8px #1e34500a;
-}
-.admin-report.related {
-  border-left: 3px solid #b69247;
 }
 .report-message {
   display: flex;
@@ -3541,21 +3419,8 @@ button.compact-identity {
   margin-top: 4px;
   color: #8a99b3;
 }
-.report-related {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 12.5px;
-  color: #8a6a24;
-}
 .admin-report.done {
   background: #fcfdff;
-}
-@media (max-width: 800px) {
-  .reports-summary {
-    grid-template-columns: 1fr;
-  }
 }
 
 .timetable-bar {
@@ -4779,9 +4644,6 @@ button.compact-identity {
   grid-column: 1 / -1;
   margin: 0;
   font-size: 12.5px;
-}
-.reopen-field.field {
-  max-width: 320px;
 }
 .image-field {
   position: relative;
@@ -6429,46 +6291,6 @@ kbd {
   }
 
   /* --- Admin: a compact summary, scrollable tabs -------------------- */
-  .admin-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-    margin-bottom: 18px;
-  }
-  .admin-stats > div {
-    padding: 10px 8px;
-    text-align: center;
-  }
-  .admin-stats span {
-    display: block;
-    font-size: 10.5px;
-    line-height: 1.25;
-  }
-  .admin-stats strong {
-    margin-top: 4px;
-    font-size: 20px;
-  }
-  .admin-tabs {
-    margin-inline: -20px;
-    padding-inline: 20px;
-    gap: 6px;
-    border-bottom: 0;
-    scrollbar-width: none;
-    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-  }
-  .admin-tabs button {
-    flex-shrink: 0;
-    min-height: 40px;
-    padding: 0 14px;
-    border: 1px solid #dfe5ef !important;
-    border-radius: 999px;
-    background: white;
-    font-size: 13.5px;
-  }
-  .admin-tabs .selected {
-    background: #1f3b6e;
-    border-color: #1f3b6e !important;
-    color: white;
-  }
 
   /* --- Assistant: the chat fills the screen, the box stays in reach - */
   .assistant-page {
@@ -6553,15 +6375,10 @@ kbd {
   font-size: 10px;
   line-height: 14px;
 }
-.account-admin-link {
-  display: none !important;
-}
 @media (max-width: 620px) {
+  /* On phones the way back to administration is in the account menu, not the bottom bar. */
   .sidebar nav > a.nav-admin {
     display: none;
-  }
-  .account-admin-link {
-    display: inline-flex !important;
   }
 }
 
@@ -7336,4 +7153,198 @@ kbd {
   .chats-button {
     display: inline-flex;
   }
+}
+
+/* Reports: one card per problem, in To do · Closed paths · Done */
+.report-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eef2f8;
+}
+.report-tabs button {
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #4a5d7e;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.report-tabs button span {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #dfe6f1;
+  font-size: 12px;
+}
+.report-tabs button[aria-selected="true"] {
+  background: #fff;
+  color: #172c59;
+  box-shadow: 0 1px 3px #1e345022;
+}
+.report-tabs button[aria-selected="true"] span {
+  background: #1f3b6e;
+  color: #fff;
+}
+.report-tabs button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+.report-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.problem-card > *:not(header),
+.closed-path-card > *:not(header) {
+  margin-left: 48px;
+  min-width: 0;
+}
+.problem-quotes {
+  display: grid;
+  gap: 10px;
+  margin-top: 2px;
+  padding: 0;
+  list-style: none;
+}
+.problem-quotes li {
+  display: grid;
+  gap: 3px;
+  padding-left: 11px;
+  border-left: 3px solid #dfe5ef;
+}
+.problem-quotes .report-said {
+  margin: 0;
+  font-size: 14px;
+  color: #172c59;
+}
+.problem-quotes small {
+  font-size: 12px;
+  color: #62728a;
+}
+.problem-quotes .report-reply-line {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.problem-now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f6f8fc;
+  font-size: 13px;
+}
+.problem-now dt {
+  color: #62728a;
+  font-size: 11.5px;
+}
+.problem-now dd {
+  margin: 0;
+  color: #172c59;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.problem-card .admin-report-actions,
+.closed-path-card .admin-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.problem-card .admin-report-actions > :last-child:not(:first-child),
+.closed-path-card .admin-report-actions > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+.problem-form {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #dfe5ef;
+  border-radius: 12px;
+  background: #fbfcfe;
+}
+.problem-form fieldset {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.problem-form legend {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #172c59;
+}
+.problem-form label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 13.5px;
+  color: #30476c;
+  cursor: pointer;
+}
+.problem-form input[type="radio"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  align-self: center;
+  accent-color: #1f3b6e;
+}
+.problem-form label small {
+  color: #62728a;
+  font-size: 12px;
+}
+.problem-form textarea {
+  min-height: 72px;
+}
+.report-card-icon.closed {
+  background: #fdecea;
+  color: #b42318;
+}
+@media (max-width: 640px) {
+  .problem-card > *:not(header),
+  .closed-path-card > *:not(header) {
+    margin-left: 0;
+  }
+  .report-tabs {
+    width: 100%;
+  }
+  .report-tabs button {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 12.5px;
+  }
+  .problem-card .admin-report-actions > :last-child:not(:first-child),
+  .closed-path-card .admin-report-actions > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
+}
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.report-filters .filter-chips {
+  margin: 0;
+}
+.report-filters .filter-chips button {
+  padding: 5px 11px;
+}
+.report-filters .filter-chips button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
 }

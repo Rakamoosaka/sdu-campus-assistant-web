@@ -324,6 +324,7 @@ class PathStatusRequest(BaseModel):
     note: str = ""
     report_id: int | None = None
     reopens_at: datetime | None = None
+    message: str | None = None  # What the reporters are told; a standard thank-you when empty.
 
 
 class AssistantRequest(BaseModel):
@@ -1792,6 +1793,8 @@ def set_path_status(body: PathStatusRequest, _: AdminIdentity, session: DbSessio
         raise HTTPException(404, "Report not found")
     if body.reopens_at and (body.reopens_at.tzinfo is None or body.reopens_at <= datetime.now(timezone.utc)):
         raise HTTPException(422, "Choose a future reopening time with a timezone")
+    if body.message is not None and len(body.message) > 1000:
+        raise HTTPException(422, "Keep the message to 1000 characters")
     for row in session.exec(select(PathStatus).where(PathStatus.active == True)).all():  # noqa: E712
         if edge_key(row.edge_a, row.edge_b) == key:
             row.active = False
@@ -1805,7 +1808,7 @@ def set_path_status(body: PathStatusRequest, _: AdminIdentity, session: DbSessio
     for report in session.exec(select(InaccuracyReport).where(InaccuracyReport.kind == "path",
                                                               InaccuracyReport.status.in_(OPEN_REPORT_STATUSES))).all():
         if report.edge_a and edge_key(report.edge_a, report.edge_b) == key:
-            tell_reporter(report, "resolved", report.resolution_note or note)
+            tell_reporter(report, "resolved", (body.message or "").strip() or note)
     session.commit()
     session.refresh(row)
     return {**row.model_dump(), "label": connection_label(CAMPUS_MAP, row.edge_a, row.edge_b)}

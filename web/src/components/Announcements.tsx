@@ -73,7 +73,7 @@ export function Announcements({
         action={
           person.role === "admin" && (
             <Button asChild variant="outline" size="sm">
-              <Link to="/admin" state={{ tab: "Announcements" }}>
+              <Link to="/admin/announcements">
                 <Settings2 size={15} aria-hidden /> Manage
               </Link>
             </Button>
@@ -103,7 +103,7 @@ export function Announcements({
           actions={
             person.role === "admin" && (
               <Button asChild>
-                <Link to="/admin" state={{ tab: "Announcements" }}>
+                <Link to="/admin/announcements">
                   Write one
                 </Link>
               </Button>

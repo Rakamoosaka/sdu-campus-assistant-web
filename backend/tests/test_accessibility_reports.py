@@ -405,3 +405,14 @@ def test_place_details_need_every_field_and_stay_short(api_client):
     assert c.put('/admin/locations/2', headers=admin, json=body).status_code == 200
     for bad in ({'block': ' '}, {'floor': ''}, {'opening_hours': ' '}, {'contact': ''}, {'name': 'x' * 121}, {'aliases': 'x' * 1001}):
         assert c.put('/admin/locations/2', headers=admin, json={**body, **bad}).status_code == 422, bad
+
+
+def test_closing_a_path_can_carry_the_admins_own_message(api_client):
+    c = api_client; admin = login(c, '240000002'); student = login(c, '240000001')
+    part = c.get(f"/locations/{IDS['red_hall']}/nearby-paths").json()[0]
+    report = c.post('/reports', headers=student, json={'kind': 'path', 'message': 'Wet floor', 'edge_a': part['a'], 'edge_b': part['b']}).json()
+    body = {'edge_a': part['a'], 'edge_b': part['b'], 'state': 'closed', 'report_id': report['id']}
+    assert c.post('/admin/path-status', headers=admin, json={**body, 'message': 'x' * 1001}).status_code == 422
+    c.post('/admin/path-status', headers=admin, json={**body, 'message': '  Cleaners are on it.  '})
+    mine = c.get('/reports/me', headers=student).json()[0]
+    assert mine['status'] == 'resolved' and mine['resolution_note'] == 'Cleaners are on it.'
