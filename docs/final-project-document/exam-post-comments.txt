@@ -54,5 +54,5 @@ Find where to eat, with the assistant, in your own language
 
 User role: Visitor (guest)
 Task: Ask the campus assistant, in Russian or Kazakh, where you can eat on campus. Then open one of the places it suggests on the map.
-Expected outcome: The answer is in the language of the question and lists the same four places with their hours; the chosen place opens on the map.
+Expected outcome: The answer is in the language of the question and lists the four places to eat with their hours: Canteen, Canteen – Floor 3, Food / drinks point and Red Canteen; the chosen place opens on the map.
 Another way: without the assistant, find the places to eat on the map (Task 4.1 in the Final Project Document).

@@ -65,7 +65,7 @@ for block in re.split(r'(?=<h2>)|(?=<table class="task">)', doc[doc.index('<h1 c
 
 User role: {role}
 Task: {task}
-Expected outcome: {rows['Expected outcome']}
+Expected outcome: {outcome}
 {CHOSEN[number]}""")
 
 out = ('\n\n' + '=' * 60 + '\n\n').join(f'COMMENT {i + 1}\n\n{c}' for i, c in enumerate(comments))
