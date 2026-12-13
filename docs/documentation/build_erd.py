@@ -34,7 +34,7 @@ T = {
     "pathstatus": ("content", 785, 520, ["PK id", "edge_a · edge_b", "state (closed / not step-free)", "FK report_id",
                                         "active · reopens_at"]),
 }
-SYS = [("assistantconversation", "actor · messages_json · expires_at"), ("assistantcontext", "actor · choices_json · expires_at"),
+SYS = [("assistantconversation", "actor · title · messages · expires_at (30 days)"), ("assistantcontext", "actor · choices_json · expires_at"),
        ("datamigration", "key"), ("route, routestep", "older tables, no longer used")]
 
 

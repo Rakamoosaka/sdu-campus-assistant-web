@@ -178,7 +178,7 @@
 <text x="20" y="25" font-size="16" font-weight="bold">SDU Campus Assistant: data model (PostgreSQL, 24 tables)</text>
 <rect x="20" y="640" width="480" height="90" rx="5" fill="#fafafa" stroke="#9ca3af" stroke-dasharray="4,3"/>
 <text x="28" y="656" font-weight="bold" font-size="12">Supporting tables (no links drawn)</text>
-<text x="28" y="673"><tspan font-weight="bold">assistantconversation</tspan>: actor · messages_json · expires_at</text>
+<text x="28" y="673"><tspan font-weight="bold">assistantconversation</tspan>: actor · title · messages · expires_at (30 days)</text>
 <text x="28" y="688"><tspan font-weight="bold">assistantcontext</tspan>: actor · choices_json · expires_at</text>
 <text x="28" y="703"><tspan font-weight="bold">datamigration</tspan>: key</text>
 <text x="28" y="718"><tspan font-weight="bold">route, routestep</tspan>: older tables, no longer used</text>

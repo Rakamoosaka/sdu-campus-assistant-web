@@ -76,13 +76,13 @@
 <h1 style="break-before:page">Contents</h1>
 <table class="toc">
   <tr><td>1. Project requirements specification</td><td>3</td></tr>
-  <tr><td>2. Project main functions (annotated task list)</td><td>7</td></tr>
-  <tr><td>3. Project system architecture</td><td>9</td></tr>
-  <tr><td>4. Project data modeling</td><td>12</td></tr>
-  <tr><td>5. Project UI design</td><td>15</td></tr>
-  <tr><td>6. Project software development code</td><td>23</td></tr>
-  <tr><td>7. Project software testing</td><td>29</td></tr>
-  <tr><td>8. Project software maintenance plan</td><td>37</td></tr>
+  <tr><td>2. Project main functions (annotated task list)</td><td>8</td></tr>
+  <tr><td>3. Project system architecture</td><td>10</td></tr>
+  <tr><td>4. Project data modeling</td><td>13</td></tr>
+  <tr><td>5. Project UI design</td><td>16</td></tr>
+  <tr><td>6. Project software development code</td><td>27</td></tr>
+  <tr><td>7. Project software testing</td><td>34</td></tr>
+  <tr><td>8. Project software maintenance plan</td><td>43</td></tr>
 </table>
 <p style="margin-top:12pt"><b>About the project.</b> SDU Campus Assistant is a web application that helps students, staff and visitors of SDU University find rooms, services and the way to them, and keeps campus information up to date. It combines an interactive floor-by-floor campus map with search, routes, a campus assistant that understands questions in plain language, a personal timetable linked to the map, announcements and a problem-reporting workflow handled by administrators. It works in any modern browser on a computer or a phone, and part of it works without an internet connection.</p>
 <p>Users have four roles: <b>visitor</b> (guest, no account), <b>student</b>, <b>teacher</b> and <b>administrator</b>. The user stories, their estimation, priority and iteration are kept in the team's Google Sheet linked on the title page. This document follows the numbering of that sheet (stories 1.1 to 6.2).</p>
@@ -105,7 +105,7 @@
   <tr><td class="n">1.10</td><td>User</td><td>Share a link to a room or facility</td><td>Student, Teacher, Visitor</td></tr>
   <tr><td class="n">1.11</td><td>User</td><td>Use the campus map without an internet connection</td><td>Visitor, Student</td></tr>
   <tr><td class="n">1.12</td><td>User</td><td>Report wrong place information or a blocked path and track it</td><td>All users; Administrator resolves</td></tr>
-  <tr><td class="n">1.13</td><td>User</td><td>One administration page: statistics, reports, search analytics, roles</td><td>Administrator</td></tr>
+  <tr><td class="n">1.13</td><td>User</td><td>An administration area: reports, places, search insights and user roles</td><td>Administrator</td></tr>
   <tr><td class="n">1.14</td><td>User</td><td>Weekly timetable with every class linked to its room on the map</td><td>Student</td></tr>
   <tr><td class="n">1.15</td><td>User</td><td>Publish news, events and service changes linked to places</td><td>Administrator; all users read</td></tr>
   <tr><td colspan="4" style="font-size:11pt">Mapping to the story numbers of the Google Sheet: 1.1→1.1, 1.2→1.2, 1.3→1.3, 1.4→2.1, 1.5→2.2, 1.6→2.3, 1.7→3.1, 1.8→3.2, 1.9→3.3, 1.10→4.1, 1.11→4.2, 1.12→5.1, 1.13→5.2, 1.14→6.1, 1.15→6.2.</td></tr>
@@ -122,16 +122,18 @@
   <tr><td class="n">2.9</td><td>Functional</td><td>The route panel takes a start (default: Main Entrance) and a destination and draws the route on every floor it passes, with ordered steps and floor changes.</td><td>User (1.7)</td></tr>
   <tr><td class="n">2.10</td><td>Functional</td><td>"Avoid stairs" makes routes use lifts and step-free paths only and explains when no such route exists; the choice is saved for the user.</td><td>User (1.7)</td></tr>
   <tr><td class="n">2.11</td><td>Functional</td><td>Search ignores case, spaces and punctuation, matches aliases and tolerates typos (e.g. "librery" finds Library).</td><td>User (1.8)</td></tr>
-  <tr><td class="n">2.12</td><td>Functional</td><td>The assistant answers campus questions with places from the catalogue, asks the user to choose when a question is ambiguous, opens routes on the map and refuses questions unrelated to the campus.</td><td>User (1.9)</td></tr>
+  <tr><td class="n">2.12</td><td>Functional</td><td>The assistant answers questions about campus places, everyday campus life and how to use the app, in the language of the question and with the current Almaty date and time. It lists every matching place when there are several (e.g. all canteens), answers each part of a two-part question, links answers to places and routes on the map and refuses questions unrelated to the campus.</td><td>User (1.9)</td></tr>
   <tr><td class="n">2.13</td><td>Functional</td><td>Share creates a link (/map?place=ID) that opens the place on its floor for anyone, without signing in; an invalid link offers search.</td><td>User (1.10)</td></tr>
   <tr><td class="n">2.14</td><td>Functional</td><td>"Offline map" downloads floor plans and the place list; afterwards the map and search work without a connection.</td><td>User (1.11)</td></tr>
-  <tr><td class="n">2.15</td><td>Functional</td><td>A Report button on every place sends a report about wrong details or a blocked corridor, staircase or lift; the reporter gets a report number and a progress tracker.</td><td>User (1.12)</td></tr>
+  <tr><td class="n">2.15</td><td>Functional</td><td>When a place is open, a "Report a problem" button in the top-right corner of the map (a flag icon on phones) sends a report about wrong details or a blocked corridor, staircase or lift; the reporter gets a report number and a progress tracker.</td><td>User (1.12)</td></tr>
   <tr><td class="n">2.16</td><td>Functional</td><td>"My reports" shows each report's status (Received, Under review, Resolved), the campus team's reply and a "New update" badge; open reports can be withdrawn.</td><td>User (1.12)</td></tr>
   <tr><td class="n">2.17</td><td>Functional</td><td>An administrator can fix a place's details, close a path or mark it not step-free (optionally until a set time); routes avoid closed paths immediately.</td><td>User (1.12, 1.13)</td></tr>
-  <tr><td class="n">2.18</td><td>Functional</td><td>The Administration page shows campus statistics, a reports queue with filters, search insights with actions, place editing and role management.</td><td>User (1.13)</td></tr>
+  <tr><td class="n">2.18</td><td>Functional</td><td>Administrators get their own menu (Reports, Places, Campus map, Announcements, Insights, Users), each section at its own address, and can switch to the student view. Reports has To do, Closed paths and Done tabs with one card per problem, status and type filters, and Reply, Decline, Fix the details, Close path and Show on map actions.</td><td>User (1.13)</td></tr>
   <tr><td class="n">2.19</td><td>Functional</td><td>A student uploads the SDU portal schedule (PDF or screenshot); the file is read on the device, the recognised classes are checked and corrected before saving.</td><td>User (1.14)</td></tr>
   <tr><td class="n">2.20</td><td>Functional</td><td>The timetable shows the week, the class in progress or the next class, and "Get directions" to its room.</td><td>User (1.14)</td></tr>
   <tr><td class="n">2.21</td><td>Functional</td><td>Administrators write news, events and service changes with a picture, a linked place, a show-from/until time and pinning; readers see them on the Announcements page and on the linked place.</td><td>User (1.15)</td></tr>
+  <tr><td class="n">2.22</td><td>Functional</td><td>Assistant chats are saved for 30 days after the last message; the user can reopen them from Recent chats, delete them or open one by its link (/assistant?chat=…), and an open chat survives a page reload. Chats are private to their account or guest session.</td><td>User (1.9)</td></tr>
+  <tr><td class="n">2.23</td><td>Functional</td><td>Insights shows, for the last 7 days, the last 30 days or all time: searches, the share that found a place, searches that found nothing and routes asked for; a short "Needs your attention" list ordered by how many people each item affects; and charts of searches per day, most looked-for places, most requested routes, searches that found nothing and questions the assistant could not answer.</td><td>User (1.13)</td></tr>
 
   <tr class="group"><td>3</td><td colspan="3">Non-functional requirements</td></tr>
   <tr><td class="n">3.1</td><td>Non-functional</td><td>Passwords have at least 8 characters and are stored only as PBKDF2-SHA256 hashes (600,000 iterations, random salt).</td><td>Security</td></tr>
@@ -139,7 +141,7 @@
   <tr><td class="n">3.3</td><td>Non-functional</td><td>Uploaded timetable files never leave the user's device; route statistics are stored without the user's identity.</td><td>Privacy</td></tr>
   <tr><td class="n">3.4</td><td>Non-functional</td><td>A first-time user can find a room and its route without an account and without instructions.</td><td>Usability</td></tr>
   <tr><td class="n">3.5</td><td>Non-functional</td><td>The system works in current Chrome, Safari, Firefox and Edge on computers and phones, and can be installed on the home screen.</td><td>Portability</td></tr>
-  <tr><td class="n">3.6</td><td>Non-functional</td><td>If the AI provider fails or is not configured, the assistant still answers with its built-in campus rules.</td><td>Reliability</td></tr>
+  <tr><td class="n">3.6</td><td>Non-functional</td><td>If the AI provider fails or is not configured, or an AI answer contains code, markup or internal names, the assistant answers with its built-in campus rules instead.</td><td>Reliability</td></tr>
   <tr><td class="n">3.7</td><td>Non-functional</td><td>All data and functions are available through a documented REST API (Swagger at /api/docs).</td><td>Integrity</td></tr>
   <tr><td class="n">3.8</td><td>Non-functional</td><td>Search returns ranked results while the user types (at most 30 results); assistant questions are limited to 500 characters and AI requests are rate-limited per user.</td><td>Efficiency</td></tr>
   <tr><td class="n">3.9</td><td>Non-functional</td><td>The service is reachable 24/7 at one HTTPS address; on the current free hosting plan the first request after 15 idle minutes can take up to one minute.</td><td>Availability</td></tr>
@@ -150,7 +152,7 @@
   <tr><td class="n">4.2</td><td>Implementation</td><td>The system needs a PostgreSQL database (DATABASE_URL) and a session secret (JWT_SECRET); the AI key (OPENROUTER_API_KEY) is optional.</td><td></td></tr>
   <tr><td class="n">4.3</td><td>Transition</td><td>On start-up the server creates missing tables and adds new columns to existing ones; it never drops data, so updates keep all users, reports and timetables.</td><td></td></tr>
   <tr><td class="n">4.4</td><td>Transition</td><td>The site must be served over HTTPS so that secure cookies and the offline map work.</td><td></td></tr>
-  <tr><td class="n">4.5</td><td>Transition</td><td>Administrators are appointed by an existing administrator on the Roles tab; self-registration only creates students.</td><td></td></tr>
+  <tr><td class="n">4.5</td><td>Transition</td><td>Administrators are appointed by an existing administrator on the Users page; self-registration only creates students.</td><td></td></tr>
 </table>
 
 <!-- ============================ 2. MAIN FUNCTIONS ============================ -->
@@ -161,7 +163,7 @@
 <p><b>US1.2:</b> As a visitor, I want to use some of the basic features without creating an account, so that I can quickly find locations and services on campus.<br>
 <b>Brief definition:</b> Guest access.<br><b>Problem:</b> Visitors and new students have no SDU account yet, but they are the people who get lost most often.</p>
 <p><b>US3.3:</b> As a visitor, I want to ask questions in natural language, such as "Where can I park?", so that I do not need to learn the app's structure.<br>
-<b>Brief definition:</b> Natural-language campus questions.<br><b>Problem:</b> People do not know what a place is called or which category it is in; they only know what they need.</p>
+<b>Brief definition:</b> Natural-language campus questions, with saved chats.<br><b>Problem:</b> People do not know what a place is called or which category it is in; they only know what they need.</p>
 <p><b>US4.2:</b> As a visitor, I want to download the campus map before my visit so that I can browse floor plans and find rooms or facilities without an internet connection.<br>
 <b>Brief definition:</b> Offline campus map.<br><b>Problem:</b> Mobile internet inside the buildings is weak, and visitors may not have campus Wi-Fi access.</p>
 
@@ -191,7 +193,7 @@
 
 <h2>Work area 4. Administrator</h2>
 <p><b>US5.2:</b> As an administrator, I want one administration page with campus statistics, report review, search analytics and role management so that I can keep campus information and access up to date in one place.<br>
-<b>Brief definition:</b> Administration page.<br><b>Problem:</b> Campus information goes out of date, and there is no view of what students cannot find.</p>
+<b>Brief definition:</b> Administration area.<br><b>Problem:</b> Campus information goes out of date, and there is no view of what students cannot find.<br><b>Implementation note:</b> the "one page" grew into a separate administration area with its own menu (Reports, Places, Campus map, Announcements, Insights, Users), because each task needs its own screen and its own address.</p>
 <p><b>US6.2:</b> As an administrator, I want to publish news, events and service changes linked to places on the campus map, so that students learn about changes on campus where and when they matter.<br>
 <b>Brief definition:</b> Announcements.<br><b>Problem:</b> News is spread over chats and notice boards and is not connected to the place it concerns.</p>
 
@@ -206,10 +208,10 @@
   <tr><td>1 Client: React web app</td><td>Single-page application written in TypeScript with React. It draws the floor plans as SVG, keeps server data in a TanStack Query cache and calls the API with axios, which attaches the session cookie and CSRF token.</td></tr>
   <tr><td>Timetable reader</td><td>Reads the SDU portal PDF (pdf.js) or a screenshot (Tesseract.js OCR) inside the browser. Only the classes the student confirms are sent to the server.</td></tr>
   <tr><td>Offline map</td><td>A service worker stores the app shell, floor plans and place list in Cache Storage so the map and search work without a connection.</td></tr>
-  <tr><td>2 Server: FastAPI</td><td>Python REST API. server.py serves the built website and mounts the API under /api. The security layer issues sessions, checks CSRF tokens and roles. The API modules implement every user story; routing.py computes routes with Dijkstra's algorithm on the campus graph; insights.py builds the search report; the assistant combines rule-based answers with an optional AI model.</td></tr>
+  <tr><td>2 Server: FastAPI</td><td>Python REST API. server.py serves the built website and mounts the API under /api. The security layer issues sessions, checks CSRF tokens and roles. The API modules implement every user story; routing.py computes routes with Dijkstra's algorithm on the campus graph; insights.py builds the search report; the assistant lets an optional AI model answer with read-only campus tools, checks every answer, and falls back to rule-based answers.</td></tr>
   <tr><td>campus.json</td><td>The campus map file traced from the official evacuation plans: places, floors, corridors, stairs and lifts. It is the routing graph and the source of map positions.</td></tr>
   <tr><td>3 Data: PostgreSQL</td><td>Managed PostgreSQL on Neon in production (SQLite locally). Accessed through the SQLModel ORM; 24 tables (section 4).</td></tr>
-  <tr><td>4 External: OpenRouter</td><td>Optional AI provider (DeepSeek model) used by the assistant through validated, read-only tools. Without it the assistant uses built-in campus rules.</td></tr>
+  <tr><td>4 External: OpenRouter</td><td>Optional AI provider (DeepSeek model) used by the assistant through validated, read-only tools. It is told the current Almaty date and time and answers in the user's language. Without it the assistant uses built-in campus rules.</td></tr>
   <tr><td>5 Delivery</td><td>Source code on GitHub. Every push to the main branch makes Render build a new Docker image and redeploy the service.</td></tr>
 </table>
 <h3>Main request flow (example: finding a route)</h3>
@@ -235,12 +237,13 @@
   <li><b>pathstatus:</b> an administrator's decision about one path: closed or not step-free, optionally until a reopening time. Routing reads the active rows.</li>
   <li><b>announcement / announcementimage:</b> news, events and service changes with a show-from/until window and an optional linked place. Pictures are stored in the database because the hosting container keeps no files.</li>
   <li><b>searchlog / routelog / dismissedquery:</b> finished searches and requested routes for the administrator's insights; dismissedquery holds search words the administrator chose to ignore.</li>
-  <li><b>assistantconversation / assistantcontext:</b> short-lived chat history and pending clarification choices of the assistant (they expire after 12 hours).</li>
+  <li><b>assistantconversation:</b> one saved assistant chat: its owner (SDU ID or guest key), its title (the first question), the messages as the chat showed them, including place cards, and the latest turns the AI model reads back. A chat is kept for 30 days after its last message, then deleted.</li>
+  <li><b>assistantcontext:</b> the places the assistant offered when a question matched several of them, so the user can pick one; it expires after 30 minutes.</li>
 </ul>
 
 <!-- ============================ 5. UI DESIGN ============================ -->
 <h1>5. Project UI design</h1>
-<p>The UI design is presented with screenshots of the implemented application, made with sample data. Each figure is listed with the user tasks it supports. The design follows one design system (<code>design-system.md</code> in the repository): navy and gold colours of the SDU 30th anniversary identity, one sidebar for navigation on computers and a bottom sheet on phones.</p>
+<p>The UI design is presented with screenshots of the implemented application, made with sample data. Each figure is listed with the user tasks it supports. The design follows one design system (<code>design-system.md</code> in the repository): navy and gold colours of the SDU 30th anniversary identity, one sidebar for navigation on computers (a separate menu for administrators) and a bottom sheet with a bottom menu on phones.</p>
 <p><b>Public link to the mock-ups:</b> the screenshots are kept in the public repository folder https://github.com/Rakamoosaka/sdu-campus-assistant-web/tree/main/docs/documentation/img, and every screen can be opened in the working system at https://sdu-campus-assistant.onrender.com.</p>
 
 <div class="ui"><p class="tasks"><b>T1. Sign in or continue as a guest</b> (US1.1, US1.2). Enter the SDU ID and password, create an account, or continue as a guest.</p>
@@ -252,39 +255,56 @@
 <div class="ui"><p class="tasks"><b>T3. Find a classroom by its code</b> (US2.2). Type the code; the exact room is listed first.<br><b>T4. Find a place despite a typo</b> (US3.2). "librery" finds the Library.</p>
 <figure class="two"><div><img src="img/s-room.png" style="width:100%"><figcaption>Figure 5.3. Room code search</figcaption></div><div><img src="img/s-typo.png" style="width:100%"><figcaption>Figure 5.4. Tolerant search</figcaption></div></figure></div>
 
-<div class="ui"><p class="tasks"><b>T5. Find a facility</b> (US2.1). Press a category button such as Printer.<br><b>T6. Check opening hours and contact</b> (US2.3). Open the place card and read "About this place".</p>
+<div class="ui"><p class="tasks"><b>T5. Find a facility</b> (US2.1). Press a category button such as Printer.<br><b>T6. Check opening hours and contact</b> (US2.3). Open the place card and read "About this place". While a place is open, "Report a problem" stays in the top-right corner of the map.</p>
 <figure class="two"><div><img src="img/s-facility.png" style="width:100%"><figcaption>Figure 5.5. Facility categories</figcaption></div><div><img src="img/s-about.png" style="width:100%"><figcaption>Figure 5.6. Place card with hours</figcaption></div></figure></div>
 
-<div class="ui"><p class="tasks"><b>T7. Get a route</b> (US3.1). Choose the start and press Find route; the route is drawn on every floor, with Share, Save and Report next to it.</p>
+<div class="ui"><p class="tasks"><b>T7. Get a route</b> (US3.1). Choose the start and press Find route; the route is drawn on every floor, with the floors and steps in the route bar.</p>
 <figure><img src="img/rep1.png" style="width:85%"><figcaption>Figure 5.7. Route to a room</figcaption></figure></div>
 
-<div class="ui"><p class="tasks"><b>T8. Ask the assistant</b> (US3.3). Type a question; the answer links to the place on the map.<br><b>T9. Save a place</b> (US1.3). Press Save on a place; open Saved places.</p>
-<figure class="two"><div><img src="img/s-assistant.png" style="width:100%"><figcaption>Figure 5.8. Assistant</figcaption></div><div><img src="img/s-saved.png" style="width:100%"><figcaption>Figure 5.9. Saved places</figcaption></div></figure></div>
+<div class="ui"><p class="tasks"><b>T8. Ask the assistant</b> (US3.3). Type a question in any language; when several places match, all of them are listed and each opens on the map. Earlier chats stay under Recent chats for 30 days.</p>
+<figure><img src="img/s-assistant.png" style="width:85%"><figcaption>Figure 5.8. Assistant with saved chats</figcaption></figure></div>
 
-<div class="ui"><p class="tasks"><b>T10. Share a destination</b> (US4.1). Press Share and copy the link.<br><b>T11. Download the offline map</b> (US4.2). Press the download button on the map.</p>
-<figure class="two"><div><img src="img/s-share.png" style="width:100%"><figcaption>Figure 5.10. Share link</figcaption></div><div><img src="img/s-offline.png" style="width:100%"><figcaption>Figure 5.11. Offline map saved</figcaption></div></figure></div>
+<div class="ui"><p class="tasks"><b>T9. Save a place</b> (US1.3). Press Save on a place; open Saved places.<br><b>T10. Share a destination</b> (US4.1). Press Share and copy the link.</p>
+<figure class="two"><div><img src="img/s-saved.png" style="width:100%"><figcaption>Figure 5.9. Saved places</figcaption></div><div><img src="img/s-share.png" style="width:100%"><figcaption>Figure 5.10. Share link</figcaption></div></figure></div>
 
-<div class="ui"><p class="tasks"><b>T12. Report a blocked path</b> (US5.1). Press Report, pick the blocked corridor on the small map, describe it and send.<br><b>T13. Follow the report</b> (US5.1). See the report number and its progress.</p>
+<div class="ui"><p class="tasks"><b>T11. Download the offline map</b> (US4.2). Press the download button on the map.</p>
+<figure><img src="img/s-offline.png" style="width:70%"><figcaption>Figure 5.11. Offline map saved</figcaption></figure></div>
+
+<div class="ui"><p class="tasks"><b>T12. Report a blocked path</b> (US5.1). Press "Report a problem", pick the blocked corridor on the small map, describe it and send.<br><b>T13. Follow the report</b> (US5.1). See the report number and its progress.</p>
 <figure class="two"><div><img src="img/rep2.png" style="width:72%"><figcaption>Figure 5.12. Reporting a blocked path</figcaption></div><div><img src="img/rep3.png" style="width:85%"><figcaption>Figure 5.13. Report confirmation</figcaption></div></figure></div>
 
 <div class="ui"><p class="tasks"><b>T14. Read the campus team's answer</b> (US5.1). Open My reports: open and closed reports with replies.</p>
 <figure><img src="img/rep4.png" style="width:45%"><figcaption>Figure 5.14. My reports</figcaption></figure></div>
 
-<div class="ui"><p class="tasks"><b>T15. See campus statistics and edit places</b> (US5.2).<br><b>T16. Review reports</b> (US5.2). Filter the queue, close a path or fix the details.</p>
-<figure class="two"><div><img src="img/rep5.png" style="width:100%"><figcaption>Figure 5.15. Administration: statistics and places</figcaption></div><div><img src="img/rep6.png" style="width:85%"><figcaption>Figure 5.16. Administration: reports</figcaption></div></figure></div>
+<div class="ui"><p class="tasks"><b>T15. Work in the administration area</b> (US5.2). Administrators start on Reports and have their own menu; the account menu switches to the student view.</p>
+<figure><img src="img/adm-menu.png" style="width:85%"><figcaption>Figure 5.15. Administrator menu and "View as a student"</figcaption></figure></div>
 
-<div class="ui"><p class="tasks"><b>T17. Read what students search for and cannot find</b> (US5.2). Insights for a week, a month or all time, with ready actions.<br><b>T18. Change a user's role</b> (US5.2).</p>
-<figure class="two"><div><img src="img/tt6.png" style="width:100%"><figcaption>Figure 5.17. Administration: insights</figcaption></div><div><img src="img/rep9.png" style="width:100%"><figcaption>Figure 5.18. Administration: roles</figcaption></div></figure></div>
+<div class="ui"><p class="tasks"><b>T16. Review reports</b> (US5.1, US5.2). One card per problem with everyone who reported it and what the app says now; Reply, Decline, Fix the details or Close path; filter by status and type.</p>
+<figure><img src="img/adm-reports.png" style="width:85%"><figcaption>Figure 5.16. Administration: reports</figcaption></figure></div>
 
-<div class="ui"><p class="tasks"><b>T19. See the week and the next class</b> (US6.1). Colours per course, the current-time line, Get directions.<br><b>T20. Upload the portal schedule</b> (US6.1). Drop the PDF or a screenshot, check the classes, save.</p>
-<figure class="two"><div><img src="img/tt1.png" style="width:100%"><figcaption>Figure 5.19. Timetable</figcaption></div><div><img src="img/tt2.png" style="width:100%"><figcaption>Figure 5.20. Upload schedule</figcaption></div></figure></div>
+<div class="ui"><p class="tasks"><b>T17. See a reported path on the map</b> (US5.2). Show on map opens the floor and draws the reported path in red.</p>
+<figure><img src="img/adm-map.png" style="width:85%"><figcaption>Figure 5.17. A reported path shown on the map</figcaption></figure></div>
 
-<div class="ui"><p class="tasks"><b>T21. Read announcements</b> (US6.2). Filter by kind, search, open the linked place.<br><b>T22. Publish an announcement</b> (US6.2). Write, add a picture and a place, choose the timing, preview, publish.</p>
-<figure class="two"><div><img src="img/tt3.png" style="width:100%"><figcaption>Figure 5.21. Announcements</figcaption></div><div><img src="img/tt4.png" style="width:100%"><figcaption>Figure 5.22. Writing an announcement</figcaption></div></figure></div>
+<div class="ui"><p class="tasks"><b>T18. Edit a place's details</b> (US2.3, US5.2). Filter the places and edit opening hours, contact and step-free access.</p>
+<figure><img src="img/adm-places.png" style="width:85%"><figcaption>Figure 5.18. Administration: places</figcaption></figure></div>
 
-<div class="ui"><p class="tasks"><b>T23. Use the app on a phone</b> (all stories). Place details in a bottom sheet, a route with the route bar, the timetable for one day.</p>
+<div class="ui"><p class="tasks"><b>T19. Read what students search for and cannot find</b> (US5.2). Choose Last 7 days, Last 30 days or All time; act on the "Needs your attention" list; read the charts.</p>
+<figure><img src="img/adm-insights.png" style="width:85%"><figcaption>Figure 5.19. Administration: insights, headline numbers and attention list</figcaption></figure></div>
+
+<div class="ui"><figure><img src="img/adm-insights-charts.png" style="width:85%"><figcaption>Figure 5.20. Administration: insights charts</figcaption></figure></div>
+
+<div class="ui"><p class="tasks"><b>T20. Change a user's role</b> (US5.2). Search by name or SDU ID and choose the role.</p>
+<figure><img src="img/adm-users.png" style="width:85%"><figcaption>Figure 5.21. Administration: users</figcaption></figure></div>
+
+<div class="ui"><p class="tasks"><b>T21. Upload the portal schedule</b> (US6.1). Drop the PDF, check the recognised classes, save.<br><b>T22. See the week and the next class</b> (US6.1). Colours per course, the current-time line, Get directions.</p>
+<figure class="two"><div><img src="img/tt2.png" style="width:100%"><figcaption>Figure 5.22. Checking the classes read from the PDF</figcaption></div><div><img src="img/tt1.png" style="width:100%"><figcaption>Figure 5.23. Timetable</figcaption></div></figure></div>
+
+<div class="ui"><p class="tasks"><b>T23. Read announcements</b> (US6.2). Filter by kind, search, open the linked place.<br><b>T24. Publish an announcement</b> (US6.2). Write, add a picture and a place, choose the timing, preview, publish.</p>
+<figure class="two"><div><img src="img/tt3.png" style="width:100%"><figcaption>Figure 5.24. Announcements</figcaption></div><div><img src="img/tt4.png" style="width:100%"><figcaption>Figure 5.25. Writing an announcement</figcaption></div></figure></div>
+
+<div class="ui"><p class="tasks"><b>T25. Use the app on a phone</b> (all stories). Place details in a bottom sheet with the report flag on the map, a route with the route bar, the timetable for one day.</p>
 <figure class="two"><div><img src="img/tt9.png" style="width:70%"></div><div><img src="img/tt10.png" style="width:70%"></div><div><img src="img/tt11.png" style="width:70%"></div></figure>
-<p style="text-align:center"><i>Figure 5.23. Phone layout</i></p></div>
+<p style="text-align:center"><i>Figure 5.26. Phone layout</i></p></div>
 
 <!-- ============================ 6. CODE ============================ -->
 <h1>6. Project software development code</h1>
@@ -301,7 +321,7 @@
 </table>
 
 <h2>6.2 Front-end</h2>
-<p>The front-end is a React single-page application. <code>MapWorkspace.tsx</code> holds the map, search, place card and route panel; <code>Pages.tsx</code> and <code>components/</code> hold the other pages (timetable, announcements, reports, administration). HTML is produced by React components and styled with Tailwind CSS classes.</p>
+<p>The front-end is a React single-page application. <code>MapWorkspace.tsx</code> holds the map, search, place card and route panel; <code>Pages.tsx</code> and <code>components/</code> hold the other pages: timetable, announcements, the assistant with <code>ChatHistory.tsx</code>, My reports, and the administration area (<code>AdminReports.tsx</code>, <code>Insights.tsx</code>, <code>AdminAnnouncements.tsx</code>). <code>App.tsx</code> gives administrators their own menu, each section at its own address (/admin/reports, /admin/places, /admin/insights, /admin/users…). HTML is produced by React components and styled with Tailwind CSS classes.</p>
 <p><b>API client with CSRF protection (all stories).</b> Every request goes through one axios client. It sends the session cookie, adds the CSRF token to every change request, retries once if the server started a new session, and sends the user to the sign-in page when a session has ended.</p>
 <pre>// web/src/lib/api.ts
 export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || "/api", withCredentials: true });
@@ -439,6 +459,44 @@ def assistant(body: AssistantRequest, request: Request, session: DbSession) -&gt
             reason = exc.reason                           # fall back below
     if answer is None:
         answer = rule_assistant(body, identity, session)  # grounded rule-based answer</pre>
+<p><b>Checking every AI answer (US3.3).</b> The model is told the current date and time in Almaty and answers in the user's language. Before an answer is shown, the server rejects anything that looks like program code, HTML or the names of internal tools, and removes Markdown marks, so the chat always shows plain text. A rejected answer is replaced by the rule-based one.</p>
+<pre># backend/app/assistant_answers.py
+# Code shapes only: everyday words such as "class" or "import" still pass.
+_REJECT = re.compile(
+    r"```|&lt;\s*/?\s*(?:script|iframe|img|a|style)\b|\b(?:def|class)\s+\w+\s*[(:]|"
+    r"\b(?:function|const|var|let)\s+\w+\s*[=(]|console\.log|"
+    r"\b(?:search_campus|get_location|plan_route|get_app_guide|tool_calls?)\b", re.I)
+
+def model_answer(text: object) -&gt; str | None:
+    """The answer tidied for plain-text display, or None if it must not be shown."""
+    text = text.replace("\r\n", "\n").strip() if isinstance(text, str) else ""
+    if not text or len(text) &gt; 1800 or _REJECT.search(text):
+        return None                          # the rule-based answer is used instead
+    # Plain text only: drop **bold** and # heading marks.
+    text = re.sub(r"\*\*(.+?)\*\*|__(.+?)__", lambda m: m.group(1) or m.group(2), text)
+    return re.sub(r"(?m)^[ \t]{0,3}#{1,6}[ \t]+", "", text).strip() or None</pre>
+<p><b>Saved chats (US3.3).</b> Each chat belongs to one account or guest session and is kept for 30 days after its last message. Listing the chats also deletes the expired ones, so old conversations never pile up.</p>
+<pre># backend/app/main.py
+CHAT_KEPT = timedelta(days=30)
+
+@app.get("/assistant/chats", tags=["Assistant"])
+def list_chats(request: Request, session: DbSession) -&gt; list[dict]:
+    identity = resolve_identity(request, session, required=False)
+    if not identity:
+        return []
+    now, live = datetime.now(timezone.utc), []
+    # Only the chats of this account or guest session.
+    mine = select(AssistantConversation).where(AssistantConversation.actor == identity["sub"])
+    for chat in session.exec(mine).all():
+        if as_utc(chat.expires_at) &lt;= now:
+            session.delete(chat)                       # older than 30 days
+        elif chat.display_json not in ("", "[]"):
+            live.append(chat)
+    session.commit()
+    live.sort(key=lambda chat: as_utc(chat.updated_at or chat.expires_at - CHAT_KEPT),
+              reverse=True)                                # newest first
+    return [{"id": chat.id, "title": chat.title or "Earlier chat",
+             "updated_at": chat.updated_at} for chat in live[:50]]</pre>
 
 <p><b>Reporting a blocked path and resolving it (US5.1, US5.2).</b> A report is validated (the path must exist in the map graph and not be closed already). When an administrator closes the path, every open report about the same path is resolved and its reporter gets the reply.</p>
 <pre>@app.post("/reports", status_code=201, tags=["Reports"])
@@ -501,7 +559,7 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
   <li><b>Integration tests</b>: back-end API tests that run every endpoint against a real database (SQLite, and PostgreSQL 17 on request).</li>
   <li><b>Customer acceptance (QA) tests</b> in Given/When/Then form, automated as end-to-end browser tests with Playwright.</li>
 </ol>
-<p><b>Tools and platforms:</b> Python 3.13 with pytest and the FastAPI test client; Node 24 with Vitest, Testing Library and jsdom; Playwright with Chromium for browser tests (desktop and phone screen sizes); macOS. Integration and browser tests create a fresh temporary database for each run, so they never touch real data. We chose browser tests for acceptance because they check a story the way a user experiences it: from clicking in the interface to the data saved on the server.</p>
+<p><b>Tools and platforms:</b> Python 3.14 with pytest and the FastAPI test client; Node 24 with Vitest, Testing Library and jsdom; Playwright with Chromium for browser tests (desktop and phone screen sizes); macOS. Integration and browser tests create a fresh temporary database for each run, so they never touch real data. We chose browser tests for acceptance because they check a story the way a user experiences it: from clicking in the interface to the data saved on the server.</p>
 
 <h2>7.1 Usability testing</h2>
 <p><b>Goal:</b> check that a target user can complete the main visitor tasks without help, and find where the interface confuses them.</p>
@@ -526,16 +584,17 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
   <tr><td>4</td><td>Yes, without help</td><td>0:39</td><td>Opened the Assistant from the sidebar and typed the question; about 12 seconds of the time was waiting for the answer. The answer pointed to the copy centre.</td></tr>
 </table>
 <p><b>Overall ease (1–5):</b> 5. <b>Most confusing moment:</b> "when I was reporting, because I couldn't find the button of reporting". <b>What he would change first:</b> move the Report button to the map, into the toolbar that appears with a route, where it is more noticeable. <b>Would he use it instead of what he does now:</b> yes; today the only alternative is static maps shared in Telegram groups, "and there is no functionality like this".</p>
-<p><b>Analysis:</b> all five tasks were completed without help (100%), each in under a minute, and the participant rated the app 5 out of 5. Search, routes, announcements and the assistant matched his expectations. The one problem was the place of the Report button: he expected it on the map, next to the route he was following, not on the place card. We plan to add a Report button to the route toolbar on the map (section 8). The test had a single participant, so it shows where the interface can confuse a new user, but its numbers are not a general measure; the next round should include more students, the signed-in tasks and the administrator tasks.</p>
+<p><b>Analysis:</b> all five tasks were completed without help (100%), each in under a minute, and the participant rated the app 5 out of 5. Search, routes, announcements and the assistant matched his expectations. The one problem was the place of the Report button: he expected it on the map, next to the route he was following, not on the place card. We acted on this finding: the button is now called "Report a problem" and sits in the top-right corner of the map whenever a place is open (a flag icon on phones), next to the route instead of inside the place card (Figures 5.6 and 5.7). The test had a single participant, so it shows where the interface can confuse a new user, but its numbers are not a general measure; the next round should include more students, the signed-in tasks and the administrator tasks.</p>
 
 <h2>7.2 Unit and integration tests</h2>
 <p>The main idea: every user story has automated tests of its business rules, run with one command (<code>make test</code>) before each release. Back-end tests call the real API through the FastAPI test client with a fresh database for each test, so they test the endpoints together with the database (integration). Front-end unit tests check the parts that run only in the browser.</p>
 <table>
   <tr><th>Test file</th><th>Test functions</th><th>What is tested</th><th>User stories</th></tr>
   <tr><td>backend/tests/test_api.py</td><td>16</td><td>Map facts, routes on every floor, room search, roles, registration, wrong password, saved places limit</td><td>1.1, 1.3, 2.2, 3.1</td></tr>
-  <tr><td>backend/tests/test_web.py</td><td>21</td><td>Sessions, CSRF, logout, guest restrictions, user isolation, typo and alias search, assistant recommendations, timetable, concurrent saves</td><td>1.1, 1.2, 1.3, 2.1, 3.2, 3.3, 6.1</td></tr>
-  <tr><td>backend/tests/test_accessibility_reports.py</td><td>23</td><td>Step-free routes, reports, path closures and reopening, report tracking, guest reports, administrator edits, announcements</td><td>3.1, 5.1, 5.2, 6.2</td></tr>
-  <tr><td>backend/tests/test_ai.py</td><td>20</td><td>AI assistant: grounding in real places, invented IDs rejected, rate limits, fallback when the provider fails, privacy of personal tools</td><td>3.3</td></tr>
+  <tr><td>backend/tests/test_web.py</td><td>22</td><td>Sessions, CSRF, logout, guest restrictions, user isolation, typo and alias search, assistant recommendations, timetable, concurrent saves, insights periods and charts</td><td>1.1, 1.2, 1.3, 2.1, 3.2, 3.3, 6.1</td></tr>
+  <tr><td>backend/tests/test_accessibility_reports.py</td><td>24</td><td>Step-free routes, reports, path closures and reopening, report tracking, guest reports, administrator edits, announcements</td><td>3.1, 5.1, 5.2, 6.2</td></tr>
+  <tr><td>backend/tests/test_ai.py</td><td>32</td><td>AI assistant: grounding in real places, invented IDs rejected, every match listed, current Almaty time, answers with code or markup replaced, rate limits, fallback when the provider fails, privacy of personal tools</td><td>3.3</td></tr>
+  <tr><td>backend/tests/test_chats.py</td><td>6</td><td>Saved chats: kept as shown, listed newest first, private to their account, deleted on request, kept 30 days, separate for guests</td><td>3.3</td></tr>
   <tr><td>backend/tests/test_scope.py</td><td>6</td><td>The assistant refuses tasks unrelated to the campus</td><td>3.3</td></tr>
   <tr><td>backend/tests/test_route_coverage.py</td><td>3</td><td>Every public place has an approach; all start–destination pairs route</td><td>3.1</td></tr>
   <tr><td>backend/tests/test_server.py</td><td>1</td><td>One address serves the website and the API</td><td>all</td></tr>
@@ -543,7 +602,7 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
   <tr><td>web/src/lib/scheduleParser.test.ts</td><td>14</td><td>Reading the portal schedule: slots, joined classes, room-code corrections</td><td>6.1</td></tr>
   <tr><td>web/src/lib/dates.test.ts</td><td>4</td><td>Dates and times in campus time (Asia/Almaty)</td><td>6.1, 6.2</td></tr>
 </table>
-<p>The 90 back-end test functions run as 102 test cases, because some are repeated with different inputs.</p>
+<p>The 110 back-end test functions run as 130 test cases, because some are repeated with different inputs.</p>
 <p><b>Example: back-end unit test (US1.1).</b> A wrong password must be rejected with a clear message.</p>
 <pre>def test_wrong_password_is_rejected():
     response = client.post("/auth/login", json={"sdu_id": "240103049", "password": "definitely-wrong"})
@@ -641,7 +700,11 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
 <tr><th>Given</th><td>A user opens the Assistant</td></tr>
 <tr><th>When</th><td>The user asks a question that matches several places</td></tr>
 <tr><th>Then</th><td>The assistant offers the matching places to choose from, and the chosen one opens with its route on the map</td></tr>
-<tr><th>Automated tests</th><td>"assistant recommends a service and resolves an actual ambiguous lift choice", "assistant route handoff opens real server-generated segments on map" · Passed</td></tr></table>
+<tr><th>Scenario 2</th><td>Come back to an earlier chat</td></tr>
+<tr><th>Given</th><td>A user asked the assistant a question earlier</td></tr>
+<tr><th>When</th><td>The user reloads the page, or starts a new chat and later opens the old one from Recent chats</td></tr>
+<tr><th>Then</th><td>The earlier chat appears with all its questions, answers and place cards</td></tr>
+<tr><th>Automated tests</th><td>"assistant recommends a service and resolves an actual ambiguous lift choice", "assistant route handoff opens real server-generated segments on map", "saved chats survive a refresh and reopen from Recent chats", "AI conversation ID is carried into follow-ups and new chat resets it" · Passed</td></tr></table>
 
 <table class="gwt"><tr><th>User story</th><td>US4.1 Share a campus destination</td></tr>
 <tr><th>Scenario</th><td>A visitor opens a shared link on a phone</td></tr>
@@ -667,10 +730,14 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
 
 <table class="gwt"><tr><th>User story</th><td>US5.2 Administration page</td></tr>
 <tr><th>Scenario</th><td>Fix a reported place in one step</td></tr>
-<tr><th>Given</th><td>An administrator opens Administration → Reports with a report about wrong details</td></tr>
+<tr><th>Given</th><td>An administrator signs in, lands on Reports and opens a report about wrong details</td></tr>
 <tr><th>When</th><td>The administrator presses Fix the details, corrects the place and saves</td></tr>
-<tr><th>Then</th><td>The place shows the new details, the report is resolved and the reporter sees the update; a student cannot open Administration</td></tr>
-<tr><th>Automated tests</th><td>"administrator fixes a reported location in one step; reporter can withdraw", "admins can search reports, announcements and accounts" · Passed</td></tr></table>
+<tr><th>Then</th><td>The place shows the new details, the report is resolved and the reporter sees the update; a student cannot open the administration area</td></tr>
+<tr><th>Scenario 2</th><td>The administrator's own app and insights</td></tr>
+<tr><th>Given</th><td>An administrator is signed in</td></tr>
+<tr><th>When</th><td>The administrator moves between Reports, Places, Insights and Users, and switches to the student view</td></tr>
+<tr><th>Then</th><td>Each section has its own address that survives a reload; reports about the same place share one card; Insights leads with the headline numbers and a chart with every day of the period</td></tr>
+<tr><th>Automated tests</th><td>"administrator fixes a reported location in one step; reporter can withdraw", "administrators get their own app and can switch to the student view", "same-place reports share one card and are declined together", "insights lead with headline numbers and a day-by-day chart", "admins can search reports, announcements and accounts" · Passed</td></tr></table>
 
 <table class="gwt"><tr><th>User story</th><td>US6.1 Timetable</td></tr>
 <tr><th>Scenario</th><td>The portal PDF becomes a weekly timetable</td></tr>
@@ -695,14 +762,14 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
 <tr><th>Automated test</th><td>"forms explain what is missing and server problems are readable" · Passed</td></tr></table>
 
 <h2>7.4 Analysis of the test results</h2>
-<p>All automated tests were run on 7 December 2026 on the final version of the code:</p>
+<p>All automated tests were run again on 13 December 2026 on the final version of the code, after the last changes (assistant, administration area, insights and the new place of the Report button):</p>
 <table>
   <tr><th>Test suite</th><th>Tool</th><th>Tests</th><th>Passed</th><th>Failed</th><th>Time</th></tr>
-  <tr><td>Back-end unit and integration tests</td><td>pytest</td><td>102</td><td>102</td><td>0</td><td>77 s</td></tr>
+  <tr><td>Back-end unit and integration tests</td><td>pytest</td><td>130</td><td>130</td><td>0</td><td>84 s</td></tr>
   <tr><td>Front-end unit tests</td><td>Vitest</td><td>22</td><td>22</td><td>0</td><td>1 s</td></tr>
-  <tr><td>Acceptance tests in the browser</td><td>Playwright</td><td>34</td><td>33</td><td>0</td><td>78 s</td></tr>
+  <tr><td>Acceptance tests in the browser</td><td>Playwright</td><td>37</td><td>36</td><td>0</td><td>84 s</td></tr>
 </table>
-<p>One browser test was skipped on purpose: it checks the app with the Announcements section switched off, and in the released version the section is switched on. No test failed. The automated tests cover every user story, and each acceptance scenario passes on a fresh database, so the stories work from the interface down to the stored data. Security rules (passwords, sessions, CSRF, roles, data isolation between users) are covered by dedicated tests. We consider the system ready for acceptance. The level of readiness is limited by three facts outside the code: the routes are schematic and have not been walked and verified on site, the free hosting sleeps when idle, and the usability test had one participant (all tasks completed, one problem with the place of the Report button). Section 8 plans how to address them.</p>
+<p>One browser test was skipped on purpose: it checks the app with the Announcements section switched off, and in the released version the section is switched on. No test failed. The automated tests cover every user story, and each acceptance scenario passes on a fresh database, so the stories work from the interface down to the stored data. Security rules (passwords, sessions, CSRF, roles, data isolation between users) are covered by dedicated tests. We consider the system ready for acceptance. The level of readiness is limited by three facts outside the code: the routes are schematic and have not been walked and verified on site, the free hosting sleeps when idle, and the usability test had one participant (all tasks completed; the one problem it found, the place of the Report button, has been fixed). Section 8 plans how to address them.</p>
 
 <!-- ============================ 8. MAINTENANCE ============================ -->
 <h1>8. Project software maintenance plan</h1>
@@ -711,7 +778,7 @@ make web-start        # web app: http://127.0.0.1:5173, API docs: http://127.0.0
   <tr><th>#</th><th style="width:28%">Problem / Activity</th><th style="width:36%">Solution</th><th>Expected results</th></tr>
   <tr><td>1</td><td><b>Map accuracy.</b> The routes are schematic: they were traced from the evacuation plans and have not been walked on site. The basement and most of the third floor are not mapped, and routes have no walking distance or time.</td><td>Walk every route with the team and mark verified paths in the map file; map the basement and the third floor from the remaining plans; measure corridor lengths to show distance and walking time. Use the problem reports from users (US5.1) as the list of places to check first.</td><td>– All routes verified on site and marked as verified in the app<br>– The whole campus mapped, every floor<br>– Each route shows metres and minutes<br>– Fewer "blocked path" and "wrong details" reports per month</td></tr>
   <tr><td>2</td><td><b>Availability and data safety.</b> The free Render plan puts the server to sleep after 15 idle minutes, so the first visit can take up to a minute; there is no uptime monitoring and no scheduled backup of the database.</td><td>Move the service to a paid always-on plan or to a university server; add a health-check monitor (the /api/health endpoint) with alerts to the team; turn on daily Neon backups and test a restore once a month; replace the demo passwords with real administrator accounts.</td><td>– First page load within 3 seconds at any time<br>– The team learns about an outage within 5 minutes<br>– Data can be restored to the previous day<br>– No shared demo passwords in production</td></tr>
-  <tr><td>3</td><td><b>University integration and reach.</b> Students upload their timetable by hand and sign in with a password made for this app; the interface is only in English.</td><td>Agree with the university IT department on sign-in with the SDU portal account and on reading timetables from the portal directly; add Kazakh and Russian interface languages; collect feedback in the app and review the insights page each month to add missing places and search words; act on usability findings, starting with a Report button in the route toolbar on the map, where the usability tester looked for it, and repeat the usability test with more students, including the signed-in and administrator tasks.</td><td>– One SDU account for the portal and the app<br>– Timetables update automatically when the portal changes<br>– The app is usable in all three languages of the university<br>– Monthly release with fixes from user feedback<br>– Every task in the next usability test completed without help</td></tr>
+  <tr><td>3</td><td><b>University integration and reach.</b> Students upload their timetable by hand and sign in with a password made for this app; the interface is only in English.</td><td>Agree with the university IT department on sign-in with the SDU portal account and on reading timetables from the portal directly; add Kazakh and Russian interface languages; collect feedback in the app and review the insights page each month to add missing places and search words; repeat the usability test with more students, including the signed-in and administrator tasks, and check that the new place of the "Report a problem" button on the map is found at once.</td><td>– One SDU account for the portal and the app<br>– Timetables update automatically when the portal changes<br>– The app is usable in all three languages of the university<br>– Monthly release with fixes from user feedback<br>– Every task in the next usability test completed without help</td></tr>
 </table>
 
 </body>
