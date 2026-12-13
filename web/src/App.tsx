@@ -71,7 +71,7 @@ const ADMIN_TABS: Record<string, string> = {
   Announcements: "announcements",
   Reports: "reports",
   Insights: "insights",
-  Roles: "people",
+  Roles: "users",
 };
 
 // The phone menu shows the short name; the full one stays for screen readers.
@@ -347,7 +347,7 @@ export default function App() {
       on: features.announcements,
     },
     { to: "/admin/insights", label: "Insights", icon: BarChart3 },
-    { to: "/admin/people", label: "People", icon: Users },
+    { to: "/admin/users", label: "Users", icon: Users },
   ];
   const links = (adminMode ? adminLinks : studentLinks).filter(
     (link: { on?: boolean }) => link.on !== false,

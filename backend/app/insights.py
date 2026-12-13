@@ -17,8 +17,9 @@ def clean_query(query: str) -> str:
 
 
 def period_label(days: int | None) -> tuple[str, str]:
+    # Rolling periods, named as such: "this week" would suggest Monday to today.
     if days == 7:
-        return "This week", "last week"
+        return "Last 7 days", "the 7 days before"
     if days == 30:
         return "Last 30 days", "the 30 days before"
     return "All time", ""
@@ -99,17 +100,39 @@ def build(searches: list, previous_count: int, routes: list, places: dict[int, s
         part = Counter(part_of_day(h) for _, h in slots.elements()).most_common(1)[0][0]
         summary.append(f"Busiest day: {DAY_NAMES[day]}; most searches came {part}.")
     gaps = Counter(clean_query(s.query) for s in searches if s.source == "assistant" and s.results == 0)
+    busiest = None
+    if total >= 20:
+        busiest = {"day": DAY_NAMES[Counter(d for d, _ in slots.elements()).most_common(1)[0][0]],
+                   "time": Counter(part_of_day(h) for _, h in slots.elements()).most_common(1)[0][0]}
     if gaps:
         summary.append(f"The assistant had no answer for {sum(gaps.values())} question{'s' if sum(gaps.values()) != 1 else ''}.")
 
     todo = [{"kind": "missing", "query": n["query"], "count": n["count"],
              "text": f"Students searched “{n['query']}” {n['count']}× and found nothing."}
             for n in not_found if n["count"] >= 2]  # one-off searches are noise, not work
-    todo += [{"kind": "route", "start_id": r["start_id"], "destination_id": r["destination_id"],
+    todo += [{"kind": "route", "start_id": r["start_id"], "destination_id": r["destination_id"], "count": r["count"],
               "text": f"{r['start']} → {r['destination']} was asked for {r['count']}×, and {issue}."}
              for r in top_routes for issue in r["issues"][:1]]
+    # The problems that affect the most people come first, whatever their kind.
+    todo.sort(key=lambda t: -t["count"])
+
+    # Every day of the period, quiet days included, so the chart shows gaps as gaps.
+    # All time shows the last 60 days; a longer row of columns can't be read.
+    today = datetime.now(tz).date()
+    first = today - timedelta(days=(days or 60) - 1)
+    if not days and per_day:
+        first = max(first, min(datetime.fromisoformat(d).date() for d in per_day))
+    every_day = [((first + timedelta(days=i)).isoformat(), per_day.get((first + timedelta(days=i)).isoformat(), 0))
+                 for i in range((today - first).days + 1)]
+
+    stats = {"searches": total, "previous": previous_count if previous else None,
+             "found": sum(1 for s in finished if s.selected_location_id),
+             "no_results": sum(1 for s in finished if s.results == 0),
+             "routes": len(routes), "assistant_unanswered": sum(gaps.values())}
 
     return {"title": title, "days": days, "total": total, "previous_total": previous_count,
+            "previous_label": previous, "stats": stats, "busiest_time": busiest, "daily": every_day,
+            "assistant_gaps": [{"query": q, "count": n} for q, n in gaps.most_common(6) if q not in dismissed],
             "summary": summary, "todo": todo, "top_places": top_places, "not_found": not_found,
             "top_routes": top_routes, "per_day": sorted(per_day.items()),
             "busiest": [{"weekday": DAY_NAMES[d], "hour": h, "count": n} for (d, h), n in slots.most_common(3)]}

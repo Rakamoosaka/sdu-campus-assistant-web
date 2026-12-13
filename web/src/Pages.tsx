@@ -670,7 +670,7 @@ const ADMIN_SECTIONS: Record<string, { title: string; intro?: string }> = {
   places: { title: "Places" },
   announcements: { title: "Announcements" },
   insights: { title: "Insights" },
-  people: { title: "People", intro: "Every account, and the role it has in the app." },
+  users: { title: "Users", intro: "Every account, and the role it has in the app." },
 };
 export function AdminPage({ places, openPlace }: Props) {
   const qc = useQueryClient();
@@ -700,7 +700,7 @@ export function AdminPage({ places, openPlace }: Props) {
   const users = useQuery({
     queryKey: ["users"],
     queryFn: () => get<Person[]>("/admin/users"),
-    enabled: section === "people",
+    enabled: section === "users",
   });
   // A place's editor has its own address (/admin/places?edit=17), so it survives a refresh.
   // It opens only when that value changes, so closing never races the address and reopens it.
@@ -776,6 +776,8 @@ export function AdminPage({ places, openPlace }: Props) {
     });
   }
   const page = ADMIN_SECTIONS[section];
+  // The page used to be called People.
+  if (section === "people") return <Navigate to="/admin/users" replace />;
   if (!page || (section === "announcements" && !features.announcements))
     return <Navigate to="/admin/reports" replace />;
   return (
@@ -875,7 +877,7 @@ export function AdminPage({ places, openPlace }: Props) {
           />
         ))}
       {section === "insights" && <Insights places={places} openPlace={openPlace} />}
-      {section === "people" && (
+      {section === "users" && (
         <section className="admin-section">
           {users.isError ? (
             <StateBox error={users.error} retry={() => users.refetch()} />

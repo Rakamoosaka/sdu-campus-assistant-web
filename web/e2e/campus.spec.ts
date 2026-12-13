@@ -11,7 +11,7 @@ async function login(page: Page, id = "240103049") {
   ).toBeVisible();
 }
 /** Opens a page from the administrator's own menu. */
-async function adminPage(page: Page, name: "Reports" | "Places" | "Announcements" | "Insights" | "People") {
+async function adminPage(page: Page, name: "Reports" | "Places" | "Announcements" | "Insights" | "Users") {
   await page
     .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: new RegExp(`^${name}`) })
@@ -1225,7 +1225,7 @@ test("administrators get their own app and can switch to the student view", asyn
     "Campus map",
     ...(features.announcements ? ["Announcements"] : []),
     "Insights",
-    "People",
+    "Users",
   ]);
   // The old address and its tab still lead to the right page.
   await page.goto("/admin");
@@ -1245,15 +1245,15 @@ test("administrators get their own app and can switch to the student view", asyn
   await expect(page.getByRole("heading", { name: "Where to?" })).toBeVisible();
   await page.reload();
   await expect(nav.getByRole("link", { name: "Saved places" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "People" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Users" })).toHaveCount(0);
   await nav.getByRole("link", { name: "Administration" }).click();
   await expect(page).toHaveURL(/\/admin\/reports$/);
-  await expect(nav.getByRole("link", { name: "People" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Users" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Saved places" })).toHaveCount(0);
 });
 test("admins can search reports, announcements and accounts", async ({ page }) => {
   await login(page, "240000002");
-  await adminPage(page, "People");
+  await adminPage(page, "Users");
   const accounts = page.getByRole("searchbox", { name: "Search accounts" });
   await accounts.fill("2401030");
   await expect(page.locator(".admin-list-row")).toHaveCount(5);
@@ -1359,7 +1359,7 @@ test("actions confirm themselves with a toast, and some can be undone", async ({
   await expect(toasts).toContainText("Library saved.");
   await expect(page.getByRole("button", { name: /^Remove saved/ })).toBeVisible();
   // A role change says what happened and can be undone.
-  await adminPage(page, "People");
+  await adminPage(page, "Users");
   await page.getByRole("combobox", { name: "Omar role" }).selectOption("teacher");
   await expect(toasts).toContainText("Omar is now a teacher.");
   await toasts.getByRole("button", { name: "Undo" }).click();
@@ -1404,4 +1404,20 @@ test("on a phone the map sheet, key, steps and Back work like an app", async ({ 
   expect(
     await page.getByRole("textbox", { name: "Search campus" }).evaluate((e) => getComputedStyle(e).fontSize),
   ).toBe("16px");
+});
+test("insights lead with headline numbers and a day-by-day chart", async ({ page }) => {
+  await login(page, "240000002");
+  await search(page, "Library");
+  await adminPage(page, "Insights");
+  await expect(page.getByRole("button", { name: "Last 7 days" })).toHaveAttribute("aria-pressed", "true");
+  const tiles = page.locator(".insight-tile");
+  await expect(tiles).toHaveCount(4);
+  await expect(tiles.first()).toContainText("Searches");
+  await expect(tiles.first().locator("strong")).not.toHaveText("0");
+  // Every day of the period has a column, and each says its value.
+  const days = page.locator(".day-chart-col");
+  await expect(days).toHaveCount(7);
+  await expect(days.last()).toHaveAttribute("aria-label", /\d+ search/);
+  await page.getByRole("button", { name: "All time" }).click();
+  await expect(page.getByText("Last 60 days")).toBeVisible();
 });

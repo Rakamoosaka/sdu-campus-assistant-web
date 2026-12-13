@@ -83,6 +83,11 @@ def test_normalized_alias_typo_search_and_real_analytics(api_client):
         assert c.post('/search/log',json=body).status_code==204
     data=c.get('/admin/analytics?days=7',headers=admin).json()
     assert data['total']==3 and data['top_places'][0]['name']=='Library'
+    assert data['title']=='Last 7 days' and data['previous_label']=='the 7 days before'
+    assert data['stats']=={'searches':3,'previous':0,'found':1,'no_results':2,'routes':0,'assistant_unanswered':0}
+    # Every day of the period is listed, quiet ones included.
+    assert len(data['daily'])==7 and data['daily'][-1][1]==3 and sum(n for _,n in data['daily'])==3
+    assert data['assistant_gaps']==[]
     assert data['not_found']==[{'query':'gym','count':2}]
     assert any('“gym” (2×)' in line for line in data['summary'])
     assert data['todo'][0]['kind']=='missing' and data['todo'][0]['query']=='gym'
@@ -341,3 +346,18 @@ def test_demo_data_fills_every_page_once_and_only_when_asked(api_client, monkeyp
     assert insight['top_places'][0]['name'] == 'Library' and insight['previous_total'] > 0
     assert insight['not_found'][0]['query'] == 'gym' and insight['top_routes'][0]['count'] == 12
     assert len(insight['summary']) >= 4 and insight['todo']
+
+
+def test_attention_list_puts_the_biggest_problems_first():
+    from datetime import datetime, timezone
+    from types import SimpleNamespace as Row
+    from zoneinfo import ZoneInfo
+    from app import insights
+    now = datetime.now(timezone.utc)
+    searches = [Row(query=q, source='map', results=0, selected_location_id=None, created_at=now)
+                for q, n in [('gym', 10), ('atm', 3), ('parking', 2)] for _ in range(n)]
+    routes = [Row(start_location_id=1, destination_location_id=2, created_at=now)] * 6
+    data = insights.build(searches, 0, routes, {1: 'Main Entrance', 2: 'H101'}, ZoneInfo('Asia/Almaty'), 7, set(),
+                          lambda start, dest: ['part of it is blocked'])
+    # A route asked for 6× outranks words searched 3× and 2×, whatever its kind.
+    assert [(t['kind'], t['count']) for t in data['todo']] == [('missing', 10), ('route', 6), ('missing', 3), ('missing', 2)]
