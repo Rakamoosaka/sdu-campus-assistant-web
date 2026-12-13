@@ -12,7 +12,7 @@ API documentation: https://sdu-campus-assistant.onrender.com/api/docs
 Source code: https://github.com/Rakamoosaka/sdu-campus-assistant-web
 Project video: https://www.youtube.com/watch?v=BvxfaV3ozHo
 User stories: https://docs.google.com/spreadsheets/d/1cWPIXJTGb9W5eztCalHqXZLjEMpzbncFcemlLoAowTs
-Final Project Document (all 25 usability tasks): https://github.com/Rakamoosaka/sdu-campus-assistant-web/blob/main/docs/final-project-document/Project%201.14%20final%20project%20document%20-%2005P.pdf
+Final Project Document (a usability task for each of the 10 features): https://github.com/Rakamoosaka/sdu-campus-assistant-web/blob/main/docs/final-project-document/Project%201.14%20final%20project%20document%20-%2005P.pdf
 
 The site is on a free plan: after 15 minutes without visitors it sleeps, and the first page can take up to a minute to open. After that it works at normal speed.
 
@@ -37,22 +37,22 @@ Both usability tasks below work as a guest, with no account. The accounts are fo
 
 COMMENT 3
 
-TASK 3.2 · Feature 3: Routes between places (US3.1)
+TASK 3 · Feature: Routes between places (US3.1)
 A route without stairs
 
 User role: Visitor (guest) who uses a wheelchair
 Task: You cannot use stairs. Get directions from the Main Entrance to room G302 that use no stairs at all.
 Expected outcome: The route to G302 (Floor 3) goes by lift and corridors only; the app says it is a step-free route.
-Another way: turn on "Avoid stairs" in the account menu first, then plan the route to G302.
+Another way: Turn on "Avoid stairs" in the account menu first, then plan the route to G302.
 
 ============================================================
 
 COMMENT 4
 
-TASK 4.2 · Feature 4: AI campus assistant with saved chats (US3.3)
-Find where to eat, with the assistant, in your own language
+TASK 4 · Feature: AI campus assistant with saved chats (US3.3)
+Find where to eat, in your own language
 
 User role: Visitor (guest)
 Task: Ask the campus assistant, in Russian or Kazakh, where you can eat on campus. Then open one of the places it suggests on the map.
 Expected outcome: The answer is in the language of the question and lists the four places to eat with their hours: Canteen, Canteen – Floor 3, Food / drinks point and Red Canteen; the chosen place opens on the map.
-Another way: without the assistant, find the places to eat on the map (Task 4.1 in the Final Project Document).
+Another way: Without the assistant: find the places to eat on the map. The result is the same four places.

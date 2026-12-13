@@ -21,7 +21,7 @@
   .head p { text-align: center; margin: 0 0 3pt; }
   .head .big { font-size: 18pt; font-weight: bold; margin: 10pt 0 6pt; }
   .task { break-inside: avoid; }
-  .task th { width: 22%; background: #f2f2f2; }
+  .task th { width: 20%; background: #f2f2f2; }
   .task tr.title th, .task tr.title td { background: #e6e6e6; font-weight: bold; }
   .url { word-break: break-all; }
   .new-page { break-before: page; }
@@ -72,7 +72,7 @@
   <tr><td>Source code (GitHub)</td><td class="url">https://github.com/Rakamoosaka/sdu-campus-assistant-web</td></tr>
   <tr><td>Project video (YouTube)</td><td class="url">https://www.youtube.com/watch?v=BvxfaV3ozHo</td></tr>
   <tr><td>User stories (Google Sheet)</td><td class="url">https://docs.google.com/spreadsheets/d/1cWPIXJTGb9W5eztCalHqXZLjEMpzbncFcemlLoAowTs</td></tr>
-  <tr><td>Sample SDU portal schedule (PDF, for Task 9.1)</td><td class="url">https://github.com/Rakamoosaka/sdu-campus-assistant-web/raw/main/docs/final-project-document/sample-schedule.pdf</td></tr>
+  <tr><td>Sample SDU portal schedule (PDF, for Task 9)</td><td class="url">https://github.com/Rakamoosaka/sdu-campus-assistant-web/raw/main/docs/final-project-document/sample-schedule.pdf</td></tr>
 </table>
 <p>The website and the API are one service on Render with a PostgreSQL database on Neon. The service is on a free plan: after 15 minutes without visitors it sleeps, and the first page can take up to a minute to open. After that it works at normal speed.</p>
 
@@ -89,178 +89,95 @@
   <tr><td>Student</td><td>240103053</td><td>Campus123!</td><td>Aidyn</td></tr>
   <tr><td>Visitor (guest)</td><td colspan="3">No account: "Continue as guest" on the sign-in page</td></tr>
 </table>
-<p>There are five student accounts so that each member of the commission can use their own; a new student account can also be created at any time (Task 1.2). The sign-in page also has a "Demo access" link that fills in these accounts.</p>
+<p>There are five student accounts so that each member of the commission can use their own; a new student account can also be created at any time (Task 1). The sign-in page also has a "Demo access" link that fills in these accounts.</p>
 
 <h1 class="new-page">5. Usability testing tasks</h1>
-<p>Each task gives a realistic situation, the role, the account and the data to use, and the expected outcome. The tasks do not explain how to do them: the purpose is to see whether the system can be used without instructions. Where the same goal can be reached in two ways, both are given as separate tasks.</p>
-<p><b>Keeping the tasks independent.</b> Please use a different student account per person (section 4). The administrator tasks 8.1 and 8.2 work on the reports sent in tasks 7.1 and 7.2, so every tester has fresh reports to handle. Tasks that change shared data say how to put it back (8.2, 8.4, 10.2), so the next tester starts from the same state.</p>
+<p>There is one task for each of the 10 features. Each task gives a realistic situation, the role, the account and the data to use, and the expected outcome. The tasks do not explain how to do them: the purpose is to see whether the system can be used without instructions. Where the same goal can be reached in another way, it is given under "Another way".</p>
+<p><b>Keeping the tasks independent.</b> Each task uses its own account, so tasks do not affect each other. Task 8 works on the report sent in Task 7, so each tester has a fresh report to handle. Tasks 8 and 10 say how to put shared data back, so the next tester starts from the same state.</p>
 
-<h2>Feature 1. Accounts and guest access</h2>
 <table class="task">
-  <tr class="title"><th>Task 1.1</th><td>Find a room as a first-time visitor</td></tr>
-  <tr><th>User role</th><td>Visitor (guest), no account</td></tr>
-  <tr><th>Task</th><td>You are visiting SDU for the first time and have no account. Find out in which block and on which floor room G302 is, and see it on the map.</td></tr>
-  <tr><th>Expected outcome</th><td>Room G302 is shown on the map: Block G, Floor 3. No account was needed.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 1.2</th><td>Create your own account</td></tr>
+  <tr class="title"><th>Task 1</th><td>Create your own account</td></tr>
+  <tr><th>Feature</th><td>1. Accounts and guest access (US1.1, US1.2)</td></tr>
   <tr><th>User role</th><td>New student</td></tr>
   <tr><th>Task</th><td>Create a student account with your name, a 9-digit SDU ID of your choice that starts with 26 (for example 260000123) and a password of at least 8 characters. If the ID is already taken, choose another. Sign out, then sign in again with the new account. Also try once with a wrong password.</td></tr>
   <tr><th>Expected outcome</th><td>The account is created with the Student role and you are signed in. Signing in again works; the wrong password gives "Incorrect ID or password".</td></tr>
+  <tr><th>Another way</th><td>Without an account: continue as a guest. The map, search, routes and the assistant work without signing in.</td></tr>
 </table>
 
-<h2>Feature 2. Interactive campus map and search</h2>
 <table class="task">
-  <tr class="title"><th>Task 2.1</th><td>Find a lecture hall by its code</td></tr>
-  <tr><th>User role</th><td>Student · account 240103049, password Campus123!</td></tr>
-  <tr><th>Task</th><td>Your next lecture is in room D113/C1. Find where this room is.</td></tr>
-  <tr><th>Expected outcome</th><td>D113/C1 is shown on the map: the lecture hall Bochka C, Floor 1.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 2.2</th><td>Find a service and check when it is open</td></tr>
+  <tr class="title"><th>Task 2</th><td>Find a service and check when it is open</td></tr>
+  <tr><th>Feature</th><td>2. Interactive campus map and search (US2.1, US2.2, US2.3, US3.2)</td></tr>
   <tr><th>User role</th><td>Visitor (guest)</td></tr>
   <tr><th>Task</th><td>You need to print a document on Saturday. Find a place on campus where you can print, check whether it is open on Saturday, and find its phone extension.</td></tr>
   <tr><th>Expected outcome</th><td>Print &amp; Stationery (Campus spine, Floor 1): open Saturday 10:00–14:00; contact: print desk, ext. 1185.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 2.3</th><td>Find a place despite a spelling mistake</td></tr>
-  <tr><th>User role</th><td>Visitor (guest)</td></tr>
-  <tr><th>Task</th><td>You only remember that the place is called something like "librery". Find it and its weekday opening hours.</td></tr>
-  <tr><th>Expected outcome</th><td>The Library is found: Mon–Fri 08:00–22:00, Sat 09:00–18:00.</td></tr>
+  <tr><th>Another way</th><td>Search by name or code instead of browsing: the search also finds room codes such as D113/C1 (lecture hall Bochka C, Floor 1) and accepts spelling mistakes, so "librery" finds the Library.</td></tr>
 </table>
 
-<h2>Feature 3. Routes between places</h2>
 <table class="task">
-  <tr class="title"><th>Task 3.1</th><td>Get directions to a room on another floor</td></tr>
-  <tr><th>User role</th><td>Student · account 240103050, password Campus123!</td></tr>
-  <tr><th>Task</th><td>You are at the Main Entrance. Get directions to room D201 and find out which floors the route goes through.</td></tr>
-  <tr><th>Expected outcome</th><td>The route is drawn from the Main Entrance (Floor 1) to D201 (Floor 2), with the floor change and numbered steps.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 3.2</th><td>A route without stairs</td></tr>
+  <tr class="title"><th>Task 3</th><td>A route without stairs</td></tr>
+  <tr><th>Feature</th><td>3. Routes between places (US3.1)</td></tr>
   <tr><th>User role</th><td>Visitor (guest) who uses a wheelchair</td></tr>
   <tr><th>Task</th><td>You cannot use stairs. Get directions from the Main Entrance to room G302 that use no stairs at all.</td></tr>
   <tr><th>Expected outcome</th><td>The route to G302 (Floor 3) goes by lift and corridors only; the app says it is a step-free route.</td></tr>
+  <tr><th>Another way</th><td>Turn on "Avoid stairs" in the account menu first, then plan the route to G302.</td></tr>
 </table>
 
-<h2>Feature 4. AI campus assistant with saved chats</h2>
 <table class="task">
-  <tr class="title"><th>Task 4.1</th><td>Find where to eat, without the assistant</td></tr>
-  <tr><th>User role</th><td>Visitor (guest)</td></tr>
-  <tr><th>Task</th><td>Without using the assistant, find every place on campus where you can buy food, with their opening hours.</td></tr>
-  <tr><th>Expected outcome</th><td>Four places: Canteen (Floor 1, Mon–Sat 08:30–17:00), Canteen – Floor 3 (Mon–Fri 11:30–16:00), Food / drinks point (Mon–Sat 08:30–19:00), Red Canteen (Mon–Fri 09:00–18:00).</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 4.2</th><td>Find where to eat, with the assistant, in your own language</td></tr>
+  <tr class="title"><th>Task 4</th><td>Find where to eat, in your own language</td></tr>
+  <tr><th>Feature</th><td>4. AI campus assistant with saved chats (US3.3)</td></tr>
   <tr><th>User role</th><td>Visitor (guest)</td></tr>
   <tr><th>Task</th><td>Ask the campus assistant, in Russian or Kazakh, where you can eat on campus. Then open one of the places it suggests on the map.</td></tr>
-  <tr><th>Expected outcome</th><td>The answer is in the language of the question and lists the same four places with their hours; the chosen place opens on the map.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 4.3</th><td>Directions through the assistant</td></tr>
-  <tr><th>User role</th><td>Student · account 240103051, password Campus123!</td></tr>
-  <tr><th>Task</th><td>Ask the assistant how to get from the Main Entrance to the Medical Point, and see the route on the map.</td></tr>
-  <tr><th>Expected outcome</th><td>The assistant answers with the Medical Point (Campus spine, Floor 1) and the route opens on the map.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 4.4</th><td>Come back to an earlier conversation</td></tr>
-  <tr><th>User role</th><td>Student · the same account as in Task 4.3</td></tr>
-  <tr><th>Task</th><td>Reload the page, start a new conversation with any question, then go back to your conversation about the Medical Point. Finally delete that conversation.</td></tr>
-  <tr><th>Expected outcome</th><td>The earlier conversation opens with all its questions and answers. After it is deleted it no longer appears among your chats.</td></tr>
+  <tr><th>Expected outcome</th><td>The answer is in the language of the question and lists the four places to eat with their hours: Canteen, Canteen – Floor 3, Food / drinks point and Red Canteen; the chosen place opens on the map.</td></tr>
+  <tr><th>Another way</th><td>Without the assistant: find the places to eat on the map. The result is the same four places.</td></tr>
 </table>
 
-<h2>Feature 5. Saved places</h2>
 <table class="task">
-  <tr class="title"><th>Task 5.1</th><td>Keep your everyday places at hand</td></tr>
-  <tr><th>User role</th><td>Student · your own account (any of the five, or the one from Task 1.2)</td></tr>
+  <tr class="title"><th>Task 5</th><td>Keep your everyday places at hand</td></tr>
+  <tr><th>Feature</th><td>5. Saved places (US1.3)</td></tr>
+  <tr><th>User role</th><td>Student · account 240103051, password Campus123!</td></tr>
   <tr><th>Task</th><td>You go to the Library, the Medical Point and room G302 every week. Keep them so that you can open them quickly next time. Sign out and sign in again, and open the Medical Point from your kept places.</td></tr>
   <tr><th>Expected outcome</th><td>The three places are listed among your saved places after signing in again (at most five places can be saved), and the Medical Point opens on the map.</td></tr>
 </table>
 
-<h2>Feature 6. Sharing and offline map</h2>
 <table class="task">
-  <tr class="title"><th>Task 6.1</th><td>Send a friend the way to a room</td></tr>
+  <tr class="title"><th>Task 6</th><td>Send a friend the way to a room, and prepare for weak internet</td></tr>
+  <tr><th>Feature</th><td>6. Sharing and offline map (US4.1, US4.2)</td></tr>
   <tr><th>User role</th><td>Student · account 240103052, password Campus123!</td></tr>
-  <tr><th>Task</th><td>A friend who has no account needs to find room F202. Get a link that opens this room directly, and open it in a private (incognito) browser window.</td></tr>
-  <tr><th>Expected outcome</th><td>In the private window the map opens on Floor 2 with F202 selected, without signing in.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 6.2</th><td>Use the map without internet</td></tr>
-  <tr><th>User role</th><td>Visitor (guest), on a computer or phone with Chrome, Edge, Safari or Firefox</td></tr>
-  <tr><th>Task</th><td>The internet inside the building is weak. Prepare the map so that it works without a connection. Then switch the connection off (for example, airplane mode) and find the Medical Point.</td></tr>
-  <tr><th>Expected outcome</th><td>Without a connection the floor plans and search still work and the Medical Point is shown on the map.</td></tr>
+  <tr><th>Task</th><td>A friend who has no account needs to find room F202. Get a link that opens this room directly, and open it in a private (incognito) browser window. Then, because the internet in the building is weak, prepare the map so that it works without a connection.</td></tr>
+  <tr><th>Expected outcome</th><td>In the private window the map opens on Floor 2 with F202 selected, without signing in. The map is saved for offline use; with the connection switched off, the floor plans and search still work.</td></tr>
 </table>
 
-<h2>Feature 7. Problem reports</h2>
 <table class="task">
-  <tr class="title"><th>Task 7.1</th><td>Report a blocked corridor</td></tr>
+  <tr class="title"><th>Task 7</th><td>Report a blocked corridor</td></tr>
+  <tr><th>Feature</th><td>7. Problem reports (US5.1)</td></tr>
   <tr><th>User role</th><td>Student · account 240103053, password Campus123!</td></tr>
   <tr><th>Task</th><td>On your way to room D201 you see that desks are blocking the corridor next to it on Floor 2. Tell the campus team which part of the corridor is blocked and what you saw. Then find the status of your report.</td></tr>
   <tr><th>Expected outcome</th><td>The report is sent and gets a number; your list of reports shows it with the status Received.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 7.2</th><td>Report wrong information about a place</td></tr>
-  <tr><th>User role</th><td>Visitor (guest)</td></tr>
-  <tr><th>Task</th><td>The app says the Canteen (Floor 1) opens at 08:30, but it actually opens at 09:00. Tell the campus team.</td></tr>
-  <tr><th>Expected outcome</th><td>A report about the Canteen is sent and gets a number and a progress tracker.</td></tr>
+  <tr><th>Another way</th><td>Report wrong information about a place instead, for example that the Canteen (Floor 1) opens at 09:00, not 08:30. This also works as a guest.</td></tr>
 </table>
 
-<h2>Feature 8. Administration area</h2>
 <table class="task">
-  <tr class="title"><th>Task 8.1</th><td>Fix wrong place information from a report</td></tr>
+  <tr class="title"><th>Task 8</th><td>Close a blocked corridor for a while</td></tr>
+  <tr><th>Feature</th><td>8. Administration area (US5.2)</td></tr>
   <tr><th>User role</th><td>Administrator · account 240000002, password Campus123!</td></tr>
-  <tr><th>Task</th><td>Handle the report about the Canteen's opening hours sent in Task 7.2: change the Canteen's hours to "Mon–Sat 09:00–17:00" and let the reporter know it has been fixed.</td></tr>
-  <tr><th>Expected outcome</th><td>The Canteen's place card shows Mon–Sat 09:00–17:00 for everyone; the report moves to Done as resolved, and the reporter sees the update in their reports.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 8.2</th><td>Close a blocked corridor for a while</td></tr>
-  <tr><th>User role</th><td>Administrator · account 240000002, password Campus123!</td></tr>
-  <tr><th>Task</th><td>Handle the report about the blocked corridor near D201 sent in Task 7.1: see on the map exactly which part was reported, then close that part until tomorrow 18:00 with the message "Desks are being moved; please use the other corridor." Check that new routes from the Main Entrance to D201 now go around it. When you are done, open the corridor again.</td></tr>
-  <tr><th>Expected outcome</th><td>The reported part is shown in red on the map; after closing it the route to D201 avoids it; the reporter of Task 7.1 sees the report resolved with your message. After reopening, routes use the corridor again.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 8.3</th><td>Find out what students cannot find</td></tr>
-  <tr><th>User role</th><td>Administrator · account 240000002, password Campus123!</td></tr>
-  <tr><th>Task</th><td>Find out how many searches were made in the last 7 days, which place people looked for most, and what people searched for without finding anything. Compare with the last 30 days.</td></tr>
-  <tr><th>Expected outcome</th><td>The numbers for the chosen period, the most looked-for places and the searches that found nothing are shown, together with a short list of what needs attention.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 8.4</th><td>Change a user's role</td></tr>
-  <tr><th>User role</th><td>Administrator · account 240000002, password Campus123!</td></tr>
-  <tr><th>Task</th><td>Aidyn (SDU ID 240103053) has started teaching a course. Make Aidyn's account a teacher account. Afterwards make it a student account again.</td></tr>
-  <tr><th>Expected outcome</th><td>The account's role changes to Teacher and then back to Student.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 8.5</th><td>See the app as a student sees it</td></tr>
-  <tr><th>User role</th><td>Administrator · account 240000002, password Campus123!</td></tr>
-  <tr><th>Task</th><td>Without signing out, look at the app the way a student sees it, then return to the administration area.</td></tr>
-  <tr><th>Expected outcome</th><td>The student menu is shown (map, assistant, saved places, timetable, announcements, my reports); you can switch back to the administrator menu.</td></tr>
+  <tr><th>Task</th><td>Handle the report about the blocked corridor near D201 sent in Task 7: see on the map exactly which part was reported, then close that part until tomorrow 18:00 with the message "Desks are being moved; please use the other corridor." Check that new routes from the Main Entrance to D201 now go around it. When you are done, open the corridor again.</td></tr>
+  <tr><th>Expected outcome</th><td>The reported part is shown in red on the map; after closing it the route to D201 avoids it; the reporter of Task 7 sees the report resolved with your message. After reopening, routes use the corridor again.</td></tr>
+  <tr><th>Another way</th><td>Answer the report without closing anything: reply to the reporter, or decline the report with a reason.</td></tr>
 </table>
 
-<h2>Feature 9. Timetable</h2>
 <table class="task">
-  <tr class="title"><th>Task 9.1</th><td>Load your timetable from the SDU portal PDF</td></tr>
-  <tr><th>User role</th><td>Student · your own account</td></tr>
+  <tr class="title"><th>Task 9</th><td>Load your timetable from the SDU portal PDF</td></tr>
+  <tr><th>Feature</th><td>9. Timetable (US6.1)</td></tr>
+  <tr><th>User role</th><td>Student · account 240103050, password Campus123!</td></tr>
   <tr><th>Task</th><td>Download the sample SDU portal schedule (link in section 3) and use it to fill in your weekly timetable. Then get directions to your Thursday 09:30 class.</td></tr>
   <tr><th>Expected outcome</th><td>The week shows the classes from the PDF (eight classes from Monday to Saturday; Tuesday's INF 376 is one double class, 09:30–11:20); the Thursday 09:30 class is MDE 162 in G104, and the route to G104 opens on the map.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 9.2</th><td>Add a class without a PDF</td></tr>
-  <tr><th>User role</th><td>Student · your own account</td></tr>
-  <tr><th>Task</th><td>Without uploading any file, add the class ENG 101, a lecture on Wednesday from 11:30 to 12:20 in room G302, and get directions to it.</td></tr>
-  <tr><th>Expected outcome</th><td>ENG 101 appears on Wednesday 11:30–12:20 in the week view, and the route to G302 opens on the map.</td></tr>
+  <tr><th>Another way</th><td>Without a file: add the class by hand, for example ENG 101, a lecture on Wednesday 11:30–12:20 in G302.</td></tr>
 </table>
 
-<h2>Feature 10. Announcements</h2>
 <table class="task">
-  <tr class="title"><th>Task 10.1</th><td>Read campus news about a place</td></tr>
-  <tr><th>User role</th><td>Student · any student account</td></tr>
-  <tr><th>Task</th><td>Find out until what time the library is open during the final exams, and see where the library is on the map.</td></tr>
-  <tr><th>Expected outcome</th><td>The announcement "Library open until 22:00 during finals" is found, and the Library is shown on the map.</td></tr>
-</table>
-<table class="task">
-  <tr class="title"><th>Task 10.2</th><td>Publish a service change for a place</td></tr>
-  <tr><th>User role</th><td>Administrator · account 240000002, password Campus123!</td></tr>
+  <tr class="title"><th>Task 10</th><td>Publish a service change for a place</td></tr>
+  <tr><th>Feature</th><td>10. Announcements (US6.2)</td></tr>
+  <tr><th>User role</th><td>Administrator · account 240000002, password Campus123!; then a student account to check</td></tr>
   <tr><th>Task</th><td>Publish a service change titled "Block D lift is under repair" with the text "Please use the lifts in Block F or Block H.", linked to the place "Block D corridor lift" and shown from now until this Friday 18:00. Check as a student that it can be seen both among the announcements and on the lift's place card. When you are done, delete it.</td></tr>
   <tr><th>Expected outcome</th><td>Students see the new service change marked "New" among the announcements and on the Block D corridor lift's place card. After deletion it is gone.</td></tr>
 </table>
